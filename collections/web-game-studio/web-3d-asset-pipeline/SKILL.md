@@ -12,7 +12,7 @@ Use this skill for shipped 3D assets rather than scene, camera, or gameplay arch
 ## Pipeline
 
 1. Define the asset's gameplay purpose, visible size, interactions, animation needs, collision role, and target budget.
-2. Create or acquire the source using the user's requested workflow. Use `generate_canvas_media` for saved canvas nodes, `generate_3d_asset` for standalone assets, or a matching installed reconstruction skill when appropriate.
+2. Create or acquire the source using the user's requested workflow. Use `generate_3d_asset`, then `animate_3d_asset` for rigged characters, or a matching installed reconstruction skill when appropriate. `inspect_media_models` gives a 3D model's face count range and the animation moves it offers. In a project with a canvas, each result also goes on it as a node; to redo one, call the tool again with the `boardId` and `nodeId` it returned. Use `generate_canvas_media` for nodes already set up on the canvas.
 3. Normalize transforms, units, axes, pivots, hierarchy names, and material assignments.
 4. Ship GLB or glTF 2.0 unless the existing engine has a different established runtime contract.
 5. Remove unused nodes, duplicate materials, excess geometry, and oversized textures.
