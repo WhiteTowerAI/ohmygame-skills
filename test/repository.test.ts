@@ -11,7 +11,11 @@ const categories = (skills: Record<string, string[]>) => JSON.stringify({
   skills,
 });
 
-async function repository(files: Record<string, string>): Promise<string> {
+// The first bytes of each format, which is all a cover is checked for.
+const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const WEBP = Buffer.from("RIFF\0\0\0\0WEBPVP8 ", "latin1");
+
+async function repository(files: Record<string, string | Buffer>): Promise<string> {
   const root = await mkdtemp(path.join(tmpdir(), "ohmygame-skills-"));
   for (const [file, content] of Object.entries(files)) {
     await mkdir(path.dirname(path.join(root, file)), { recursive: true });
@@ -22,7 +26,7 @@ async function repository(files: Record<string, string>): Promise<string> {
 
 describe("readRepository", () => {
   const roots: string[] = [];
-  const make = async (files: Record<string, string>) => {
+  const make = async (files: Record<string, string | Buffer>) => {
     const root = await repository(files);
     roots.push(root);
     return root;
@@ -34,23 +38,30 @@ describe("readRepository", () => {
       "skills/pixel-16/SKILL.md": skillFile("pixel-16", "metadata:\n  ohmygame-project-types: web-game general\n"),
       "skills/pixel-16/README.md": "# Pixel 16\n\n![walk](preview/walk.png)\n\nSee [the palette](palette.txt).\n",
       "skills/pixel-16/palette.txt": "#000",
-      "skills/pixel-16/cover.webp": "webp",
-      "skills/pixel-16/preview/walk.png": "png",
+      "skills/pixel-16/cover.webp": WEBP,
+      "skills/pixel-16/preview/walk.png": PNG,
+      // Without a cover.*, the README's first picture from its folder.
+      "skills/hit-feel/SKILL.md": skillFile("hit-feel"),
+      "skills/hit-feel/README.md": "# Hit Feel\n\n<img src=\"preview/shake.png\">\n",
+      "skills/hit-feel/preview/shake.png": PNG,
       "collections/kit/README.md": "# Kit\n\n![cover](cover.png)\n\nTwo Skills that **work** together.\n\n- a list\n",
-      "collections/kit/cover.png": "png",
-      "collections/kit/lead/SKILL.md": skillFile("lead", "", "Read `../helper/SKILL.md` and [the page](../README.md)."),
-      "collections/kit/helper/SKILL.md": skillFile("helper"),
-      "categories.json": categories({ "pixel-16": ["assets"], lead: ["testing"], helper: ["testing", "assets"] }),
+      "collections/kit/cover.png": PNG,
+      "collections/kit/lead/SKILL.md": skillFile("lead", "", "Read `../helper/SKILL.md`."),
+      // A reference definition links too.
+      "collections/kit/helper/SKILL.md": skillFile("helper", "", "See [the third][third].\n\n[third]: ../third/SKILL.md"),
+      "collections/kit/third/SKILL.md": skillFile("third"),
+      "categories.json": categories({ "pixel-16": ["assets"], "hit-feel": ["testing"], lead: ["testing"], helper: ["testing", "assets"], third: ["assets"] }),
     });
     const { skills, collections, problems } = await readRepository(root);
     assert.deepEqual(problems, []);
     assert.deepEqual(skills.map(({ name, folder, collection, categories, cover, readme, links, projectTypes }) => ({ name, folder, collection, categories, cover, readme, links, projectTypes })), [
-      { name: "helper", folder: "collections/kit/helper", collection: "kit", categories: ["testing", "assets"], cover: undefined, readme: undefined, links: [], projectTypes: undefined },
-      // The collection's README isn't a Skill to install with it.
+      { name: "helper", folder: "collections/kit/helper", collection: "kit", categories: ["testing", "assets"], cover: undefined, readme: undefined, links: ["third"], projectTypes: undefined },
+      { name: "hit-feel", folder: "skills/hit-feel", collection: undefined, categories: ["testing"], cover: "preview/shake.png", readme: "README.md", links: [], projectTypes: undefined },
       { name: "lead", folder: "collections/kit/lead", collection: "kit", categories: ["testing"], cover: undefined, readme: undefined, links: ["helper"], projectTypes: undefined },
       { name: "pixel-16", folder: "skills/pixel-16", collection: undefined, categories: ["assets"], cover: "cover.webp", readme: "README.md", links: [], projectTypes: ["web-game", "general"] },
+      { name: "third", folder: "collections/kit/third", collection: "kit", categories: ["assets"], cover: undefined, readme: undefined, links: [], projectTypes: undefined },
     ]);
-    assert.deepEqual(collections, [{ id: "kit", title: "Kit", description: "Two Skills that work together.", folder: "collections/kit", cover: "cover.png", skills: ["helper", "lead"] }]);
+    assert.deepEqual(collections, [{ id: "kit", title: "Kit", description: "Two Skills that work together.", folder: "collections/kit", cover: "cover.png", skills: ["helper", "lead", "third"] }]);
   });
 
   it("names every problem the app would trip on, with its file", async () => {
@@ -61,21 +72,35 @@ describe("readRepository", () => {
       "skills/no-frontmatter/SKILL.md": "Just text.\n",
       "skills/empty/README.md": "# Empty\n",
       "skills/types/SKILL.md": skillFile("types", "metadata:\n  ohmygame-project-types: unity\n  level: 3\n"),
-      "skills/links/SKILL.md": skillFile("links", "", "Use [gone](gone.md), [web](https://example.com), `../mismatch/SKILL.md` and [root](/etc/hosts)."),
-      "skills/links/README.md": "# Links\n\n![doc](notes.txt)\n\n```\n![in code](nowhere.png)\n```\n",
+      "skills/links/SKILL.md": skillFile("links", "", "Use [gone](gone.md), [web](https://example.com), `../mismatch/SKILL.md` and [root](/etc/hosts).\n\n[ref]: missing.md"),
+      "skills/links/README.md": "# Links\n\n![doc](notes.txt)\n\n![web](https://example.com/a.png)\n\n```\n![in code](nowhere.png)\n```\n",
+      "skills/links/cover.png": "not a png",
       "skills/links/notes.txt": "text",
       "skills/links/preview/notes.txt": "text",
       "skills/links/.env": "SECRET=1",
       "skills/big/SKILL.md": skillFile("big"),
       "skills/big/data.bin": "x".repeat(2048),
+      "skills/names/SKILL.md": skillFile("names"),
+      "skills/names/frame:1.png": PNG,
+      "skills/names/examples/stub/SKILL.md": skillFile("stub"),
+      "skills/names/node_modules/x/index.js": "",
+      "skills/names/preview/__MACOSX/demo.png": PNG,
+      "collections/kit/README.md": "# Kit\n",
+      "collections/kit/cover.png": PNG,
+      "collections/kit/lead/SKILL.md": skillFile("lead", "", "Read [the page](../README.md)."),
+      "collections/kit/lead/README.md": "# Lead\n\n![theirs](../helper/shot.png)\n",
+      "collections/kit/helper/SKILL.md": skillFile("helper"),
+      "collections/kit/helper/shot.png": PNG,
       "collections/bare/one/SKILL.md": skillFile("one"),
       "collections/bare/stray.txt": "?",
       "collections/twice/mismatch/SKILL.md": skillFile("mismatch"),
       "collections/twice/README.md": "No title\n",
       "collections/twice/cover.png": "png",
-      "categories.json": categories({ mismatch: ["assets"], links: ["genres"], ghost: ["assets"] }),
+      "categories.json": categories({ mismatch: ["assets"], links: ["genres"], ghost: ["assets"], names: ["assets"], lead: ["assets"], helper: ["assets"] }),
     });
     await symlink("/etc/hosts", path.join(root, "skills/big/hosts"));
+    await symlink(path.join(root, "skills/big"), path.join(root, "collections/kit/linked"));
+    await writeFile(path.join(root, "skills/notes.txt"), "?");
     const { problems } = await readRepository(root, { maxBytes: 1024, maxFiles: 5_000 });
     const expected = [
       "skills/Bad_Name: a Skill's folder is its name",
@@ -89,6 +114,17 @@ describe("readRepository", () => {
       "skills/links/SKILL.md: ../mismatch/SKILL.md is outside the Skill's folder",
       "skills/links/SKILL.md: /etc/hosts starts at the disk's root",
       "skills/links/README.md: notes.txt isn't a picture",
+      "skills/links/README.md: https://example.com/a.png is on the web",
+      "skills/links/SKILL.md: missing.md doesn't exist",
+      "skills/links/cover.png: it isn't the picture its name says",
+      "skills/names/frame:1.png: the name has a character",
+      "skills/names/examples/stub/SKILL.md: a SKILL.md inside a Skill installs as another Skill",
+      "skills/names/node_modules: node_modules isn't installed",
+      "skills/names/preview/__MACOSX: __MACOSX isn't installed",
+      "skills/notes.txt: skills/ holds only folders",
+      "collections/kit/linked: symbolic links aren't installed",
+      "collections/kit/lead/SKILL.md: ../README.md is the collection's",
+      "collections/kit/lead/README.md: ../helper/shot.png is in another folder",
       "skills/links/preview/notes.txt: preview/ holds pictures",
       "skills/links/.env: hidden files aren't installed",
       "skills/big: its files come to",
@@ -103,8 +139,8 @@ describe("readRepository", () => {
       "categories.json: give one at least one category",
     ];
     for (const start of expected) assert.ok(problems.some((problem) => problem.startsWith(start)), `${start}\n\nnot in\n\n${problems.join("\n")}`);
-    // Web addresses and fenced code aren't checked.
-    assert.ok(!problems.some((problem) => problem.includes("example.com") || problem.includes("nowhere.png")), problems.join("\n"));
+    // Links to the web and fenced code aren't checked; only a picture from the web is refused.
+    assert.ok(!problems.some((problem) => /example\.com(?!\/a\.png)/.test(problem) || problem.includes("nowhere.png")), problems.join("\n"));
   });
 });
 

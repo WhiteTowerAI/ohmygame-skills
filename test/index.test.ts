@@ -13,13 +13,13 @@ const roots: string[] = [];
 async function repository(): Promise<string> {
   const root = await mkdtemp(path.join(tmpdir(), "ohmygame-skills-"));
   roots.push(root);
-  const files: Record<string, string> = {
+  const files: Record<string, string | Buffer> = {
     "skills/pixel-16/SKILL.md": "---\nname: pixel-16\ndescription: Draw on a 16x16 grid.\nmetadata:\n  ohmygame-project-types: web-game\n---\nDraw.\n",
-    "skills/pixel-16/cover.png": "cover",
+    "skills/pixel-16/cover.png": Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1]),
     "skills/pixel-16/preview/walk.webm": "webm",
     "skills/pixel-16/scripts/export.sh": "#!/bin/sh\n",
     "collections/kit/README.md": "# Kit\n\nTwo Skills.\n",
-    "collections/kit/cover.webp": "kit cover",
+    "collections/kit/cover.webp": Buffer.from("RIFF\0\0\0\0WEBPVP8 kit", "latin1"),
     "collections/kit/lead/SKILL.md": "---\nname: lead\ndescription: Leads.\n---\nRead `../helper/SKILL.md`.\n",
     "collections/kit/helper/SKILL.md": "---\nname: helper\ndescription: Helps.\n---\nHelp.\n",
     "categories.json": JSON.stringify({ categories: [{ id: "assets", name: { en: "Assets", "zh-CN": "资产制作" } }], skills: { "pixel-16": ["assets"], lead: ["assets"], helper: ["assets"] } }),
@@ -75,7 +75,7 @@ describe("buildIndex", () => {
     ]);
 
     const pixel = index.skills.find(({ name }) => name === "pixel-16")!;
-    assert.equal(await readFile(path.join(out, pixel.cover!), "utf8"), "cover");
+    assert.deepEqual(await readFile(path.join(out, pixel.cover!)), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1]));
     assert.equal(await readFile(path.join(out, pixel.motion!), "utf8"), "webm");
     const release = pixel.release as SignedSkillRelease;
     assert.equal(release.key, "test-1");

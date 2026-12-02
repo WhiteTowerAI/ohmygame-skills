@@ -45,6 +45,34 @@ export const MOTION_MAX_BYTES = 4 * 1024 * 1024;
 /** The file macOS leaves in folders; never part of a Skill. */
 export const IGNORED_FILES = new Set([".DS_Store"]);
 
+/** Folders the app leaves out when it installs a Skill (ZIP extraction, `copySkills`). */
+export const DROPPED_FOLDERS = new Set(["__MACOSX", "node_modules"]);
+
+/**
+ * `src/daemon/projects.ts` `workspaceEntryName` and `src/daemon/plugin-files.ts`
+ * `readablePath`: a name the app's file routes open on every system.
+ */
+export function fileNameProblem(name: string): string | undefined {
+  if (/[\\/<>:"|?*\x00-\x1f]/.test(name)) return "has a character Windows or the app refuses (\\ / < > : \" | ? * or a control character)";
+  if (name !== name.trim() || name.endsWith(".")) return "starts or ends with a space, or ends with a dot";
+  if (/~\d/.test(name)) return "looks like a Windows short name (~1)";
+  return undefined;
+}
+
+/** What a cover's first bytes are for each format, so a cover is the picture its name says. */
+export function isPicture(file: string, bytes: Buffer): boolean {
+  const extension = file.slice(file.lastIndexOf(".")).toLowerCase();
+  const starts = (...values: number[]) => values.every((value, index) => bytes[index] === value);
+  const ascii = (at: number, text: string) => bytes.subarray(at, at + text.length).toString("latin1") === text;
+  if (extension === ".png") return starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
+  if (extension === ".jpg" || extension === ".jpeg") return starts(0xff, 0xd8, 0xff);
+  if (extension === ".gif") return ascii(0, "GIF87a") || ascii(0, "GIF89a");
+  if (extension === ".webp") return ascii(0, "RIFF") && ascii(8, "WEBP");
+  if (extension === ".avif") return ascii(4, "ftyp") && (ascii(8, "avif") || ascii(8, "avis"));
+  if (extension === ".svg") return /^\s*(?:<\?xml[^>]*>\s*)?(?:<!--[\s\S]*?-->\s*|<!DOCTYPE[^>]*>\s*)*<svg[\s>]/.test(bytes.toString("utf8").replace(/^\uFEFF/, ""));
+  return false;
+}
+
 export function mediaType(file: string): "image" | "audio" | "video" | "model" | undefined {
   const base = file.slice(file.lastIndexOf("/") + 1);
   const dot = base.lastIndexOf(".");

@@ -15,8 +15,12 @@ export interface PackedSkill {
   version: string;
 }
 
-/** A fixed date, so packing the same files gives the same archive. */
-const MTIME = new Date(Date.UTC(2026, 0, 1));
+/**
+ * A fixed date, so packing the same files gives the same archive. ZIP keeps
+ * local time, so the date is local too, and only that field is written
+ * (`forceDosTimestamp`): the archive is the same in every time zone.
+ */
+const MTIME = new Date(2026, 0, 1);
 
 export async function packSkill(root: string, skill: Skill): Promise<PackedSkill> {
   const zip = new yazl.ZipFile();
@@ -24,7 +28,7 @@ export async function packSkill(root: string, skill: Skill): Promise<PackedSkill
   for (const file of skill.files) {
     const bytes = await readFile(path.join(root, skill.folder, ...file.path.split("/")));
     content.update(`${file.path}\0${file.executable ? "x" : "-"}\0${createHash("sha256").update(bytes).digest("hex")}\n`);
-    zip.addBuffer(bytes, `${skill.name}/${file.path}`, { mtime: MTIME, mode: file.executable ? 0o100755 : 0o100644 });
+    zip.addBuffer(bytes, `${skill.name}/${file.path}`, { mtime: MTIME, forceDosTimestamp: true, mode: file.executable ? 0o100755 : 0o100644 });
   }
   zip.end();
   const chunks: Buffer[] = [];

@@ -15,7 +15,10 @@ import { parse as parseYaml } from "yaml";
 import {
   COVER_FILE,
   DESCRIPTION_MAX_LENGTH,
+  DROPPED_FOLDERS,
+  fileNameProblem,
   IGNORED_FILES,
+  isPicture,
   mediaType,
   PROJECT_TYPES,
   SKILL_MAX_BYTES,
@@ -81,6 +84,7 @@ export async function readRepository(root: string, limits: Limits = DEFAULT_LIMI
   const skills: Skill[] = [];
   const collections: Collection[] = [];
 
+  for (const top of ["skills", "collections"]) await strays(root, top, problems);
   for (const name of await folders(path.join(root, "skills"))) {
     const skill = await readSkill(root, `skills/${name}`, undefined, limits, problems);
     if (skill) skills.push(skill);
@@ -91,6 +95,7 @@ export async function readRepository(root: string, limits: Limits = DEFAULT_LIMI
     const entries = await readdir(path.join(root, folder), { withFileTypes: true });
     const readme = entries.find((entry) => entry.isFile() && entry.name === "README.md");
     const cover = entries.find((entry) => entry.isFile() && COVER_FILE.test(entry.name))?.name;
+    if (cover) await checkPicture(root, `${folder}/${cover}`, problems);
     const page = readme ? await readFile(path.join(root, folder, readme.name), "utf8") : "";
     const { title, description } = pageSummary(page);
     if (!readme) problems.push(`${folder}: a collection needs a README.md, its page`);
@@ -98,7 +103,8 @@ export async function readRepository(root: string, limits: Limits = DEFAULT_LIMI
     if (!cover) problems.push(`${folder}: a collection needs a cover image (cover.png, cover.webp, …)`);
     if (readme) await checkLinks(root, folder, folder, "README.md", page, problems);
     for (const entry of entries) {
-      if (entry.isFile() && entry.name !== "README.md" && entry.name !== cover && !IGNORED_FILES.has(entry.name))
+      if (entry.isSymbolicLink()) problems.push(`${folder}/${entry.name}: symbolic links aren't installed; put the file itself here`);
+      else if (entry.isFile() && entry.name !== "README.md" && entry.name !== cover && !IGNORED_FILES.has(entry.name))
         problems.push(`${folder}/${entry.name}: a collection holds its README.md, its cover and its Skills' folders`);
     }
     const inside: string[] = [];
@@ -155,17 +161,24 @@ async function readSkill(root: string, folder: string, collection: string | unde
     if (file.path.startsWith("preview/") && !mediaType(file.path))
       problems.push(`${folder}/${file.path}: preview/ holds pictures, video, sound or .glb models the Skill page can show`);
   }
-  const cover = files.find((file) => !file.path.includes("/") && COVER_FILE.test(file.path))?.path;
   const readme = files.find((file) => file.path === "README.md")?.path;
+  // As the app picks it: cover.*, or else the first picture the README shows from the Skill's folder.
+  const cover = files.find((file) => !file.path.includes("/") && COVER_FILE.test(file.path))?.path
+    ?? (readme ? readmeImage(await readFile(at(readme), "utf8"), files) : undefined);
+  if (cover) await checkPicture(root, `${folder}/${cover}`, problems);
 
   const linkRoot = collection ? `collections/${collection}` : folder;
   const links = new Set<string>();
   for (const file of ["SKILL.md", readme].filter((item): item is string => Boolean(item))) {
     const content = file === "SKILL.md" ? text : await readFile(at(file), "utf8");
     for (const target of await checkLinks(root, folder, linkRoot, file, content, problems)) {
-      // A link out of the Skill's folder, which only a collection's Skill may have, is to a sibling.
+      // A link out of the Skill's folder, which only a collection's Skill may have, is to a sibling:
+      // the collection's own files aren't installed with it.
       const relative = path.posix.relative(folder, target);
-      if (relative.startsWith("../")) links.add(relative.split("/")[1]!);
+      if (!relative.startsWith("../")) continue;
+      const parts = relative.split("/");
+      if (parts.length < 3) problems.push(`${folder}/${file}: ${relative} is the collection's, which isn't installed with a Skill; link to a file in a Skill`);
+      else links.add(parts[1]!);
     }
   }
   return {
@@ -197,14 +210,32 @@ async function listFiles(root: string, folder: string, problems: string[]): Prom
         problems.push(`${folder}/${file}: symbolic links aren't installed; put the file itself here`);
         continue;
       }
+      if (DROPPED_FOLDERS.has(entry.name)) {
+        problems.push(`${folder}/${file}: ${entry.name} isn't installed; remove it`);
+        continue;
+      }
+      const badName = fileNameProblem(entry.name);
+      if (badName) {
+        problems.push(`${folder}/${file}: the name ${badName}`);
+        continue;
+      }
       if (entry.isDirectory()) await walk(file);
       else if (entry.isFile()) {
+        // The app would install a SKILL.md deeper in as a Skill of its own.
+        if (relative && entry.name === "SKILL.md") problems.push(`${folder}/${file}: a SKILL.md inside a Skill installs as another Skill; rename it`);
         const info = await lstat(path.join(root, folder, ...file.split("/")));
         files.push({ path: file, size: info.size, executable: (info.mode & 0o111) !== 0 });
       }
     }
   };
   await walk("");
+  // Two names that differ only in case are one file on macOS and Windows.
+  const lower = new Map<string, string>();
+  for (const { path: file } of files) {
+    const other = lower.get(file.toLowerCase());
+    if (other) problems.push(`${folder}/${file}: ${other} has the same name but for case; they'd be one file on macOS and Windows`);
+    lower.set(file.toLowerCase(), file);
+  }
   return files.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
 }
 
@@ -256,10 +287,17 @@ async function checkLinks(root: string, folder: string, within: string, file: st
   for (const match of prose.matchAll(/(!?)\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+["'][^)]*["'])?\s*\)/g)) targets.push({ link: match[2]!, image: match[1] === "!" });
   for (const match of prose.matchAll(/<(img|video|audio|source)\b[^>]*\bsrc=["']([^"']+)["']/gi)) targets.push({ link: match[2]!, image: true });
   for (const match of prose.matchAll(/`(\.{1,2}\/[^`\s]+)`/g)) targets.push({ link: match[1]!, image: false });
+  // Reference definitions: `[guide]: ../helper/SKILL.md`.
+  for (const match of prose.matchAll(/^ {0,3}\[[^\]\n]+\]:[ \t]*<?([^\s<>]+)>?/gm)) targets.push({ link: match[1]!, image: false });
 
   const found: string[] = [];
   for (const { link, image } of targets) {
-    if (/^[a-z][a-z0-9+.-]*:/i.test(link) || link.startsWith("#") || link.startsWith("//")) continue;
+    const web = /^[a-z][a-z0-9+.-]*:/i.test(link) || link.startsWith("//");
+    if (web && image) {
+      problems.push(`${folder}/${file}: ${link} is on the web; the Skill page shows only pictures in the Skill's folder`);
+      continue;
+    }
+    if (web || link.startsWith("#")) continue;
     const bare = link.split(/[?#]/)[0]!;
     if (!bare) continue;
     let decoded: string;
@@ -285,6 +323,10 @@ async function checkLinks(root: string, folder: string, within: string, file: st
     }
     if (image && !(info.isFile() && mediaType(target))) {
       problems.push(`${folder}/${file}: ${link} isn't a picture, video, sound or .glb model the Skill page can show`);
+      continue;
+    }
+    if (image && target !== folder && !target.startsWith(`${folder}/`)) {
+      problems.push(`${folder}/${file}: ${link} is in another folder; the Skill page shows only pictures in its own`);
       continue;
     }
     found.push(info.isDirectory() ? `${target}/SKILL.md` : target);
@@ -354,6 +396,35 @@ export function pageSummary(text: string): { title?: string; description?: strin
   }
   const description = paragraph.join(" ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "");
   return { title, ...(description ? { description } : {}) };
+}
+
+/** `src/daemon/skill-library.ts` `readmeImage`: the first picture a README shows from the Skill's folder. */
+function readmeImage(text: string, files: SkillFile[]): string | undefined {
+  for (const match of text.matchAll(/!\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)|<img\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/gi)) {
+    const link = (match[1] ?? match[2] ?? "").split(/[?#]/)[0]!;
+    if (!link || /^[a-z][a-z0-9+.-]*:/i.test(link) || link.startsWith("/") || !/\.(?:png|jpe?g|gif|webp|avif|svg)$/i.test(link)) continue;
+    let relative: string;
+    try {
+      relative = path.posix.normalize(decodeURIComponent(link).replace(/^\.\//, ""));
+    } catch {
+      continue;
+    }
+    if (files.some((file) => file.path === relative)) return relative;
+  }
+  return undefined;
+}
+
+async function checkPicture(root: string, file: string, problems: string[]): Promise<void> {
+  if (!isPicture(file, await readFile(path.join(root, ...file.split("/")))))
+    problems.push(`${file}: it isn't the picture its name says; save it as that format`);
+}
+
+/** Anything in skills/ or collections/ that isn't a folder, which nothing reads. */
+async function strays(root: string, top: string, problems: string[]): Promise<void> {
+  for (const entry of await readdir(path.join(root, top), { withFileTypes: true }).catch(() => [])) {
+    if (entry.isSymbolicLink()) problems.push(`${top}/${entry.name}: symbolic links aren't installed; put the folder itself here`);
+    else if (!entry.isDirectory() && !IGNORED_FILES.has(entry.name)) problems.push(`${top}/${entry.name}: ${top}/ holds only folders`);
+  }
 }
 
 function isName(value: string): boolean {

@@ -68,6 +68,8 @@ jobs:
           # Archives and pictures first, cached for good (their names carry their hashes),
           # then the index, then the pointer, so no index names a file that isn't there.
           # Nothing is deleted: an app may still hold an older index.
+          # With no Skills left there are no archives, and the empty index still replaces the old one.
+          mkdir -p archives/packages out/assets
           aws s3 sync archives/packages "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/packages" \
             --endpoint-url "$endpoint" --size-only --content-type application/zip \
             --cache-control "public, max-age=31536000, immutable"

@@ -5,8 +5,10 @@ how to draw sprites in Aseprite, build a level in Tiled, ship a WeChat Mini Game
 and more. Each one is a standard [Agent Skills](https://agentskills.io) folder,
 so it works in OhMyGame, Claude Code, Codex and other agents alike.
 
-The app's **Skills** page lists the Skills here, and installs one for every
-project or for one project.
+The app's **Skills** page will list the Skills here on its Discover tab, and
+install one for every project or for one project, once its market support
+ships (WhiteTowerAI/ohmygame#1276). Until then, add one from its GitHub folder
+with **Add** on the Skills page.
 
 ## What's here
 
@@ -30,10 +32,11 @@ Open a pull request. Merging it is the review.
    - `README.md`: its page, for people. What it does, what it needs, and a
      line to try it with.
    - `cover.webp` (or `.png`, `.jpg`, `.gif`, `.avif`, `.svg`): its picture
-     on the Skills page, about 3:2.
+     on the Skills page, about 3:2. Without one, the first picture the README
+     shows from the Skill's folder is its cover.
    - `preview/`, optionally: more pictures, a short video or sound, or a
-     `.glb` model, which the README can show. A GIF or video here plays on the
-     Discover page.
+     `.glb` model, which the README can show. The first GIF or video here of
+     at most 4 MB plays on the Discover page when its card is hovered.
 3. Add its categories to [`categories.json`](categories.json).
 4. Run `npm ci`, then `npm run check` and `npm test`.
 
@@ -44,9 +47,13 @@ The checks ask for:
 - at most 20 MB and 5,000 files per Skill;
 - only pictures, video, sound and `.glb` models the Skill page can show in
   `preview/` and in the README's pictures;
-- local links that exist and stay in the Skill's folder (or its collection's);
-  the Skill page never loads web addresses, so show your own files;
-- no hidden files and no symbolic links;
+- local links that exist and stay in the Skill's folder, or, in a collection,
+  go to a file in another of its Skills; pictures the README shows come from
+  the Skill's own folder, never the web;
+- covers that are the format their name says;
+- file names every system opens (no `: * ? " < > |`), no hidden files, no
+  symbolic links, no `node_modules` or `__MACOSX`, and no `SKILL.md` deeper in
+  the folder, which would install as a Skill of its own;
 - categories for every Skill.
 
 A Skill for only some kinds of project names them in its frontmatter, separated
@@ -85,8 +92,9 @@ and `archives/`.
 
 ### Setting up publishing
 
-Until these are set, the workflow builds the index unsigned and keeps it as a
-workflow artifact. Set them in the repository's Actions settings:
+Without the two signing settings, the workflow builds the index unsigned;
+without all the R2 settings, it doesn't upload it. Either way it keeps the
+index as a workflow artifact. Set them in the repository's Actions settings:
 
 | Name | Kind | Value |
 | --- | --- | --- |
