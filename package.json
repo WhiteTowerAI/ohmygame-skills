@@ -1,0 +1,26 @@
+{
+  "name": "ohmygame-skills",
+  "private": true,
+  "type": "module",
+  "description": "Game-making Agent Skills for OhMyGame, checked, packed and listed in the signed index the app's Skills page reads.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "check": "tsx src/check.ts",
+    "build": "tsx src/build-index.ts",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "tsx": "4.20.5",
+    "yaml": "2.8.1",
+    "yazl": "3.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.3.0",
+    "@types/yazl": "3.3.0",
+    "typescript": "^5.9.2"
+  }
+}

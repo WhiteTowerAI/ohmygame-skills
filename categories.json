@@ -1,0 +1,33 @@
+{
+  "categories": [
+    { "id": "genres", "name": { "en": "Genres", "zh-CN": "玩法类型" } },
+    { "id": "art-style", "name": { "en": "Art style", "zh-CN": "美术风格" } },
+    { "id": "assets", "name": { "en": "Assets", "zh-CN": "资产制作" } },
+    { "id": "engines", "name": { "en": "Engines & frameworks", "zh-CN": "引擎与框架" } },
+    { "id": "feel", "name": { "en": "Feel & systems", "zh-CN": "手感与系统" } },
+    { "id": "levels", "name": { "en": "Levels & balance", "zh-CN": "关卡与数值" } },
+    { "id": "story", "name": { "en": "Story & worlds", "zh-CN": "剧情与世界观" } },
+    { "id": "testing", "name": { "en": "Testing", "zh-CN": "测试" } },
+    { "id": "publishing", "name": { "en": "Publishing", "zh-CN": "发布" } }
+  ],
+  "skills": {
+    "aseprite-assets": ["assets", "art-style"],
+    "blender-assets": ["assets"],
+    "tiled-maps": ["assets", "levels"],
+    "douyin-minigame": ["publishing"],
+    "wechat-minigame": ["publishing"],
+    "web-game-studio": ["engines"],
+    "web-game-foundations": ["engines"],
+    "phaser-2d-game": ["engines"],
+    "three-webgl-game": ["engines"],
+    "react-three-fiber-game": ["engines"],
+    "game-ui-frontend": ["art-style"],
+    "sprite-pipeline": ["assets"],
+    "web-3d-asset-pipeline": ["assets"],
+    "game-playtest": ["testing"],
+    "game-tuning": ["feel"],
+    "game-studio": ["engines"],
+    "game-foundations": ["engines"],
+    "game-qa": ["testing"]
+  }
+}

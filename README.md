@@ -1,0 +1,110 @@
+# OhMyGame Skills
+
+Skills for making games with [OhMyGame](https://github.com/WhiteTowerAI/ohmygame):
+how to draw sprites in Aseprite, build a level in Tiled, ship a WeChat Mini Game,
+and more. Each one is a standard [Agent Skills](https://agentskills.io) folder,
+so it works in OhMyGame, Claude Code, Codex and other agents alike.
+
+The app's **Skills** page will list the Skills here on its Discover tab, and
+install one for every project or for one project, once its market support
+ships (WhiteTowerAI/ohmygame#1276). Until then, add one from its GitHub folder
+with **Add** on the Skills page.
+
+## What's here
+
+| | |
+| --- | --- |
+| [Aseprite Assets](skills/aseprite-assets) | Pixel art and sprite sheets made in Aseprite |
+| [Blender Assets](skills/blender-assets) | Game models made in Blender, exported as GLB |
+| [Tiled Maps](skills/tiled-maps) | Levels as Tiled maps, with collision and gameplay objects |
+| [Douyin Mini Game](skills/douyin-minigame) | A game adapted for Douyin Mini Games |
+| [WeChat Mini Game](skills/wechat-minigame) | A game adapted for WeChat Mini Games |
+| [Web Game Studio](collections/web-game-studio) | Ten Skills for browser games, from idea to playtest |
+| [Game Studio](collections/game-studio) | Three Skills for games in any engine |
+
+## Add a Skill
+
+Open a pull request. Merging it is the review.
+
+1. Put the Skill in `skills/<name>/`, or in `collections/<collection>/<name>/`
+   when it belongs to a set whose Skills link to each other.
+2. Give it, besides `SKILL.md`:
+   - `README.md`: its page, for people. What it does, what it needs, and a
+     line to try it with.
+   - `cover.webp` (or `.png`, `.jpg`, `.gif`, `.avif`, `.svg`): its picture
+     on the Skills page, about 3:2. Without one, the first picture the README
+     shows from the Skill's folder is its cover.
+   - `preview/`, optionally: more pictures, a short video or sound, or a
+     `.glb` model, which the README can show. The first GIF or video here of
+     at most 4 MB plays on the Discover page when its card is hovered.
+3. Add its categories to [`categories.json`](categories.json).
+4. Run `npm ci`, then `npm run check` and `npm test`.
+
+The checks ask for:
+
+- `SKILL.md` frontmatter with `name`, the folder's name in lower-case words
+  joined by hyphens, and a `description` of at most 1024 characters;
+- at most 20 MB and 5,000 files per Skill;
+- only pictures, video, sound and `.glb` models the Skill page can show in
+  `preview/` and in the README's pictures;
+- local links that exist and stay in the Skill's folder, or, in a collection,
+  go to a file in another of its Skills; pictures the README shows come from
+  the Skill's own folder, never the web;
+- covers that are the format their name says;
+- file names every system opens (no `: * ? " < > |`), no hidden files, no
+  symbolic links, no `node_modules` or `__MACOSX`, and no `SKILL.md` deeper in
+  the folder, which would install as a Skill of its own;
+- categories for every Skill.
+
+A Skill for only some kinds of project names them in its frontmatter, separated
+by spaces:
+
+```yaml
+metadata:
+  ohmygame-project-types: web-game
+```
+
+It takes `general`, `web-game`, `asset-canvas` and `godot-game`. Most Skills
+leave it out: they suit any project they're installed in.
+
+A collection is `collections/<id>/` with a `README.md` that starts with a
+`# Title` and a `cover.*`, beside its Skills' folders.
+
+## The index
+
+On every push to `main`, the [Index workflow](.github/workflows/index.yml)
+packs each Skill into a ZIP, signs it, and writes the index the app reads:
+
+| Path on the mirror | |
+| --- | --- |
+| `skills/v1/index.json` | Names the current index; cached for a minute |
+| `skills/v1/index.<sha256>.json` | The index: categories, collections and Skills |
+| `skills/v1/assets/<sha256>.<ext>` | Covers and moving previews |
+| `skills/packages/<name>/<version>-<sha256>.zip` | Each Skill's archive |
+
+A Skill's version is a hash of its files, so it changes exactly when a file
+does. Each Skill's entry is signed with the plugin market's Ed25519 key over
+`ohmygame-skill-release:1\n<name>\n<version>\n<sha256>`; the app checks the
+signature, then the archive's digest, before it installs anything.
+
+`npm run build -- --unsigned` builds the index locally, to look at, in `out/`
+and `archives/`.
+
+### Setting up publishing
+
+Without the two signing settings, the workflow builds the index unsigned;
+without all the R2 settings, it doesn't upload it. Either way it keeps the
+index as a workflow artifact. Set them in the repository's Actions settings:
+
+| Name | Kind | Value |
+| --- | --- | --- |
+| `MARKET_RELEASE_KEY` | secret | The plugin market's Ed25519 private key (PKCS#8 PEM), as in `ohmygame-plugins` |
+| `MARKET_RELEASE_KEY_ID` | variable | `ohmygame-market-1` |
+| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | secrets | An R2 token that can write the bucket |
+| `R2_ACCOUNT_ID`, `R2_BUCKET` | variables | As in `ohmygame-plugins` |
+| `R2_SKILL_INDEX_PREFIX` | variable | `skills` |
+| `SKILL_MIRROR_URL` | variable, optional | Where that prefix is served; `https://plugins.ohmygame.ai/skills` by default |
+
+## License
+
+[Apache-2.0](LICENSE).

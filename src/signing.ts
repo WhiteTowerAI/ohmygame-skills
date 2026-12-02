@@ -1,0 +1,48 @@
+// The market's signed record of one Skill's archive, as the app will read it:
+// it vouches for the name, version and archive digest, so any copy of the
+// archive, from the mirror or a proxy, is checked the same way. The key is
+// the plugin market's (`ohmygame-market-1` in the app's
+// `src/daemon/plugin-releases.ts`); the message starts with its own label, so
+// a Skill's signature can never pass for a plugin release's, or the reverse.
+
+import { createPrivateKey, sign, type KeyObject } from "node:crypto";
+
+export interface SkillRelease {
+  name: string;
+  version: string;
+  url: string;
+  size: number;
+  sha256: string;
+}
+
+export interface SignedSkillRelease extends SkillRelease {
+  key: string;
+  signature: string;
+}
+
+/** The bytes a Skill release's signature covers. */
+export function skillReleaseMessage(release: Pick<SkillRelease, "name" | "version" | "sha256">): Buffer {
+  return Buffer.from(`ohmygame-skill-release:1\n${release.name}\n${release.version}\n${release.sha256}`);
+}
+
+/** The market's key: an Ed25519 private key (PKCS#8 PEM) and its id. */
+export interface SigningKey {
+  id: string;
+  key: KeyObject;
+}
+
+export function signingKey(id: string, pem: string): SigningKey {
+  if (!/^[a-z0-9-]{1,64}$/.test(id)) throw new Error(`${id} isn't a key id`);
+  const key = createPrivateKey(pem);
+  if (key.asymmetricKeyType !== "ed25519") throw new Error("The signing key must be Ed25519");
+  return { id, key };
+}
+
+export function signSkillRelease(key: SigningKey, release: SkillRelease): SignedSkillRelease {
+  return { ...release, key: key.id, signature: sign(null, skillReleaseMessage(release), key.key).toString("base64") };
+}
+
+/** Where the mirror keeps an archive, below its base: named by version and digest, so it never changes. */
+export function mirrorPath(name: string, version: string, sha256: string): string {
+  return `packages/${name}/${version}-${sha256}.zip`;
+}
