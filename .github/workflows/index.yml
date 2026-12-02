@@ -1,0 +1,82 @@
+name: Index
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: index
+  cancel-in-progress: false
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build
+        env:
+          MARKET_RELEASE_KEY: ${{ secrets.MARKET_RELEASE_KEY }}
+          MARKET_RELEASE_KEY_ID: ${{ vars.MARKET_RELEASE_KEY_ID }}
+          SKILL_MIRROR_URL: ${{ vars.SKILL_MIRROR_URL || 'https://plugins.ohmygame.ai/skills' }}
+        run: |
+          if [ -z "$MARKET_RELEASE_KEY" ] || [ -z "$MARKET_RELEASE_KEY_ID" ]; then
+            echo "::warning::MARKET_RELEASE_KEY or MARKET_RELEASE_KEY_ID is not configured; the index is built unsigned, to look at, and not published"
+            npm run build -- --out out --archives archives --mirror "$SKILL_MIRROR_URL" --commit "$GITHUB_SHA" --unsigned
+          else
+            npm run build -- --out out --archives archives --mirror "$SKILL_MIRROR_URL" --commit "$GITHUB_SHA"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: index
+          path: |
+            out
+            archives
+          retention-days: 7
+      - name: Upload to R2
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          R2_SKILL_INDEX_PREFIX: ${{ vars.R2_SKILL_INDEX_PREFIX }}
+        run: |
+          if node -e 'process.exit(require("./out/index.json").unsigned ? 0 : 1)'; then
+            echo "::warning::The index is unsigned; it stays a workflow artifact"
+            exit 0
+          fi
+          for name in R2_ACCOUNT_ID R2_BUCKET R2_SKILL_INDEX_PREFIX AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::warning::$name is not configured; the index stays a workflow artifact"
+              exit 0
+            fi
+          done
+          case "$R2_SKILL_INDEX_PREFIX" in
+            /*|*/) echo "::error::R2_SKILL_INDEX_PREFIX must not start or end with a slash"; exit 1 ;;
+          esac
+          endpoint="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          latest=$(node -p 'require("./out/index.json").latest')
+          # Archives and pictures first, cached for good (their names carry their hashes),
+          # then the index, then the pointer, so no index names a file that isn't there.
+          # Nothing is deleted: an app may still hold an older index.
+          aws s3 sync archives/packages "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/packages" \
+            --endpoint-url "$endpoint" --size-only --content-type application/zip \
+            --cache-control "public, max-age=31536000, immutable"
+          aws s3 sync out/assets "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/v1/assets" \
+            --endpoint-url "$endpoint" --size-only \
+            --cache-control "public, max-age=31536000, immutable"
+          aws s3 cp "out/$latest" "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/v1/$latest" \
+            --endpoint-url "$endpoint" --content-type application/json \
+            --cache-control "public, max-age=31536000, immutable"
+          aws s3 cp out/index.json "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/v1/index.json" \
+            --endpoint-url "$endpoint" --content-type application/json \
+            --cache-control "public, max-age=60"

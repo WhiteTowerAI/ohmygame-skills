@@ -1,0 +1,4 @@
+node_modules/
+/out
+/archives
+.DS_Store
