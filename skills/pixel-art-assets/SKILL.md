@@ -71,6 +71,6 @@ select the frames in order and **Frame Animation** → **Compose GIF**.
   in every prompt you send.
 - A reference gives the design and colours, not the pixel density, even when
   it is already pixel art.
-- Generation doesn't enforce the palette or the logical size. When the
-  canvas's **Check pixel art** or **Fix pixel art** is available, suggest it
-  for finished sprites.
+- Generation doesn't enforce the palette or the logical size. Look over
+  finished sprites for extra colours, soft edges and uneven pixels, and
+  regenerate the ones that drift.
