@@ -23,6 +23,7 @@
     "game-tuning": ["feel"],
     "game-studio": ["engines"],
     "game-foundations": ["engines"],
-    "game-qa": ["testing"]
+    "game-qa": ["testing"],
+    "pixel-art-assets": ["art-style", "assets"]
   }
 }
