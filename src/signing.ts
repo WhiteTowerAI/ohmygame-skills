@@ -1,9 +1,10 @@
 // The market's signed record of one Skill's archive, as the app will read it:
 // it vouches for the name, version and archive digest, so any copy of the
 // archive, from the mirror or a proxy, is checked the same way. The key is
-// the plugin market's (`ohmygame-market-1` in the app's
-// `src/daemon/plugin-releases.ts`); the message starts with its own label, so
-// a Skill's signature can never pass for a plugin release's, or the reverse.
+// the Skills market's own (`ohmygame-skills-1`, `SKILL_RELEASE_KEYS` in the
+// app's `src/daemon/skill-market.ts`), apart from the plugin market's; the
+// message starts with its own label besides, so a Skill's signature can never
+// pass for a plugin release's, or the reverse.
 
 import { createPrivateKey, createPublicKey, sign, type KeyObject } from "node:crypto";
 
@@ -38,9 +39,9 @@ export function signingKey(id: string, pem: string): SigningKey {
   return { id, key };
 }
 
-/** The public keys the app checks Skills with (`MARKET_RELEASE_KEYS` in its `src/daemon/plugin-releases.ts`), as base64 SPKI DER. */
+/** The public keys the app checks Skills with (`SKILL_RELEASE_KEYS` in its `src/daemon/skill-market.ts`), as base64 SPKI DER. */
 export const MARKET_PUBLIC_KEYS: Readonly<Record<string, string>> = {
-  "ohmygame-market-1": "MCowBQYDK2VwAyEA8sWKJq/mIHK7kKptXzPMAvUfM8sbx3pqo7s7zrCXU7s=",
+  "ohmygame-skills-1": "MCowBQYDK2VwAyEAUpEcRV7qtO5SMuLibqxMY/c/qpEzswqXmmk75EJhKDs=",
 };
 
 /** Fails unless the app holds `key`'s public half under its id, so a wrong key never publishes Skills the app won't list. */

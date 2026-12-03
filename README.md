@@ -83,7 +83,7 @@ packs each Skill into a ZIP, signs it, and writes the index the app reads:
 | `skills/packages/<name>/<version>-<sha256>.zip` | Each Skill's archive |
 
 A Skill's version is a hash of its files, so it changes exactly when a file
-does. Each Skill's entry is signed with the plugin market's Ed25519 key over
+does. Each Skill's entry is signed with the Skills market's own Ed25519 key over
 `ohmygame-skill-release:1\n<name>\n<version>\n<sha256>`; the app checks the
 signature, then the archive's digest, before it installs anything.
 
@@ -100,8 +100,8 @@ published. Set them in the repository's Actions settings:
 
 | Name | Kind | Value |
 | --- | --- | --- |
-| `MARKET_RELEASE_KEY` | secret | The plugin market's Ed25519 private key (PKCS#8 PEM), as in `ohmygame-plugins` |
-| `MARKET_RELEASE_KEY_ID` | variable | `ohmygame-market-1` |
+| `MARKET_RELEASE_KEY` | secret | The Skills market's Ed25519 private key (PKCS#8 PEM) |
+| `MARKET_RELEASE_KEY_ID` | variable | `ohmygame-skills-1` |
 | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | secrets | An R2 token that can write the bucket |
 | `R2_ACCOUNT_ID`, `R2_BUCKET` | variables | The account, and the bucket served at `skills.ohmygame.ai` (`ohmygame-skills`) |
 | `R2_SKILL_INDEX_PREFIX` | variable | `skills` |
