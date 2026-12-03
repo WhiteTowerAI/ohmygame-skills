@@ -1,7 +1,7 @@
 # OhMyGame Skills
 
 Skills for making games with [OhMyGame](https://github.com/WhiteTowerAI/ohmygame):
-how to draw sprites in Aseprite, build a level in Tiled, ship a WeChat Mini Game,
+how to build a browser game with Phaser or Three.js, tune its feel, playtest it,
 and more. Each one is a standard [Agent Skills](https://agentskills.io) folder,
 so it works in OhMyGame, Claude Code, Codex and other agents alike.
 
@@ -14,13 +14,12 @@ with **Add** on the Skills page.
 
 | | |
 | --- | --- |
-| [Aseprite Assets](skills/aseprite-assets) | Pixel art and sprite sheets made in Aseprite |
-| [Blender Assets](skills/blender-assets) | Game models made in Blender, exported as GLB |
-| [Tiled Maps](skills/tiled-maps) | Levels as Tiled maps, with collision and gameplay objects |
-| [Douyin Mini Game](skills/douyin-minigame) | A game adapted for Douyin Mini Games |
-| [WeChat Mini Game](skills/wechat-minigame) | A game adapted for WeChat Mini Games |
 | [Web Game Studio](collections/web-game-studio) | Ten Skills for browser games, from idea to playtest |
 | [Game Studio](collections/game-studio) | Three Skills for games in any engine |
+
+The Aseprite, Blender, Tiled, WeChat Mini Game and Douyin Mini Game Skills come
+with their plugins in [ohmygame-plugins](https://github.com/WhiteTowerAI/ohmygame-plugins),
+which will add tools for them, so they aren't listed here as well.
 
 ## Add a Skill
 

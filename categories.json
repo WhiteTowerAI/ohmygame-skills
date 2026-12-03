@@ -11,11 +11,6 @@
     { "id": "publishing", "name": { "en": "Publishing", "zh-CN": "发布" } }
   ],
   "skills": {
-    "aseprite-assets": ["assets", "art-style"],
-    "blender-assets": ["assets"],
-    "tiled-maps": ["assets", "levels"],
-    "douyin-minigame": ["publishing"],
-    "wechat-minigame": ["publishing"],
     "web-game-studio": ["engines"],
     "web-game-foundations": ["engines"],
     "phaser-2d-game": ["engines"],
