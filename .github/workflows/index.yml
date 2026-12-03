@@ -26,7 +26,7 @@ jobs:
         env:
           MARKET_RELEASE_KEY: ${{ secrets.MARKET_RELEASE_KEY }}
           MARKET_RELEASE_KEY_ID: ${{ vars.MARKET_RELEASE_KEY_ID }}
-          SKILL_MIRROR_URL: ${{ vars.SKILL_MIRROR_URL || 'https://plugins.ohmygame.ai/skills' }}
+          SKILL_MIRROR_URL: ${{ vars.SKILL_MIRROR_URL || 'https://skills.ohmygame.ai/skills' }}
         run: |
           if [ -z "$MARKET_RELEASE_KEY" ] || [ -z "$MARKET_RELEASE_KEY_ID" ]; then
             echo "::warning::MARKET_RELEASE_KEY or MARKET_RELEASE_KEY_ID is not configured; the index is built unsigned, to look at, and not published"

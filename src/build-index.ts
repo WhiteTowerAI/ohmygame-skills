@@ -7,9 +7,9 @@
 // --unsigned builds the index to look at. See src/index-builder.ts.
 
 import { buildIndex } from "./index-builder.ts";
-import { signingKey } from "./signing.ts";
+import { checkMarketKey, signingKey } from "./signing.ts";
 
-const options = { out: "out", archives: "archives", mirror: "https://plugins.ohmygame.ai/skills", commit: undefined as string | undefined, unsigned: false };
+const options = { out: "out", archives: "archives", mirror: "https://skills.ohmygame.ai/skills", commit: undefined as string | undefined, unsigned: false };
 const argv = process.argv.slice(2);
 for (let i = 0; i < argv.length; i += 1) {
   const flag = argv[i];
@@ -30,12 +30,14 @@ if (!options.mirror.startsWith("https://")) throw new Error("--mirror must be an
 const pem = process.env.MARKET_RELEASE_KEY;
 const keyId = process.env.MARKET_RELEASE_KEY_ID;
 if ((!pem || !keyId) && !options.unsigned) throw new Error("Set MARKET_RELEASE_KEY and MARKET_RELEASE_KEY_ID to sign the index, or pass --unsigned");
+const key = pem && keyId ? signingKey(keyId, pem) : undefined;
+if (key) checkMarketKey(key);
 const { pointer, index } = await buildIndex({
   root: ".",
   out: options.out,
   archives: options.archives,
   mirror: options.mirror,
-  ...(pem && keyId ? { key: signingKey(keyId, pem) } : {}),
+  ...(key ? { key } : {}),
   ...(options.commit ? { commit: options.commit } : {}),
   log: (line) => console.log(line),
 });

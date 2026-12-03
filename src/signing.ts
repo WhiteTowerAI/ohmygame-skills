@@ -5,7 +5,7 @@
 // `src/daemon/plugin-releases.ts`); the message starts with its own label, so
 // a Skill's signature can never pass for a plugin release's, or the reverse.
 
-import { createPrivateKey, sign, type KeyObject } from "node:crypto";
+import { createPrivateKey, createPublicKey, sign, type KeyObject } from "node:crypto";
 
 export interface SkillRelease {
   name: string;
@@ -36,6 +36,19 @@ export function signingKey(id: string, pem: string): SigningKey {
   const key = createPrivateKey(pem);
   if (key.asymmetricKeyType !== "ed25519") throw new Error("The signing key must be Ed25519");
   return { id, key };
+}
+
+/** The public keys the app checks Skills with (`MARKET_RELEASE_KEYS` in its `src/daemon/plugin-releases.ts`), as base64 SPKI DER. */
+export const MARKET_PUBLIC_KEYS: Readonly<Record<string, string>> = {
+  "ohmygame-market-1": "MCowBQYDK2VwAyEA8sWKJq/mIHK7kKptXzPMAvUfM8sbx3pqo7s7zrCXU7s=",
+};
+
+/** Fails unless the app holds `key`'s public half under its id, so a wrong key never publishes Skills the app won't list. */
+export function checkMarketKey(key: SigningKey, known: Readonly<Record<string, string>> = MARKET_PUBLIC_KEYS): void {
+  const expected = known[key.id];
+  if (!expected) throw new Error(`The app has no key named ${key.id}`);
+  const actual = createPublicKey(key.key).export({ type: "spki", format: "der" }).toString("base64");
+  if (actual !== expected) throw new Error(`MARKET_RELEASE_KEY isn't the private half of ${key.id}; the app would reject every Skill it signs`);
 }
 
 export function signSkillRelease(key: SigningKey, release: SkillRelease): SignedSkillRelease {
