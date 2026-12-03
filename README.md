@@ -16,6 +16,7 @@ with **Add** on the Skills page.
 | --- | --- |
 | [Web Game Studio](collections/web-game-studio) | Ten Skills for browser games, from idea to playtest |
 | [Game Studio](collections/game-studio) | Three Skills for games in any engine |
+| [Pixel Art Assets](skills/pixel-art-assets) | Matching pixel-art characters, animations, tiles and effects with your image model |
 
 The Aseprite, Blender, Tiled, WeChat Mini Game and Douyin Mini Game Skills come
 with their plugins in [ohmygame-plugins](https://github.com/WhiteTowerAI/ohmygame-plugins),
