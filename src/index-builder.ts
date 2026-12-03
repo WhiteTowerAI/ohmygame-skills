@@ -69,7 +69,7 @@ export interface BuildOptions {
   root: string;
   out: string;
   archives: string;
-  /** Where the mirror's base is served, such as `https://plugins.ohmygame.ai/skills`. */
+  /** Where the mirror's base is served, such as `https://skills.ohmygame.ai/skills`. */
   mirror: string;
   /** Absent for an unsigned build. */
   key?: SigningKey;

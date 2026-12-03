@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createHash, createPublicKey, generateKeyPairSync, verify } from "node:crypto";
+import { createHash, createPublicKey, generateKeyPairSync, verify, type KeyObject } from "node:crypto";
 import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -7,7 +7,7 @@ import { after, describe, it } from "node:test";
 import { buildIndex, type IndexPointer, type SkillIndex } from "../src/index-builder.ts";
 import { packSkill } from "../src/pack.ts";
 import { readRepository } from "../src/repository.ts";
-import { signingKey, skillReleaseMessage, type SignedSkillRelease } from "../src/signing.ts";
+import { checkMarketKey, signingKey, skillReleaseMessage, type SignedSkillRelease } from "../src/signing.ts";
 
 const roots: string[] = [];
 async function repository(): Promise<string> {
@@ -98,5 +98,16 @@ describe("buildIndex", () => {
 
     await writeFile(path.join(root, "skills/pixel-16/SKILL.md"), "---\nname: pixel\ndescription: x\n---\n");
     await assert.rejects(buildIndex({ root, out: path.join(root, "out2"), archives: path.join(root, "archives"), mirror: "https://mirror.example/skills" }), /name is "pixel"/);
+  });
+});
+
+describe("checkMarketKey", () => {
+  it("accepts only the private half of a key the app holds under that id", () => {
+    const pem = (key: KeyObject) => key.export({ type: "pkcs8", format: "pem" }).toString();
+    const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+    const known = { "market-1": publicKey.export({ type: "spki", format: "der" }).toString("base64") };
+    checkMarketKey(signingKey("market-1", pem(privateKey)), known);
+    assert.throws(() => checkMarketKey(signingKey("market-1", pem(generateKeyPairSync("ed25519").privateKey)), known), /isn't the private half of market-1/);
+    assert.throws(() => checkMarketKey(signingKey("market-2", pem(privateKey)), known), /no key named market-2/);
   });
 });
