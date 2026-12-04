@@ -86,6 +86,11 @@ new release. Skills whose files didn't change keep their version.
 
 OhMyGame shows these Skills on Discover from the release that reads index v2
 ([WhiteTowerAI/ohmygame#1397](https://github.com/WhiteTowerAI/ohmygame/issues/1397)).
+That release also publishes from inside the app: **Publish to Discover** on a
+Skill's page signs in with GitHub and does both steps for you. One Skill goes
+to `<you>/<name>` with its files at the top. Several go to a repository you
+name as a collection, each in `skills/<name>/`, under a README the app writes.
+The release tag is a hash of the files, so publishing unchanged does nothing.
 
 **One Skill or several.** A repository with `SKILL.md` at its top is one
 Skill, named by its frontmatter. Otherwise, each folder below the top that
