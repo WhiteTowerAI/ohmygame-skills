@@ -14,6 +14,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "tar": "7.5.22",
     "tsx": "4.20.5",
     "yaml": "2.8.1",
     "yazl": "3.3.1"

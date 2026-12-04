@@ -24,9 +24,8 @@ where they go with the plugins' tools, so they aren't listed here as well.
 ## Add a Skill
 
 Open a pull request. Merging it is the review, and Skills merged here are
-OhMyGame's own on Discover. Publishing a Skill from your own repository,
-without a pull request, is planned in
-[WhiteTowerAI/ohmygame#1397](https://github.com/WhiteTowerAI/ohmygame/issues/1397).
+OhMyGame's own on Discover. To publish from your own repository instead, see
+[Publish from your repository](#publish-from-your-repository).
 
 1. Put the Skill in `skills/<name>/`, or in `collections/<collection>/<name>/`
    when it belongs to a set whose Skills link to each other.
@@ -72,25 +71,73 @@ leave it out: they suit any project they're installed in.
 A collection is `collections/<id>/` with a `README.md` that starts with a
 `# Title` and a `cover.*`, beside its Skills' folders.
 
+## Publish from your repository
+
+Any public GitHub repository can publish Skills, without a pull request here:
+
+1. Give the repository the topic `ohmygame-skill`.
+2. Publish a release. Any tag works; drafts and pre-releases don't count.
+
+Within half an hour, the index reads the newest release and lists its Skills
+under your GitHub name: `<you>/<name>`. Another publisher's Skill of the same
+name is listed too; when both would go in one place, the app asks whether to
+replace the one there or install yours as `<name>-<you>`. To update, publish a
+new release. Skills whose files didn't change keep their version.
+
+OhMyGame shows these Skills on Discover from the release that reads index v2
+([WhiteTowerAI/ohmygame#1397](https://github.com/WhiteTowerAI/ohmygame/issues/1397)).
+
+**One Skill or several.** A repository with `SKILL.md` at its top is one
+Skill, named by its frontmatter. Otherwise, each folder below the top that
+holds a `SKILL.md` is a Skill named as its folder (searched six levels down,
+not inside another Skill), and two or more are a collection: the top
+`README.md`'s `# Title` and first paragraph, and a `cover.*` beside it if you
+like. A Skill can link to files in the Skills next to it (`../other/…`),
+which install beside it; nothing else in the repository is installed.
+
+The checks are the ones above, except that hidden files and `node_modules`
+are left out rather than refused. A Skill that fails them is left out, with
+the Skills that link to it; the rest are listed. The index's `rejected` list
+says why, by repository and tag. Name your categories in the frontmatter, from
+[`categories.json`](categories.json), separated by spaces:
+
+```yaml
+metadata:
+  ohmygame-categories: assets art-style
+```
+
+When two of your repositories publish a Skill of the same name, the one
+released first lists it. `ohmygame` is OhMyGame's own publisher.
+[`blocked.json`](blocked.json) takes a repository, or a Skill in it
+(`publisher/name`), or one version of that, off the market, each with its
+reason.
+
 ## The index
 
-On every push to `main`, the [Index workflow](.github/workflows/index.yml)
-packs each Skill into a ZIP, signs it, and writes the index the app reads:
+On every push to `main`, and every half hour, the
+[Index workflow](.github/workflows/index.yml) packs each Skill into a ZIP,
+signs it, and writes the indexes the app reads:
 
 | Path on the mirror | |
 | --- | --- |
-| `skills/v1/index.json` | Names the current index; cached for a minute |
-| `skills/v1/index.<sha256>.json` | The index: categories, collections and Skills |
-| `skills/v1/assets/<sha256>.<ext>` | Covers and moving previews |
-| `skills/packages/<name>/<version>-<sha256>.zip` | Each Skill's archive |
+| `skills/v2/index.json` | Names the current index v2; cached for a minute |
+| `skills/v2/index.<sha256>.json` | Index v2: categories, publishers, collections and Skills, from here and from other repositories, by `publisher/name`, and the releases or Skills that aren't listed, with why |
+| `skills/v2/assets/<sha256>.<ext>` | Covers and moving previews |
+| `skills/packages/<publisher>/<name>/<version>-<sha256>.zip` | Each Skill's archive, for v2 |
+| `skills/v1/…`, `skills/packages/<name>/…` | Index v1: this repository's Skills by name, as before, for apps that read it (until beta.7 and 2027-03-01) |
 
 A Skill's version is a hash of its files, so it changes exactly when a file
 does. Each Skill's entry is signed with the Skills market's own Ed25519 key over
-`ohmygame-skill-release:1\n<name>\n<version>\n<sha256>`; the app checks the
-signature, then the archive's digest, before it installs anything.
+`ohmygame-skill-release:2\n<id>\n<version>\n<sha256>` (v1:
+`ohmygame-skill-release:1\n<name>\n<version>\n<sha256>`); the app checks the
+signature, then the archive's digest, before it installs anything. A release
+is read once: the workflow's cache keeps what was found in it, with its
+archives and pictures.
 
-`npm run build -- --unsigned` builds the index locally, to look at, in `out/`
-and `archives/`.
+`npm run build -- --unsigned` builds index v1 locally, to look at, in `out/`
+and `archives/`. Add `--v2-out out-v2 --official-only` for v2 of this
+repository alone, or `--v2-out out-v2 --cache cache.json --keep keep` (with
+`GITHUB_TOKEN`, and `--only owner/repo` to read one) for the published ones too.
 
 ### Setting up publishing
 
