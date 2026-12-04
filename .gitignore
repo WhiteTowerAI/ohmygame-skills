@@ -2,3 +2,6 @@ node_modules/
 /out
 /archives
 .DS_Store
+/out-v2
+/keep
+/cache.json

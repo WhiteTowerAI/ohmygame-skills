@@ -60,3 +60,34 @@ export function signSkillRelease(key: SigningKey, release: SkillRelease): Signed
 export function mirrorPath(name: string, version: string, sha256: string): string {
   return `packages/${name}/${version}-${sha256}.zip`;
 }
+
+/**
+ * Index v2 knows a Skill by its id, `publisher/name`, so two publishers' Skills
+ * of one name are each signed for their own.
+ */
+export interface SkillReleaseV2 {
+  id: string;
+  version: string;
+  url: string;
+  size: number;
+  sha256: string;
+}
+
+export interface SignedSkillReleaseV2 extends SkillReleaseV2 {
+  key: string;
+  signature: string;
+}
+
+/** The bytes a v2 release's signature covers: its own label, so it never passes for a v1 one. */
+export function skillReleaseMessageV2(release: Pick<SkillReleaseV2, "id" | "version" | "sha256">): Buffer {
+  return Buffer.from(`ohmygame-skill-release:2\n${release.id}\n${release.version}\n${release.sha256}`);
+}
+
+export function signSkillReleaseV2(key: SigningKey, release: SkillReleaseV2): SignedSkillReleaseV2 {
+  return { ...release, key: key.id, signature: sign(null, skillReleaseMessageV2(release), key.key).toString("base64") };
+}
+
+/** Where the mirror keeps a v2 archive: by publisher, so the same name from two publishers never meets. */
+export function mirrorPathV2(id: string, version: string, sha256: string): string {
+  return `packages/${id}/${version}-${sha256}.zip`;
+}

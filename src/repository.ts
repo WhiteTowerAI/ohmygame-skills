@@ -48,6 +48,18 @@ export interface Skill {
   cover?: string;
   /** Other Skills in its collection that it links to, which must be installed with it. */
   links: string[];
+  /** `metadata.ohmygame-categories`: the categories a Skill from another repository names for itself. */
+  declaredCategories?: string[];
+}
+
+/** How a Skill outside skills/ and collections/ is read: another repository's. */
+export interface SkillReading {
+  /** The folder its links may reach: its own, or the repository's when it holds several Skills. */
+  linkRoot?: string;
+  /** Its name comes from its frontmatter, not its folder: a repository that is one Skill. */
+  named?: boolean;
+  /** Hidden files and installed dependencies are left out, as the app's install does, rather than refused. */
+  leaveOut?: boolean;
 }
 
 export interface Collection {
@@ -136,10 +148,10 @@ export async function readRepository(root: string, limits: Limits = DEFAULT_LIMI
   return { skills: skills.sort((a, b) => a.name.localeCompare(b.name)), collections, categories, problems };
 }
 
-async function readSkill(root: string, folder: string, collection: string | undefined, limits: Limits, problems: string[]): Promise<Skill | undefined> {
-  const name = folder.slice(folder.lastIndexOf("/") + 1);
-  if (!isName(name)) problems.push(`${folder}: a Skill's folder is its name: lower-case words joined by single hyphens, at most ${SKILL_NAME_MAX_LENGTH} characters`);
-  const files = await listFiles(root, folder, problems);
+export async function readSkill(root: string, folder: string, collection: string | undefined, limits: Limits, problems: string[], reading: SkillReading = {}): Promise<Skill | undefined> {
+  const folderName = folder.slice(folder.lastIndexOf("/") + 1);
+  if (!reading.named && !isName(folderName)) problems.push(`${folder}: a Skill's folder is its name: lower-case words joined by single hyphens, at most ${SKILL_NAME_MAX_LENGTH} characters`);
+  const files = await listFiles(root, folder, problems, reading.leaveOut);
   const at = (file: string) => path.join(root, folder, ...file.split("/"));
   if (!files.some((file) => file.path === "SKILL.md")) {
     problems.push(`${folder}: there is no SKILL.md`);
@@ -148,11 +160,15 @@ async function readSkill(root: string, folder: string, collection: string | unde
   const text = await readFile(at("SKILL.md"), "utf8");
   const metadata = frontmatter(text, `${folder}/SKILL.md`, problems);
   if (!metadata) return undefined;
-  if (metadata.name !== name) problems.push(`${folder}/SKILL.md: name is ${JSON.stringify(metadata.name)}; it must be the folder's name, ${name}`);
+  const name = reading.named ? (typeof metadata.name === "string" ? metadata.name : "") : folderName;
+  if (!reading.named && metadata.name !== name) problems.push(`${folder}/SKILL.md: name is ${JSON.stringify(metadata.name)}; it must be the folder's name, ${name}`);
+  else if (reading.named && !isName(name)) problems.push(`${folder}/SKILL.md: name is ${JSON.stringify(metadata.name)}; a Skill's name is lower-case words joined by single hyphens, at most ${SKILL_NAME_MAX_LENGTH} characters`);
   const description = typeof metadata.description === "string" ? metadata.description.trim() : "";
   if (!description) problems.push(`${folder}/SKILL.md: description is missing; agents skip a Skill without one`);
   else if (description.length > DESCRIPTION_MAX_LENGTH) problems.push(`${folder}/SKILL.md: description is longer than ${DESCRIPTION_MAX_LENGTH} characters`);
   const projectTypes = readProjectTypes(metadata.metadata, `${folder}/SKILL.md`, problems);
+  const declared = metadata.metadata && typeof metadata.metadata === "object" ? (metadata.metadata as Record<string, unknown>)["ohmygame-categories"] : undefined;
+  const declaredCategories = typeof declared === "string" ? declared.split(/\s+/).filter(Boolean) : [];
 
   const bytes = files.reduce((sum, file) => sum + file.size, 0);
   if (bytes > limits.maxBytes) problems.push(`${folder}: its files come to ${megabytes(bytes)}; a Skill is at most ${megabytes(limits.maxBytes)}`);
@@ -167,7 +183,7 @@ async function readSkill(root: string, folder: string, collection: string | unde
     ?? (readme ? readmeImage(await readFile(at(readme), "utf8"), files) : undefined);
   if (cover) await checkPicture(root, `${folder}/${cover}`, problems);
 
-  const linkRoot = collection ? `collections/${collection}` : folder;
+  const linkRoot = reading.linkRoot ?? (collection ? `collections/${collection}` : folder);
   const links = new Set<string>();
   for (const file of ["SKILL.md", readme].filter((item): item is string => Boolean(item))) {
     const content = file === "SKILL.md" ? text : await readFile(at(file), "utf8");
@@ -178,6 +194,7 @@ async function readSkill(root: string, folder: string, collection: string | unde
       if (!relative.startsWith("../")) continue;
       const parts = relative.split("/");
       if (parts.length < 3) problems.push(`${folder}/${file}: ${relative} is the collection's, which isn't installed with a Skill; link to a file in a Skill`);
+      else if (parts[1] === "..") problems.push(`${folder}/${file}: ${relative} isn't in a Skill next to this one; only Skills' files are installed, side by side`);
       else links.add(parts[1]!);
     }
   }
@@ -192,16 +209,18 @@ async function readSkill(root: string, folder: string, collection: string | unde
     ...(readme ? { readme } : {}),
     ...(cover ? { cover } : {}),
     links: [...links].sort(),
+    ...(declaredCategories.length ? { declaredCategories } : {}),
   };
 }
 
 /** Every file in a Skill's folder, refusing links and hidden files: the app installs neither. */
-async function listFiles(root: string, folder: string, problems: string[]): Promise<SkillFile[]> {
+async function listFiles(root: string, folder: string, problems: string[], leaveOut = false): Promise<SkillFile[]> {
   const files: SkillFile[] = [];
   const walk = async (relative: string) => {
     for (const entry of await readdir(path.join(root, folder, relative), { withFileTypes: true })) {
       if (IGNORED_FILES.has(entry.name)) continue;
       const file = relative ? `${relative}/${entry.name}` : entry.name;
+      if (leaveOut && (entry.name.startsWith(".") || DROPPED_FOLDERS.has(entry.name))) continue;
       if (entry.name.startsWith(".")) {
         problems.push(`${folder}/${file}: hidden files aren't installed; remove it`);
         continue;
@@ -414,7 +433,7 @@ function readmeImage(text: string, files: SkillFile[]): string | undefined {
   return undefined;
 }
 
-async function checkPicture(root: string, file: string, problems: string[]): Promise<void> {
+export async function checkPicture(root: string, file: string, problems: string[]): Promise<void> {
   if (!isPicture(file, await readFile(path.join(root, ...file.split("/")))))
     problems.push(`${file}: it isn't the picture its name says; save it as that format`);
 }
