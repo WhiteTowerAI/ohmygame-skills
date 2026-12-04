@@ -5,10 +5,10 @@ how to build a browser game with Phaser or Three.js, tune its feel, playtest it,
 and more. Each one is a standard [Agent Skills](https://agentskills.io) folder,
 so it works in OhMyGame, Claude Code, Codex and other agents alike.
 
-The app's **Skills** page will list the Skills here on its Discover tab, and
-install one for every project or for one project, once its market support
-ships (WhiteTowerAI/ohmygame#1276). Until then, add one from its GitHub folder
-with **Add** on the Skills page.
+The app's **Skills** page lists the Skills here on its **Discover** tab and
+installs one, or a whole collection, for every project or for one project.
+A Skill merged here shows there within half an hour. Any Skill on GitHub can
+also be added from its folder with **Add** on the Skills page.
 
 ## What's here
 
@@ -19,11 +19,14 @@ with **Add** on the Skills page.
 
 The Aseprite, Blender, Tiled, WeChat Mini Game and Douyin Mini Game Skills come
 with their plugins in [ohmygame-plugins](https://github.com/WhiteTowerAI/ohmygame-plugins),
-which will add tools for them, so they aren't listed here as well.
+where they go with the plugins' tools, so they aren't listed here as well.
 
 ## Add a Skill
 
-Open a pull request. Merging it is the review.
+Open a pull request. Merging it is the review, and Skills merged here are
+OhMyGame's own on Discover. Publishing a Skill from your own repository,
+without a pull request, is planned in
+[WhiteTowerAI/ohmygame#1397](https://github.com/WhiteTowerAI/ohmygame/issues/1397).
 
 1. Put the Skill in `skills/<name>/`, or in `collections/<collection>/<name>/`
    when it belongs to a set whose Skills link to each other.
