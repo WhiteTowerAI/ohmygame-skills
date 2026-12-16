@@ -39,6 +39,14 @@ also be added from its folder with **Add** on the Skills page.
 | [Blind Playtest QA](skills/blind-playtest-qa) | Fresh-player black-box playtesting via omg play without reading source spoilers, paired with an automated HUD overlap and mobile safe-area auditor |
 | [Gameplay Balance Test](skills/gameplay-balance-test) | Rule-level anti-exploit invariants and a 500-episode Monte Carlo bot simulator comparing idle, button-hold and mash strategies against skilled play |
 | [Web Release Check](skills/web-release-check) | Pre-launch verifier for OhMyGame's 100 MB / 65,535-file share limits, dist/index.html presence, Linux case-sensitive 404s, WebKit traps and audio unlock |
+| [Roguelike](skills/roguelike) | Run-based roguelikes, roguelites and survivors with run-vs-profile isolation, hierarchical sub-seeded RNG, energy turn scheduling and 500-seed reachability checks |
+| [Tower Defense](skills/tower-defense) | Lane and mazing tower defense with anti-block BFS checks, leftover-distance waypoint movement, first-along-path targeting and wave DPS-vs-EHP curve auditing |
+| [Card Game](skills/card-game) | Card games and roguelike deckbuilders with single-zone conservation, limbo play resolution, data-driven effect ops, capped triggers and seeded Fisher-Yates shuffles |
+| [Platformer](skills/platformer) | 2D/2.5D side-scrolling platformers with tile-derived jump physics (`jump_tuner.mjs`), fixed-tick half-step integration, coyote/buffer consumption and corner correction |
+| [Puzzle](skills/puzzle) | Match-3 cascades, Sokoban crate-pushing and deduction grids with pure state-to-event playback, RNG-safe exact undo stacks and BFS solver level verification |
+| [RPG](skills/rpg) | RPG stats, combat math, loot affixes and quests with source-tagged modifier stacks (zero unequip float drift), minutes-driven XP tables and hyperbolic armor mitigation |
+| [Survival Crafting](skills/survival-crafting) | Survival-crafting loops with deadlock-free recipe/station DAG checks, atomic full-inventory crafting, buff-or-attrition needs clocks and weighted stack spoilage |
+| [FPS Shooter](skills/fps-shooter) | First-person and 3D shooter combat with remainder-preserving fire-rate timers across 30–144 FPS, dt-free mouse look, FOV-scaled ADS zoom and decaying recoil offsets |
 
 The Aseprite, Blender, Tiled, WeChat Mini Game and Douyin Mini Game Skills come
 with their plugins in [ohmygame-plugins](https://github.com/WhiteTowerAI/ohmygame-plugins),

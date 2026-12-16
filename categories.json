@@ -181,6 +181,30 @@
     "web-release-check": [
       "publishing",
       "testing"
+    ],
+    "roguelike": [
+      "genres"
+    ],
+    "tower-defense": [
+      "genres"
+    ],
+    "card-game": [
+      "genres"
+    ],
+    "platformer": [
+      "genres"
+    ],
+    "puzzle": [
+      "genres"
+    ],
+    "rpg": [
+      "genres"
+    ],
+    "survival-crafting": [
+      "genres"
+    ],
+    "fps-shooter": [
+      "genres"
     ]
   }
 }

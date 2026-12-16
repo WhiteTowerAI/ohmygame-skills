@@ -7,8 +7,11 @@ workflows and zero-dependency runtimes under permissive open-source licenses:
 1. Apache License 2.0 Attribution:
    - `gamedev-skills/awesome-gamedev-agent-skills` — Copyright 2026 Abhishek Barali and contributors (Apache-2.0).
      `skills/game-gdd` is adapted directly from `workflows/game-docs` (preserving its Apache-2.0 LICENSE & NOTICE).
-     Engine/discipline boundary patterns informed `create-game-assets`, `pixijs-game`, `phaser-game`, `threejs-game`,
-     `camera-and-controls`, `procedural-game-audio`, and `game-prototyping`.
+     `skills/roguelike`, `skills/tower-defense`, `skills/card-game`, `skills/platformer`, `skills/puzzle`, `skills/rpg`,
+     `skills/survival-crafting`, and `skills/fps-shooter` are adapted from `skills/genres/*` with OhMyGame playtest/SDK
+     wiring and standalone Node.js verification scripts. Engine/discipline boundary patterns also informed
+     `create-game-assets`, `pixijs-game`, `phaser-game`, `threejs-game`, `camera-and-controls`,
+     `procedural-game-audio`, and `game-prototyping`.
 
 2. MIT & CC0-1.0 License Attribution:
    - `xikhar/pixelcore` & `xikhar/papercraft` — Copyright (c) 2026 Shikhar (MIT).
