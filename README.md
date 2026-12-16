@@ -16,6 +16,29 @@ also be added from its folder with **Add** on the Skills page.
 | --- | --- |
 | [Web Game Studio](collections/web-game-studio) | Ten Skills for browser games, from idea to playtest |
 | [Game Studio](collections/game-studio) | Three Skills for games in any engine |
+| [Pixel Art Style](skills/pixel-art-style) | Lock authentic sprite-sheet pixel-art palettes, snap grids with quantize_pixel_art.py, and enforce Nearest filtering and 9-slice HUDs |
+| [Pixelcore](skills/pixelcore) | Procedurally lit, layered pixel-art games, scenes and seamless loops on a zero-dependency WebGL2 2D deferred lighting engine |
+| [Papercraft](skills/papercraft) | Handcrafted pop-up book papercraft games and interactive 3D/2D cardstock dioramas with springy hinges, slotted crosses and tilt-shift shadows |
+| [Isometric 2.5D Style](skills/isometric-25d-style) | 2.5D isometric worlds with exact 2:1 diamond grid math, screen-to-tile picking, viewport culling and topological multi-tile depth sorting |
+| [Anime 2D Character Style](skills/anime-2d-character-style) | Consistent 2D anime character turnarounds, dynamic Canvas rim-relighting and breathing portraits, and locomotion foot-slide gating |
+| [Stylized UI and VFX](skills/stylized-ui-and-vfx) | World-grounded tactile game HUDs with 0ms interruptible feedback and procedural GLSL lightning, frost and fire VFX shaders |
+| [Create Game Assets](skills/create-game-assets) | Batch-generate cohesive 2D game sprite families, strip backgrounds cleanly, and plant uniform bottom-center feet anchors |
+| [NB3 Pixel Character Craft](skills/nb3-pixel-character-craft) | Animated 2D true-pixel character sprite sheets (8-dir Isometric, 4-dir Top-Down, 64x64 Side-Scroller and 14 NPC actions) from CC0 2-Bone IK mannequins |
+| [Sprite Stacking](skills/sprite-stacking) | Carve 4 orthographic pixel-art views (top, side, front, back) into rotatable fake-3D stacked-slice sprites, articulated rigs and 16-angle sheets |
+| [Sculta Parametric 3D](skills/sculta) | Model watertight hard-surface 3D props, modular architecture and mechanical parts in milliseconds via declarative Sculta-Pipe to meter-scaled GLB |
+| [3D Model Cleanup](skills/model-cleanup-3d) | Clean raw AI-generated 3D meshes via headless Blender: polygon decimation, bottom-center feet origin snapping, meter scaling and texture clamping |
+| [PixiJS v8 Game](skills/pixijs-game) | PixiJS v8 async Application.init() bootstrap, Assets bundle loading, leak-free scene teardown and OhMyGame playtest state hooks |
+| [Phaser Game](skills/phaser-game) | Phaser 4 / 3.90 multi-scene architecture with clean init() run-state resets, parallel HUD overlays and Arcade Physics object pooling |
+| [Three.js 3D Game](skills/threejs-game) | Three.js fixed-timestep 60Hz loop, daylight art-direction presets, three-effect post-processing discipline and multi-camera visual inspection hooks |
+| [Game Feel System](skills/game-feel-system) | Drop-in GameFeelController for hitstop freeze frames, quadratic trauma camera shake, volume-preserving squash-and-stretch, coyote time and input buffering |
+| [Camera and Controls](skills/camera-and-controls) | Unified Keyboard, Gamepad and auto-mounted mobile virtual thumbstick input paired with a 2D deadzone and velocity look-ahead camera |
+| [Procedural Game Audio](skills/procedural-game-audio) | Zero-asset WebAudio procedural arcade SFX synthesizer, 4-bus voice-ducking mixer and iOS Safari first-touch AudioContext unlocker |
+| [Game Prototyping](skills/game-prototyping) | Zero-credit greybox core-loop validation before spending media quota, paired with a 5-state arcade loop shell and risk-reward combo scoring |
+| [One-Page Game GDD](skills/game-gdd) | Lean one-page GDD and feature specs with explicit [ASSUMPTION] starting balance tables and automated code-to-doc consistency checks |
+| [Novel to Game](skills/novel-to-game) | Multi-batch long-novel breakdown into a grounded SOURCE_BIBLE.md and static DAG validation for dead ends and variable softlocks in branching stories |
+| [Blind Playtest QA](skills/blind-playtest-qa) | Fresh-player black-box playtesting via omg play without reading source spoilers, paired with an automated HUD overlap and mobile safe-area auditor |
+| [Gameplay Balance Test](skills/gameplay-balance-test) | Rule-level anti-exploit invariants and a 500-episode Monte Carlo bot simulator comparing idle, button-hold and mash strategies against skilled play |
+| [Web Release Check](skills/web-release-check) | Pre-launch verifier for OhMyGame's 100 MB / 65,535-file share limits, dist/index.html presence, Linux case-sensitive 404s, WebKit traps and audio unlock |
 
 The Aseprite, Blender, Tiled, WeChat Mini Game and Douyin Mini Game Skills come
 with their plugins in [ohmygame-plugins](https://github.com/WhiteTowerAI/ohmygame-plugins),
