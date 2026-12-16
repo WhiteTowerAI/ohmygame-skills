@@ -1,6 +1,6 @@
 # Multi-Platform Game Cover & Store Capsule Specifications
 
-Reference dimensions, aspect ratios, safe-zone margins, and composition archetypes for game covers across OhMyGame, PC/indie storefronts, mobile mini-games, and social discovery feeds.
+Reference dimensions, aspect ratios, safe-zone margins, composition archetypes, and game-matched typography stacks for covers across OhMyGame, PC/indie storefronts, mobile mini-games, and social discovery feeds.
 
 ## 1. Storefront & Platform Dimension Matrix
 
@@ -35,4 +35,50 @@ Always propose or generate **2–3 distinct art directions** rather than minor c
 
 Never ask an image model to bake small subtitles, CJK characters, or multi-size logos directly into the raster pixels:
 - Raster-baked letters warp at smaller capsule crops (`462 × 174` or `320 × 213`) and cannot be repositioned when switching from `16:9` horizontal to `3:4` or `748 × 896` vertical capsules.
-- Instead, generate **strictly text-free Key Art** (`background.webp` + optional transparent foreground character `hero-cutout.png`), mount them in an exact-pixel HTML/CSS capsule artboard (`scripts/verify_capsule_specs.mjs --scaffold`), render crisp vector/web-font typography with layered `text-shadow` / SVG stroke / metallic CSS gradients, capture each artboard element at `1:1` device pixel ratio, and verify dimensions with `verify_capsule_specs.mjs`.
+- Instead, generate **strictly text-free Key Art** (`background.webp` + optional transparent foreground character `hero-cutout.png`), mount them in an exact-pixel HTML/CSS or SVG capsule artboard (`scripts/verify_capsule_specs.mjs --scaffold`), render crisp typography aligned with the game's own font style, capture each artboard element at `1:1` device pixel ratio, and verify dimensions with `verify_capsule_specs.mjs`.
+
+## 4. Game-Style Typography Inheritance & Bilingual Font Matrix
+
+Cover typography MUST match the game's internal typography or art style. Never leave `system-ui` / `PingFang SC` / `Arial` on a hand-drawn, pixel-art, fantasy, or arcade cover.
+
+### A. Priority Order
+
+1. **Exact Bundled Font (`@font-face` + `FONTCONFIG_FILE`)**: Search the game repo for `.ttf`, `.otf`, `.woff`, `.woff2`, and `@font-face` rules first. If the bundled font covers only Latin/digits (common in indie games), prepend it as the first family and pair it immediately with the **style-matched CJK stack** below.
+2. **In-Game Text Filters & Stroke Treatments**: Mirror any in-game CSS/SVG treatment (e.g., SVG `feTurbulence` + `feDisplacementMap` hand-ink filter for sketchbook games, stepped `2px 2px 0` hard pixel outlines with zero blur for pixel art, or engraved serif strokes for RPGs).
+3. **Genre-Matched Bilingual Preset (`--font-style`)**:
+
+| `--font-style` | Game Aesthetic / Genre | Bilingual Font Stack (Prepend Game's Native `@font-face` Family First) | Signature Lettering Treatment |
+| :--- | :--- | :--- | :--- |
+| `hand-drawn` | Sketchbook, cozy indie, papercraft, hand-inked 2D | `'Long Cang', 'ZCOOL KuaiLe', 'Patrick Hand', 'HanziPen SC', 'Hannotate SC', 'Wawati SC', 'Bradley Hand', 'Noteworthy', 'Kaiti SC', 'STKaiti', cursive` | Warm ink color (`#262220`), organic marker wobble (`feDisplacementMap` `scale="1.1"`), offset solid-ink card shadows (`4px 4px 0 #262220`), zero neon blur. |
+| `pixel` | 8-bit / 16-bit pixel art, sprite-stacking, retro arcade | `'Fusion Pixel', 'Zpix', 'Ark Pixel', 'Press Start 2P', 'Silkscreen', 'BoutiqueBitmap9x9', 'Menlo', 'Monaco', 'Consolas', monospace` | Integer font sizes, crisp 1–2px solid outline + hard pixel drop shadow (`3px 3px 0 #000`), zero soft Gaussian blur. |
+| `serif-fantasy` | RPG, wuxia/xianxia, dark fantasy, deckbuilder, visual novel | `'Cinzel', 'Playfair Display', 'Noto Serif SC', 'Songti SC', 'STSong', 'Kaiti SC', 'STKaiti', 'Georgia', serif` | High-contrast serif strokes, subtle gold/parchment gradient fill or crest rule lines, generous letter-spacing (`0.06em–0.12em`). |
+| `arcade-action` | Action roguelite, platformer, shooter, tower defense, party | `'Impact', 'Avenir Next Condensed', 'Arial Black', 'ZCOOL QingKe HuangYou', 'Hiragino Sans GB', 'Heiti SC', 'STHeiti', sans-serif` | Heavy `800–900` weight, slight energetic tilt (`-2deg`) or thick outer stroke + deep drop shadow for instant `240px` thumbnail readability. |
+| `scifi-hud` | Sci-fi, mecha, cyberpunk, tactical telemetry, space sim | `'Orbitron', 'Rajdhani', 'JetBrains Mono', 'SF Mono', 'Menlo', 'PingFang SC', 'Hiragino Sans GB', monospace` | Geometric uppercase Latin + crisp technical CJK, subtle cyan/amber rim accent, bracketed HUD callout tags. |
+| `modern-clean` | Minimalist puzzle, abstract strategy, clean simulation | `'Futura', 'Avenir Next', 'Plus Jakarta Sans', 'PingFang SC', 'Hiragino Sans GB', sans-serif` | Balanced geometric proportions, high negative space, clean tonal contrast (`>= 7:1`). |
+
+### B. Mounting Project `.ttf` / `.otf` Files in Offline `sharp` / `librsvg` Pipelines
+
+When rendering SVG compositions via `sharp` (which uses `librsvg` + `Pango` + `fontconfig` rather than a browser DOM), project-local `.ttf` / `.otf` files will **not** load unless registered with `fontconfig` before `sharp` initializes:
+
+```js
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+// MUST run BEFORE importing/requiring `sharp`!
+const fontConfPath = path.join(os.tmpdir(), `omg-fonts-${process.pid}.conf`);
+fs.writeFileSync(
+  fontConfPath,
+  `<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+<fontconfig>
+  <include ignore_missing="yes">/opt/homebrew/etc/fonts/fonts.conf</include>
+  <include ignore_missing="yes">/etc/fonts/fonts.conf</include>
+  <dir>${path.resolve(projectFontDir)}</dir>
+</fontconfig>\n`,
+  "utf8"
+);
+process.env.FONTCONFIG_FILE = fontConfPath;
+```
+
+Always check the font file's internal family name (`fc-scan --format "%{family}\n" path/to/Font.ttf`) so `font-family` in SVG/CSS matches the exact registered family string.

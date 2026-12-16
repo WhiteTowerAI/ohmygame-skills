@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /**
- * Zero-dependency Game Cover & Multi-Store Capsule Validator + HTML Artboard Scaffolder.
+ * Zero-dependency Game Cover & Multi-Store Capsule Validator + Style-Matched HTML Artboard Scaffolder.
  *
  * Usage:
  *   node scripts/verify_capsule_specs.mjs --self-test
  *   node scripts/verify_capsule_specs.mjs --file assets/covers/ohmygame.webp --preset ohmygame
  *   node scripts/verify_capsule_specs.mjs --dir assets/covers
- *   node scripts/verify_capsule_specs.mjs --scaffold assets/covers --title "SKY CITADEL" --subtitle "Tactical Action Roguelite"
+ *   node scripts/verify_capsule_specs.mjs --audit-html assets/covers/capsules-board.html
+ *   node scripts/verify_capsule_specs.mjs --scaffold assets/covers --title "SKY CITADEL" --subtitle "Tactical Roguelite" --font-style arcade-action [--font-file ../css/GameFont.ttf --font-family GameFont]
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -24,6 +25,23 @@ export const PRESETS = {
   taptap: { width: 1920, height: 1080, minWidth: 1280, minHeight: 720, aspect: 16 / 9, maxBytes: 4 * 1024 * 1024, label: "TapTap Landscape Banner (16:9)" },
   xiaohongshu: { width: 1242, height: 1660, minWidth: 900, minHeight: 1200, aspect: 1242 / 1660, maxBytes: 4 * 1024 * 1024, label: "Xiaohongshu Feed Cover (3:4)" },
 };
+
+/** Bilingual (Latin + CJK) style-matched font stacks keyed by game visual style. */
+export const FONT_STYLE_STACKS = {
+  "hand-drawn": "'Long Cang', 'ZCOOL KuaiLe', 'Patrick Hand', 'HanziPen SC', 'Hannotate SC', 'Wawati SC', 'Bradley Hand', 'Noteworthy', 'Kaiti SC', 'STKaiti', cursive",
+  pixel: "'Fusion Pixel', 'Zpix', 'Ark Pixel', 'Press Start 2P', 'Silkscreen', 'BoutiqueBitmap9x9', 'Menlo', 'Monaco', 'Consolas', monospace",
+  "serif-fantasy": "'Cinzel', 'Playfair Display', 'Noto Serif SC', 'Songti SC', 'STSong', 'Kaiti SC', 'STKaiti', 'Georgia', serif",
+  "arcade-action": "'Impact', 'Avenir Next Condensed', 'Arial Black', 'ZCOOL QingKe HuangYou', 'Hiragino Sans GB', 'Heiti SC', 'STHeiti', sans-serif",
+  "scifi-hud": "'Orbitron', 'Rajdhani', 'JetBrains Mono', 'SF Mono', 'Menlo', 'PingFang SC', 'Hiragino Sans GB', monospace",
+  "modern-clean": "'Futura', 'Avenir Next', 'Plus Jakarta Sans', 'PingFang SC', 'Hiragino Sans GB', sans-serif",
+};
+
+/** Build a temporary fontconfig XML string so offline `sharp`/`librsvg` pipelines load project-local .ttf/.otf files. */
+export function buildFontconfigXml(fontDirs = []) {
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const dirsXml = fontDirs.map((d) => `  <dir>${esc(path.resolve(d))}</dir>`).join("\n");
+  return `<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">\n<fontconfig>\n  <include ignore_missing="yes">/opt/homebrew/etc/fonts/fonts.conf</include>\n  <include ignore_missing="yes">/etc/fonts/fonts.conf</include>\n${dirsXml}\n</fontconfig>\n`;
+}
 
 /** Extract exact width & height from PNG, JPEG, WebP (VP8/VP8L/VP8X), or GIF headers without external libraries. */
 export function readImageDimensions(buf) {
@@ -87,9 +105,55 @@ export function verifyCapsuleFile(filePath, presetKey) {
   return { file: filePath, preset: presetKey, format, width, height, bytes: buf.length, ok: issues.length === 0, issues };
 }
 
-export function scaffoldCapsuleBoard(targetDir, { title = "GAME TITLE", subtitle = "PLAY NOW" } = {}) {
+/** Audit an HTML capsule artboard to ensure capsule titles inherit game fonts or declare an explicit game font style. */
+export function auditCapsuleHtml(htmlText, fileLabel = "capsules-board.html") {
+  const issues = [];
+  const warnings = [];
+  const clean = htmlText.replace(/<!--[\s\S]*?-->/g, "");
+  const hasFontFace = /@font-face\b/i.test(clean);
+  const styleMatch = /\bdata-font-style=["']([^"']+)["']/i.exec(clean);
+  const declaredStyle = styleMatch ? styleMatch[1] : "";
+  const hasCustomTitleVar = /--title-font\s*:/i.test(clean);
+
+  if (declaredStyle && !FONT_STYLE_STACKS[declaredStyle]) {
+    issues.push(`${fileLabel}: unknown data-font-style="${declaredStyle}" (expected one of: ${Object.keys(FONT_STYLE_STACKS).join(", ")})`);
+  }
+  if (!hasFontFace && !declaredStyle && !hasCustomTitleVar) {
+    warnings.push(
+      `${fileLabel}: no @font-face, data-font-style, or --title-font detected — capsule lettering may fall back to generic system-ui sans-serif instead of matching the game's typography`
+    );
+  }
+  if (/\.capsule\b[^}]*font-family\s*:\s*(?:system-ui|-apple-system|sans-serif)/i.test(clean)) {
+    issues.push(`${fileLabel}: .capsule uses generic system-ui/-apple-system font-family; bind the game's bundled font or a style-matched FONT_STYLE_STACKS preset`);
+  }
+  return { ok: issues.length === 0, fontStyle: declaredStyle || (hasFontFace ? "custom-font-face" : "unspecified"), hasFontFace, issues, warnings };
+}
+
+export function scaffoldCapsuleBoard(
+  targetDir,
+  { title = "GAME TITLE", subtitle = "PLAY NOW", fontStyle = "arcade-action", fontFile = "", fontFamily = "" } = {}
+) {
+  if (!FONT_STYLE_STACKS[fontStyle]) {
+    throw new Error(`Unknown --font-style "${fontStyle}". Valid styles: ${Object.keys(FONT_STYLE_STACKS).join(", ")}`);
+  }
   fs.mkdirSync(targetDir, { recursive: true });
   const escapeHtml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const inferredFamily = fontFamily || (fontFile ? path.basename(fontFile, path.extname(fontFile)) : "");
+  const ext = fontFile ? path.extname(fontFile).toLowerCase() : "";
+  const fmt = ext === ".woff2" ? "woff2" : ext === ".woff" ? "woff" : ext === ".otf" ? "opentype" : "truetype";
+  const fontFaceCss =
+    fontFile && inferredFamily
+      ? `    @font-face {\n      font-family: '${escapeHtml(inferredFamily)}';\n      src: url('${escapeHtml(fontFile)}') format('${fmt}');\n      font-display: block;\n    }\n`
+      : "";
+  const fullStack = inferredFamily ? `'${escapeHtml(inferredFamily)}', ${FONT_STYLE_STACKS[fontStyle]}` : FONT_STYLE_STACKS[fontStyle];
+  const isHand = fontStyle === "hand-drawn";
+  const isPixel = fontStyle === "pixel";
+  const titleShadow = isPixel
+    ? "4px 4px 0 #000000"
+    : isHand
+      ? "3px 3px 0 rgba(38, 34, 32, 0.32)"
+      : "0 6px 22px rgba(0,0,0,0.75)";
+
   const htmlPath = path.join(targetDir, "capsules-board.html");
   const html = `<!doctype html>
 <html lang="en">
@@ -97,32 +161,37 @@ export function scaffoldCapsuleBoard(targetDir, { title = "GAME TITLE", subtitle
   <meta charset="utf-8" />
   <title>${escapeHtml(title)} - Multi-Store Capsule Artboard</title>
   <style>
-    :root { --accent: #f59e0b; --ink: #ffffff; }
+${fontFaceCss}    :root {
+      --accent: #f59e0b;
+      --ink: ${isHand ? "#262220" : "#ffffff"};
+      --title-font: ${fullStack};
+      --ui-font: ${fullStack};
+    }
     * { box-sizing: border-box; }
     body { margin: 0; padding: 32px; background: #0f172a; color: #e2e8f0; font-family: system-ui, -apple-system, sans-serif; display: flex; flex-wrap: wrap; gap: 36px; align-items: flex-start; }
     .capsule-wrap { display: flex; flex-direction: column; gap: 8px; }
     .capsule-meta { font-size: 13px; color: #94a3b8; letter-spacing: 0.04em; }
-    .capsule { position: relative; overflow: hidden; background: radial-gradient(circle at 62% 38%, #38bdf8 0%, #1e3a8a 52%, #090d16 100%); box-shadow: 0 16px 40px rgba(0,0,0,0.4); }
+    .capsule { position: relative; overflow: hidden; font-family: var(--title-font); background: ${isHand ? "radial-gradient(circle at 52% 42%, #fff8d6 0%, #faf7ef 62%, #f1eadc 100%)" : "radial-gradient(circle at 62% 38%, #38bdf8 0%, #1e3a8a 52%, #090d16 100%)"}; box-shadow: 0 16px 40px rgba(0,0,0,0.4); }
     .capsule .bg-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .capsule .hero-cutout { position: absolute; right: 6%; bottom: 0; height: 92%; object-fit: contain; filter: drop-shadow(0 12px 24px rgba(0,0,0,0.55)); }
-    .capsule .scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,10,22,0.78) 0%, rgba(6,10,22,0.28) 54%, rgba(6,10,22,0.05) 100%); }
+    .capsule .scrim { position: absolute; inset: 0; background: ${isHand ? "none" : "linear-gradient(90deg, rgba(6,10,22,0.78) 0%, rgba(6,10,22,0.28) 54%, rgba(6,10,22,0.05) 100%)"}; }
     .capsule .copy { position: absolute; inset: 11% 10%; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 10px; z-index: 2; }
-    .capsule h1 { margin: 0; font-weight: 900; letter-spacing: 0.03em; line-height: 1.02; color: var(--ink); text-shadow: 0 6px 22px rgba(0,0,0,0.75); }
-    .capsule .tag { padding: 6px 14px; border-radius: 999px; background: var(--accent); color: #111827; font-weight: 800; font-size: 15px; letter-spacing: 0.05em; text-transform: uppercase; }
+    .capsule h1 { margin: 0; font-family: var(--title-font); font-weight: ${isHand ? "700" : "900"}; letter-spacing: 0.03em; line-height: 1.05; color: var(--ink); text-shadow: ${titleShadow}; }
+    .capsule .tag { font-family: var(--ui-font); padding: 6px 14px; border-radius: ${isPixel ? "4px" : "999px"}; background: var(--accent); color: #111827; font-weight: 800; font-size: 16px; letter-spacing: 0.04em; ${isHand ? "border: 2.5px solid #262220; box-shadow: 3px 3px 0 #262220;" : ""} }
     body.guides .capsule .copy { outline: 2px dashed #22c55e; }
     #cap-ohmygame { width: 1200px; height: 800px; }
     #cap-ohmygame h1 { font-size: 86px; max-width: 62%; }
     #cap-steam-header { width: 920px; height: 430px; }
     #cap-steam-header h1 { font-size: 58px; max-width: 60%; }
     #cap-steam-vertical { width: 748px; height: 896px; }
-    #cap-steam-vertical .scrim { background: linear-gradient(180deg, rgba(6,10,22,0.76) 0%, rgba(6,10,22,0.12) 48%, rgba(6,10,22,0.82) 100%); }
+    #cap-steam-vertical .scrim { background: ${isHand ? "none" : "linear-gradient(180deg, rgba(6,10,22,0.76) 0%, rgba(6,10,22,0.12) 48%, rgba(6,10,22,0.82) 100%)"}; }
     #cap-steam-vertical .copy { justify-content: space-between; align-items: center; text-align: center; }
     #cap-steam-vertical h1 { font-size: 64px; max-width: 92%; }
   </style>
 </head>
-<body>
+<body data-font-style="${escapeHtml(fontStyle)}">
   <div class="capsule-wrap">
-    <div class="capsule-meta">ohmygame (1200x800, 3:2) — bind via: omg project cover assets/covers/ohmygame.webp</div>
+    <div class="capsule-meta">ohmygame (1200x800, 3:2) — font-style: ${escapeHtml(fontStyle)} — bind via: omg project cover assets/covers/ohmygame.webp</div>
     <section class="capsule" id="cap-ohmygame" data-preset="ohmygame">
       <img class="bg-art" src="key-art-bg.webp" alt="" onerror="this.style.display='none'" />
       <img class="hero-cutout" src="hero-cutout.png" alt="" onerror="this.style.display='none'" />
@@ -206,10 +275,29 @@ function runSelfTest() {
     assert.equal(webpRes.width, 920);
     assert.equal(webpRes.height, 430);
 
-    // 4. HTML scaffold generation
-    const board = scaffoldCapsuleBoard(path.join(tmp, "board"), { title: "STARFORGE", subtitle: "WISHLIST NOW" });
+    // 4. Style-matched HTML scaffold + @font-face + typography audit
+    const board = scaffoldCapsuleBoard(path.join(tmp, "board"), {
+      title: "信任的进化",
+      subtitle: "THE EVOLUTION OF TRUST",
+      fontStyle: "hand-drawn",
+      fontFile: "../../css/FuturaHandwritten.ttf",
+      fontFamily: "FuturaHandwritten",
+    });
     assert.equal(fs.existsSync(board), true);
-    console.log("PASS: game-cover-studio verify_capsule_specs self-test passed (PNG/WebP header check + aspect gate + HTML artboard scaffold).");
+    const boardText = fs.readFileSync(board, "utf8");
+    assert.match(boardText, /@font-face/);
+    assert.match(boardText, /FuturaHandwritten/);
+    assert.match(boardText, /HanziPen SC/);
+    const auditGood = auditCapsuleHtml(boardText);
+    assert.equal(auditGood.ok, true);
+    assert.equal(auditGood.warnings.length, 0);
+
+    const auditBad = auditCapsuleHtml(`<style>.capsule { font-family: system-ui, sans-serif; }</style><div class="capsule"></div>`);
+    assert.equal(auditBad.ok, false);
+
+    const fcXml = buildFontconfigXml([tmp]);
+    assert.match(fcXml, /<fontconfig>/);
+    console.log("PASS: game-cover-studio verify_capsule_specs self-test passed (PNG/WebP header check + aspect gate + style-matched font scaffold & audit).");
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
@@ -227,8 +315,16 @@ if (args.includes("--self-test")) {
   const out = scaffoldCapsuleBoard(path.resolve(getArg("--scaffold")), {
     title: getArg("--title", "GAME TITLE"),
     subtitle: getArg("--subtitle", "PLAY NOW"),
+    fontStyle: getArg("--font-style", "arcade-action"),
+    fontFile: getArg("--font-file", ""),
+    fontFamily: getArg("--font-family", ""),
   });
   console.log(JSON.stringify({ ok: true, artboard: out }, null, 2));
+} else if (getArg("--audit-html")) {
+  const htmlFile = path.resolve(getArg("--audit-html"));
+  const report = auditCapsuleHtml(fs.readFileSync(htmlFile, "utf8"), path.basename(htmlFile));
+  console.log(JSON.stringify(report, null, 2));
+  if (!report.ok) process.exit(1);
 } else if (getArg("--file")) {
   const preset = getArg("--preset", "ohmygame");
   const report = verifyCapsuleFile(path.resolve(getArg("--file")), preset);
@@ -247,5 +343,5 @@ if (args.includes("--self-test")) {
   console.log(JSON.stringify({ checked: reports.length, reports }, null, 2));
   if (!reports.length || reports.some((r) => !r.ok)) process.exit(1);
 } else {
-  console.log("Usage: node scripts/verify_capsule_specs.mjs [--self-test | --file <imgPath> --preset <id> | --dir <folder> | --scaffold <folder> --title <name>]");
+  console.log("Usage: node scripts/verify_capsule_specs.mjs [--self-test | --file <imgPath> --preset <id> | --dir <folder> | --audit-html <board.html> | --scaffold <folder> --title <name> --font-style <style>]");
 }

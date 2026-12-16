@@ -1,22 +1,40 @@
 #!/usr/bin/env node
 /**
- * Zero-dependency Deterministic HTML Gameplay Trailer Validator & Starter Scaffolder.
+ * Zero-dependency Deterministic HTML Gameplay Trailer Validator & Style-Matched Scaffolder.
  *
  * Cleanroom local verifier (zero telemetry, zero external account sign-in):
  *   - Enforces deterministic frame-seeking contract (`window.__seekTrailer(t)` + `#trailer-root[data-duration]`)
  *   - Rejects non-deterministic runtime calls (`Date.now()`, `performance.now()`, unseeded `Math.random()`, `setInterval`)
  *   - Verifies 0-2s cold-open gameplay hook, clip coverage (no accidental >0.15s black gaps), and final 2.5s+ endslate
+ *   - Audits typography alignment so captions/endslates inherit game fonts or a style-matched FONT_STYLE_STACKS preset
  *   - Scaffolds a ready-to-render 16:9 or 9:16 HTML5 trailer composition + FFmpeg H.264/loudnorm delivery command
  *
  * Usage:
  *   node scripts/verify_trailer_timeline.mjs --self-test
  *   node scripts/verify_trailer_timeline.mjs --file trailer/index.html
- *   node scripts/verify_trailer_timeline.mjs --scaffold trailer --aspect 16:9 --duration 18 --title "SKY CITADEL"
+ *   node scripts/verify_trailer_timeline.mjs --scaffold trailer --aspect 16:9 --duration 18 --title "SKY CITADEL" --font-style arcade-action [--font-file ../../css/GameFont.ttf --font-family GameFont]
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+
+/** Bilingual (Latin + CJK) style-matched font stacks keyed by game visual style. */
+export const FONT_STYLE_STACKS = {
+  "hand-drawn": "'Long Cang', 'ZCOOL KuaiLe', 'Patrick Hand', 'HanziPen SC', 'Hannotate SC', 'Wawati SC', 'Bradley Hand', 'Noteworthy', 'Kaiti SC', 'STKaiti', cursive",
+  pixel: "'Fusion Pixel', 'Zpix', 'Ark Pixel', 'Press Start 2P', 'Silkscreen', 'BoutiqueBitmap9x9', 'Menlo', 'Monaco', 'Consolas', monospace",
+  "serif-fantasy": "'Cinzel', 'Playfair Display', 'Noto Serif SC', 'Songti SC', 'STSong', 'Kaiti SC', 'STKaiti', 'Georgia', serif",
+  "arcade-action": "'Impact', 'Avenir Next Condensed', 'Arial Black', 'ZCOOL QingKe HuangYou', 'Hiragino Sans GB', 'Heiti SC', 'STHeiti', sans-serif",
+  "scifi-hud": "'Orbitron', 'Rajdhani', 'JetBrains Mono', 'SF Mono', 'Menlo', 'PingFang SC', 'Hiragino Sans GB', monospace",
+  "modern-clean": "'Futura', 'Avenir Next', 'Plus Jakarta Sans', 'PingFang SC', 'Hiragino Sans GB', sans-serif",
+};
+
+/** Build a temporary fontconfig XML string so offline `sharp`/`librsvg` frame pipelines load project-local .ttf/.otf files. */
+export function buildFontconfigXml(fontDirs = []) {
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const dirsXml = fontDirs.map((d) => `  <dir>${esc(path.resolve(d))}</dir>`).join("\n");
+  return `<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">\n<fontconfig>\n  <include ignore_missing="yes">/opt/homebrew/etc/fonts/fonts.conf</include>\n  <include ignore_missing="yes">/etc/fonts/fonts.conf</include>\n${dirsXml}\n</fontconfig>\n`;
+}
 
 const BANNED_PATTERNS = [
   { re: /\bDate\.now\s*\(/, reason: "Date.now() breaks frame-accurate deterministic video rendering" },
@@ -42,8 +60,21 @@ export function auditTrailerHtml(htmlText, fileLabel = "index.html") {
   const duration = Number(attr(rootMatch[0], "data-duration"));
   const width = Number(attr(rootMatch[0], "data-width") || "1920");
   const height = Number(attr(rootMatch[0], "data-height") || "1080");
+  const fontStyle = attr(rootMatch[0], "data-font-style");
   if (!Number.isFinite(duration) || duration < 5 || duration > 180) {
     issues.push(`${fileLabel}: #trailer-root data-duration="${attr(rootMatch[0], "data-duration")}" must be between 5 and 180 seconds`);
+  }
+  if (fontStyle && !FONT_STYLE_STACKS[fontStyle]) {
+    issues.push(`${fileLabel}: unknown data-font-style="${fontStyle}" (expected one of: ${Object.keys(FONT_STYLE_STACKS).join(", ")})`);
+  }
+
+  const hasFontFace = /@font-face\b/i.test(cleanHtml);
+  const hasTrailerFontVar = /--trailer-font\s*:/i.test(cleanHtml);
+  const usesGenericSystemUi = /font-family\s*:\s*(?:system-ui|-apple-system|sans-serif)/i.test(cleanHtml);
+  if (!hasFontFace && !fontStyle && !hasTrailerFontVar && usesGenericSystemUi) {
+    warnings.push(
+      `${fileLabel}: generic system-ui/-apple-system font-family detected without @font-face or data-font-style — inherit the game's bundled font or set a style-matched preset (${Object.keys(FONT_STYLE_STACKS).join(", ")})`
+    );
   }
 
   if (!/__seekTrailer\b/.test(cleanHtml) && !/__timelines\b/.test(cleanHtml)) {
@@ -104,6 +135,7 @@ export function auditTrailerHtml(htmlText, fileLabel = "index.html") {
     width,
     height,
     duration,
+    fontStyle: fontStyle || (hasFontFace ? "custom-font-face" : "unspecified"),
     clipsCount: clips.length,
     clips,
     issues,
@@ -112,12 +144,36 @@ export function auditTrailerHtml(htmlText, fileLabel = "index.html") {
   };
 }
 
-export function scaffoldTrailerProject(targetDir, { aspect = "16:9", duration = 18, title = "GAME TITLE", cta = "PLAY NOW ON OHMYGAME" } = {}) {
+export function scaffoldTrailerProject(
+  targetDir,
+  {
+    aspect = "16:9",
+    duration = 18,
+    title = "GAME TITLE",
+    cta = "PLAY NOW ON OHMYGAME",
+    fontStyle = "arcade-action",
+    fontFile = "",
+    fontFamily = "",
+  } = {}
+) {
+  if (!FONT_STYLE_STACKS[fontStyle]) {
+    throw new Error(`Unknown --font-style "${fontStyle}". Valid styles: ${Object.keys(FONT_STYLE_STACKS).join(", ")}`);
+  }
   fs.mkdirSync(path.join(targetDir, "assets"), { recursive: true });
   const isVertical = aspect === "9:16";
   const width = isVertical ? 1080 : 1920;
   const height = isVertical ? 1920 : 1080;
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const inferredFamily = fontFamily || (fontFile ? path.basename(fontFile, path.extname(fontFile)) : "");
+  const ext = fontFile ? path.extname(fontFile).toLowerCase() : "";
+  const fmt = ext === ".woff2" ? "woff2" : ext === ".woff" ? "woff" : ext === ".otf" ? "opentype" : "truetype";
+  const fontFaceCss =
+    fontFile && inferredFamily
+      ? `    @font-face {\n      font-family: '${esc(inferredFamily)}';\n      src: url('${esc(fontFile)}') format('${fmt}');\n      font-display: block;\n    }\n`
+      : "";
+  const fullStack = inferredFamily ? `'${esc(inferredFamily)}', ${FONT_STYLE_STACKS[fontStyle]}` : FONT_STYLE_STACKS[fontStyle];
+  const isHand = fontStyle === "hand-drawn";
+  const isPixel = fontStyle === "pixel";
 
   const html = `<!doctype html>
 <html lang="en">
@@ -125,9 +181,10 @@ export function scaffoldTrailerProject(targetDir, { aspect = "16:9", duration = 
   <meta charset="utf-8" />
   <title>${esc(title)} — Deterministic Gameplay Trailer (${width}x${height})</title>
   <style>
+${fontFaceCss}    :root { --trailer-font: ${fullStack}; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: #050811; overflow: hidden; width: ${width}px; height: ${height}px; font-family: system-ui, -apple-system, sans-serif; }
-    #trailer-root { position: relative; width: ${width}px; height: ${height}px; overflow: hidden; background: #090e1a; color: #fff; }
+    body { background: ${isHand ? "#faf7ef" : "#050811"}; overflow: hidden; width: ${width}px; height: ${height}px; font-family: var(--trailer-font); }
+    #trailer-root { position: relative; width: ${width}px; height: ${height}px; overflow: hidden; background: ${isHand ? "#faf7ef" : "#090e1a"}; color: ${isHand ? "#262220" : "#fff"}; font-family: var(--trailer-font); }
     .clip { position: absolute; inset: 0; will-change: transform, opacity; display: flex; align-items: center; justify-content: center; }
     .shot-media { width: 100%; height: 100%; object-fit: cover; }
     .kinetic-badge {
@@ -137,21 +194,21 @@ export function scaffoldTrailerProject(targetDir, { aspect = "16:9", duration = 
       bottom: ${isVertical ? "460px" : "136px"};
       padding: 18px 28px;
       border-left: 6px solid #f59e0b;
-      background: rgba(8, 13, 26, 0.82);
-      backdrop-filter: blur(10px);
+      ${isHand ? "border: 3.5px solid #262220; border-radius: 20px; background: #fffdf8; color: #262220; box-shadow: 5px 5px 0 #262220;" : isPixel ? "border: 4px solid #fff; background: #111827; box-shadow: 6px 6px 0 #000;" : "background: rgba(8, 13, 26, 0.82); backdrop-filter: blur(10px);"}
+      font-family: var(--trailer-font);
       font-size: ${isVertical ? "44px" : "48px"};
-      font-weight: 900;
+      font-weight: ${isHand ? "700" : "900"};
       letter-spacing: 0.03em;
     }
     .endslate-box {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
       padding: ${isVertical ? "220px 100px 440px" : "120px 192px"};
       text-align: center;
-      background: radial-gradient(circle at 50% 38%, #1d4ed8 0%, #090d18 72%);
+      background: ${isHand ? "radial-gradient(circle at 50% 42%, #fff8d6 0%, #faf7ef 65%, #f1eadc 100%)" : "radial-gradient(circle at 50% 38%, #1d4ed8 0%, #090d18 72%)"};
       width: 100%; height: 100%;
     }
-    .endslate-box h1 { font-size: ${isVertical ? "82px" : "104px"}; font-weight: 900; letter-spacing: 0.04em; }
-    .endslate-box .cta { padding: 14px 34px; border-radius: 999px; background: #f59e0b; color: #0f172a; font-size: 30px; font-weight: 800; }
+    .endslate-box h1 { font-family: var(--trailer-font); font-size: ${isVertical ? "82px" : "104px"}; font-weight: ${isHand ? "700" : "900"}; letter-spacing: 0.04em; }
+    .endslate-box .cta { font-family: var(--trailer-font); padding: 14px 34px; border-radius: ${isPixel ? "4px" : "999px"}; background: #f59e0b; color: #0f172a; font-size: 30px; font-weight: 800; ${isHand ? "border: 4px solid #262220; box-shadow: 5px 5px 0 #262220;" : ""} }
     #safe-guide {
       display: none; position: absolute; pointer-events: none; z-index: 99;
       left: ${isVertical ? "84px" : "192px"}; top: ${isVertical ? "220px" : "108px"};
@@ -162,7 +219,7 @@ export function scaffoldTrailerProject(targetDir, { aspect = "16:9", duration = 
   </style>
 </head>
 <body>
-  <div id="trailer-root" data-duration="${duration}" data-width="${width}" data-height="${height}" data-fps="30">
+  <div id="trailer-root" data-duration="${duration}" data-width="${width}" data-height="${height}" data-fps="30" data-font-style="${esc(fontStyle)}">
     <section class="clip" id="shot-hook" data-role="gameplay-hook" data-start="0" data-duration="2.4">
       <img class="shot-media" src="assets/shot-01-hook.webp" alt="" onerror="this.style.display='none'" />
       <div class="kinetic-badge">INSTANT ACTION HOOK</div>
@@ -219,9 +276,9 @@ export function scaffoldTrailerProject(targetDir, { aspect = "16:9", duration = 
         c.el.style.pointerEvents = active ? "auto" : "none";
         if (active) {
           const p = (t - c.start) / c.duration;
-          const zoom = 1 + p * 0.06;
+          const zoom = c.el.id === "shot-endslate" ? 1 : 1 + p * 0.06;
           const rng = mulberry32(Math.floor(t * 30) + 17);
-          const kick = t - c.start < 0.12 ? (rng() - 0.5) * 8 : 0;
+          const kick = c.el.id !== "shot-endslate" && t - c.start < 0.12 ? (rng() - 0.5) * 8 : 0;
           c.el.style.transform = "translate3d(" + kick.toFixed(2) + "px, 0, 0) scale(" + zoom.toFixed(4) + ")";
           if (c.badge) {
             const enter = Math.min(1, (t - c.start) / 0.22);
@@ -241,23 +298,42 @@ export function scaffoldTrailerProject(targetDir, { aspect = "16:9", duration = 
 `;
   const indexPath = path.join(targetDir, "index.html");
   fs.writeFileSync(indexPath, html, "utf8");
-  return { indexPath, width, height, duration };
+  return { indexPath, width, height, duration, fontStyle };
 }
 
 function runSelfTest() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "promo-trailer-test-"));
   try {
-    const built = scaffoldTrailerProject(tmp, { aspect: "9:16", duration: 18, title: "STARFORGE" });
-    const goodReport = auditTrailerHtml(fs.readFileSync(built.indexPath, "utf8"), "index.html");
+    const built = scaffoldTrailerProject(tmp, {
+      aspect: "9:16",
+      duration: 18,
+      title: "信任的进化",
+      fontStyle: "hand-drawn",
+      fontFile: "../../css/FuturaHandwritten.ttf",
+      fontFamily: "FuturaHandwritten",
+    });
+    const builtText = fs.readFileSync(built.indexPath, "utf8");
+    assert.match(builtText, /@font-face/);
+    assert.match(builtText, /FuturaHandwritten/);
+    assert.match(builtText, /HanziPen SC/);
+    const goodReport = auditTrailerHtml(builtText, "index.html");
     assert.equal(goodReport.ok, true, `Expected scaffolded trailer to pass audit: ${goodReport.issues.join("; ")}`);
+    assert.equal(goodReport.warnings.length, 0);
     assert.equal(goodReport.width, 1080);
     assert.equal(goodReport.height, 1920);
+    assert.equal(goodReport.fontStyle, "hand-drawn");
+
+    // Generic system-ui without @font-face or data-font-style should trigger a typography style warning
+    const genericHtml = `<style>body { font-family: system-ui, sans-serif; }</style><div id="trailer-root" data-duration="10"><div class="clip" id="s1" data-role="gameplay-hook" data-start="0" data-duration="7"></div><div class="clip" id="end" data-role="endslate" data-start="7" data-duration="3"></div></div><script>window.__seekTrailer = (t) => t;</script>`;
+    const genericReport = auditTrailerHtml(genericHtml, "generic.html");
+    assert.equal(genericReport.ok, true);
+    assert.ok(genericReport.warnings.some((w) => /generic system-ui/i.test(w)), "Expected generic system-ui typography warning");
 
     const badHtml = `<div id="trailer-root" data-duration="15"><div class="clip" id="logo" data-role="studio-logo" data-start="1.0" data-duration="4"></div><script>const x = Math.random() + Date.now();</script></div>`;
     const badReport = auditTrailerHtml(badHtml, "bad.html");
     assert.equal(badReport.ok, false);
     assert.ok(badReport.issues.length >= 4, "Expected deterministic + cold-open + gap violations to be caught");
-    console.log("PASS: game-promo-trailer verify_trailer_timeline self-test passed (deterministic seek audit + 0-2s hook gate + 9:16/16:9 scaffold).");
+    console.log("PASS: game-promo-trailer verify_trailer_timeline self-test passed (deterministic seek audit + 0-2s hook gate + style-matched font scaffold & audit).");
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
@@ -277,6 +353,9 @@ if (args.includes("--self-test")) {
     duration: Number(getArg("--duration", "18")),
     title: getArg("--title", "GAME TITLE"),
     cta: getArg("--cta", "PLAY NOW ON OHMYGAME"),
+    fontStyle: getArg("--font-style", "arcade-action"),
+    fontFile: getArg("--font-file", ""),
+    fontFamily: getArg("--font-family", ""),
   });
   const audit = auditTrailerHtml(fs.readFileSync(res.indexPath, "utf8"), res.indexPath);
   console.log(JSON.stringify({ ok: audit.ok, ...res, ffmpegCommand: audit.ffmpegCommand }, null, 2));
@@ -286,5 +365,5 @@ if (args.includes("--self-test")) {
   console.log(JSON.stringify(report, null, 2));
   if (!report.ok) process.exit(1);
 } else {
-  console.log("Usage: node scripts/verify_trailer_timeline.mjs [--self-test | --file <trailer/index.html> | --scaffold <dir> --aspect 16:9|9:16 --duration 18 --title <name>]");
+  console.log("Usage: node scripts/verify_trailer_timeline.mjs [--self-test | --file <trailer/index.html> | --scaffold <dir> --aspect 16:9|9:16 --duration 18 --title <name> --font-style <style>]");
 }
