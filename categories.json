@@ -205,6 +205,13 @@
     ],
     "fps-shooter": [
       "genres"
+    ],
+    "game-cover-studio": [
+      "publishing",
+      "assets"
+    ],
+    "game-promo-trailer": [
+      "publishing"
     ]
   }
 }
