@@ -62,4 +62,4 @@ Kinetic callouts, speech bubbles, score counters, and the Endslate title MUST fe
    - `modern-clean` (Minimalist Puzzle / Abstract Sim): `'Futura', 'Avenir Next', 'Plus Jakarta Sans', 'PingFang SC', 'Hiragino Sans GB', sans-serif`.
 3. **Font Readiness Before Frame Capture**:
    - **Browser capture**: `await document.fonts.ready` before frame `0` so `@font-face` never pops mid-video.
-   - **Offline `sharp` / `librsvg` SVG frame renderer**: Set `process.env.FONTCONFIG_FILE` to a temporary `fonts.conf` XML containing `<dir>/abs/path/to/game/fonts</dir>` **before** importing `sharp`, and verify the exact internal family name via `fc-scan --format "%{family}\n" Font.ttf`.
+   - **Offline `sharp` / `librsvg` SVG frame renderer**: Set `process.env.PANGOCAIRO_BACKEND = "fc"` and `process.env.FONTCONFIG_FILE` to a temporary `fonts.conf` XML (including `/opt/homebrew/etc/fonts/fonts.conf`, `/opt/homebrew/etc/fonts/conf.d/05-macos.conf`, `/etc/fonts/fonts.conf`, and `<dir>/abs/path/to/game/fonts</dir>`) **before** importing `sharp`, and verify the exact internal family name via `fc-scan --format "%{family}\n" Font.ttf`.

@@ -66,6 +66,8 @@ import os from "node:os";
 import path from "node:path";
 
 // MUST run BEFORE importing/requiring `sharp`!
+// Setting PANGOCAIRO_BACKEND="fc" + 05-macos.conf ensures BOTH project-local .ttf/.otf files
+// AND macOS MobileAsset CJK fonts (HanziPen SC, Hannotate SC, Wawati SC, Kaiti SC) resolve cleanly.
 const fontConfPath = path.join(os.tmpdir(), `omg-fonts-${process.pid}.conf`);
 fs.writeFileSync(
   fontConfPath,
@@ -73,11 +75,13 @@ fs.writeFileSync(
 <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
 <fontconfig>
   <include ignore_missing="yes">/opt/homebrew/etc/fonts/fonts.conf</include>
+  <include ignore_missing="yes">/opt/homebrew/etc/fonts/conf.d/05-macos.conf</include>
   <include ignore_missing="yes">/etc/fonts/fonts.conf</include>
   <dir>${path.resolve(projectFontDir)}</dir>
 </fontconfig>\n`,
   "utf8"
 );
+process.env.PANGOCAIRO_BACKEND = "fc";
 process.env.FONTCONFIG_FILE = fontConfPath;
 ```
 

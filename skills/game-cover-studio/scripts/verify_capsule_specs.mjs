@@ -36,11 +36,11 @@ export const FONT_STYLE_STACKS = {
   "modern-clean": "'Futura', 'Avenir Next', 'Plus Jakarta Sans', 'PingFang SC', 'Hiragino Sans GB', sans-serif",
 };
 
-/** Build a temporary fontconfig XML string so offline `sharp`/`librsvg` pipelines load project-local .ttf/.otf files. */
+/** Build a temporary fontconfig XML string (pair with `process.env.PANGOCAIRO_BACKEND = "fc"` on macOS before loading `sharp`) so offline `sharp`/`librsvg` pipelines load both project-local .ttf/.otf files and macOS downloadable CJK fonts (`HanziPen SC`, `Hannotate SC`, `Wawati SC`, `Kaiti SC`). */
 export function buildFontconfigXml(fontDirs = []) {
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const dirsXml = fontDirs.map((d) => `  <dir>${esc(path.resolve(d))}</dir>`).join("\n");
-  return `<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">\n<fontconfig>\n  <include ignore_missing="yes">/opt/homebrew/etc/fonts/fonts.conf</include>\n  <include ignore_missing="yes">/etc/fonts/fonts.conf</include>\n${dirsXml}\n</fontconfig>\n`;
+  return `<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">\n<fontconfig>\n  <include ignore_missing="yes">/opt/homebrew/etc/fonts/fonts.conf</include>\n  <include ignore_missing="yes">/opt/homebrew/etc/fonts/conf.d/05-macos.conf</include>\n  <include ignore_missing="yes">/etc/fonts/fonts.conf</include>\n${dirsXml}\n</fontconfig>\n`;
 }
 
 /** Extract exact width & height from PNG, JPEG, WebP (VP8/VP8L/VP8X), or GIF headers without external libraries. */
