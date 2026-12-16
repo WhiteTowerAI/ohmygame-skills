@@ -115,8 +115,7 @@
       "art-style"
     ],
     "isometric-25d-style": [
-      "art-style",
-      "feel"
+      "art-style"
     ],
     "anime-2d-character-style": [
       "art-style",
@@ -150,8 +149,7 @@
       "engines"
     ],
     "threejs-game": [
-      "engines",
-      "art-style"
+      "engines"
     ],
     "game-feel-system": [
       "feel"
@@ -164,8 +162,7 @@
       "assets"
     ],
     "game-prototyping": [
-      "levels",
-      "genres"
+      "feel"
     ],
     "game-gdd": [
       "story",
