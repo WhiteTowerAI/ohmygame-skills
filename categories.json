@@ -212,6 +212,14 @@
     ],
     "game-promo-trailer": [
       "publishing"
+    ],
+    "google-fonts": [
+      "art-style",
+      "assets"
+    ],
+    "ark-pixel-font": [
+      "art-style",
+      "assets"
     ]
   }
 }

@@ -47,6 +47,8 @@ also be added from its folder with **Add** on the Skills page.
 | [RPG](skills/rpg) | RPG stats, combat math, loot affixes and quests with source-tagged modifier stacks (zero unequip float drift), minutes-driven XP tables and hyperbolic armor mitigation |
 | [Survival Crafting](skills/survival-crafting) | Survival-crafting loops with deadlock-free recipe/station DAG checks, atomic full-inventory crafting, buff-or-attrition needs clocks and weighted stack spoilage |
 | [FPS Shooter](skills/fps-shooter) | First-person and 3D shooter combat with remainder-preserving fire-rate timers across 30–144 FPS, dt-free mouse look, FOV-scaled ADS zoom and decaying recoil offsets |
+| [Google Fonts](skills/google-fonts) | Search 1,923 enriched Google Fonts and 73 pairings by game genre/mood, pair Latin and CJK typefaces cleanly, and generate modular type-scale CSS variables and preconnected `css2` embeds |
+| [Ark Pixel Font](skills/ark-pixel-font) | Bundle offline 10px and 12px Pan-CJK and Latin pixel fonts (`TakWolf/ark-pixel-font`, OFL-1.1) into web games with crisp integer-multiple sizing, extruded arcade titles and subpixel CSS auditing |
 
 The Aseprite, Blender, Tiled, WeChat Mini Game and Douyin Mini Game Skills come
 with their plugins in [ohmygame-plugins](https://github.com/WhiteTowerAI/ohmygame-plugins),

@@ -23,6 +23,10 @@ workflows and zero-dependency runtimes under permissive open-source licenses:
    - `StarKnightt/world-taste` — Copyright (c) 2026 Prasenjit Nayak (MIT).
      Multi-camera inspection hook (`assets/world-taste-hook.js`), daylight art-direction presets (`references/art-directions.md`),
      `0.25x` slow-motion checks (`references/motion.md`), and anti-slop visual gates merged into `skills/threejs-game`.
+   - `sliday/google-fonts-skill` — Copyright (c) 2026 Stanislas (MIT).
+     Included in `skills/google-fonts` (enriched 1,923-font catalog, 73 pairings, and zero-dependency Python type-scale/CSS generator) with its MIT LICENSE file preserved.
+   - `TakWolf/ark-pixel-font` — Copyright (c) 2022–2026 TakWolf and contributors (SIL Open Font License 1.1 for prebuilt `10px`/`12px` WOFF2 fonts; MIT License for build tooling and integration scripts).
+     Included in `skills/ark-pixel-font` with both `LICENSE-OFL` and `LICENSE-MIT` preserved.
    - High-star workflow pattern references (no third-party code bundled): `Donchitos/Claude-Code-Game-Studios` (MIT),
      `MengTo/Skills` (MIT), `majidmanzarpour/threejs-game-skills` (MIT), and `zenstory-ai/novel-to-game` (MIT).
 
