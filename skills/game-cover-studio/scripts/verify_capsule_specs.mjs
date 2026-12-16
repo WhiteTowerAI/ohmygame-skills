@@ -241,7 +241,7 @@ if (args.includes("--self-test")) {
     const ext = path.extname(entry).toLowerCase();
     if (![".png", ".webp", ".jpg", ".jpeg", ".gif"].includes(ext)) continue;
     const stem = path.basename(entry, ext);
-    const presetKey = Object.keys(PRESETS).find((k) => stem === k || stem.startsWith(`${k}-`));
+    const presetKey = Object.keys(PRESETS).sort((a, b) => b.length - a.length).find((k) => stem === k || stem.startsWith(`${k}-`));
     if (presetKey) reports.push(verifyCapsuleFile(path.join(dir, entry), presetKey));
   }
   console.log(JSON.stringify({ checked: reports.length, reports }, null, 2));
