@@ -1,0 +1,35 @@
+---
+name: model-cleanup-3d
+description: "Clean raw AI-generated 3D models (from omg gen 3d, Tripo, Meshy, Hyper3D) into fast Web-ready GLBs using headless Blender scripts/cleanup_glb.py: polygon decimation, bottom-center ground origin snap, meter scale normalization, and texture downsizing."
+---
+
+# 3D AI Model Cleanup & Web GLB Optimization
+
+Raw 3D meshes from `omg gen 3d` (Tripo, Meshy, Hyper3D) often arrive with `100,000–300,000` triangles, arbitrary center-of-belly origins (sinking half-underground in Three.js), unnormalized scale, and bloated 4K uncompressed textures. Run every generated `.glb` through `scripts/cleanup_glb.py` before loading it in a browser game.
+
+## Find Local Blender
+
+Locate Blender on `PATH`, `/Applications/Blender.app/Contents/MacOS/Blender` (macOS), or `C:\Program Files\Blender Foundation\Blender <VER>\blender.exe` (Windows). If unavailable, ask the user for their Blender executable path rather than leaving raw 200k-tri meshes in production.
+
+## Run Headless Cleanup (`scripts/cleanup_glb.py`)
+
+```bash
+<blender> --background --python-exit-code 1 --python <SKILL_DIR>/scripts/cleanup_glb.py -- \
+  --input assets/raw/hero.glb \
+  --output public/models/hero.glb \
+  --target-tris 5000 \
+  --target-height 1.8 \
+  --max-tex-size 1024 \
+  --ground-origin \
+  --overwrite
+```
+
+### What the Script Fixes Deterministically
+1. **Scale Normalization (`--target-height 1.8`)**: Scales the combined mesh hierarchy uniformly so world height equals exact meters (`1.8` for humanoids, `4.5` for vehicles/mechs, `1.0` for pickups).
+2. **Ground-Center Pivot Snap (`--ground-origin`)**: Shifts geometry so `(0, 0, 0)` sits directly under the character's feet (`minY = 0` in glTF Y-up coordinates, centered in X/Z) — eliminating floating or half-buried spawns.
+3. **Budget Decimation (`--target-tris 5000`)**: Collapses dense AI triangles cleanly while preserving UV seams and armature weights when present.
+4. **Texture Clamping (`--max-tex-size 1024`)**: Resizes oversized embedded 4K textures in-memory so mobile WebGL tabs do not run out of VRAM and stay well inside OhMyGame's 100 MB bundle cap.
+
+## Verify
+
+Check the JSON metrics printed by `cleanup_glb.py` (`tris_before`, `tris_after`, `bounds_meters`, `bytes_after`), then load the cleaned `.glb` in the game and take an `omg play --step shot` screenshot to confirm facing direction (`+Z` or `-Z` per engine convention) and ground contact.

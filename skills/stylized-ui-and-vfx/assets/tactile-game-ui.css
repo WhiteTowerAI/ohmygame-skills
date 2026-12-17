@@ -1,0 +1,67 @@
+/* Tactile Game HUD & Asymmetric Interruptible Motion Tokens (Anti-AI-Slop Baseline) */
+:root {
+  --hud-surface: #1b1917;
+  --hud-surface-elevated: #292521;
+  --hud-border-outer: #0d0c0b;
+  --hud-border-accent: #d4a359;
+  --hud-text-primary: #f5efe6;
+  --hud-text-muted: #a89f91;
+  --hud-danger: #d9483b;
+  --hud-reward: #e8b948;
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-spring-snappy: cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.game-hud-root {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  padding: env(safe-area-inset-top, 12px) env(safe-area-inset-right, 16px)
+           env(safe-area-inset-bottom, 12px) env(safe-area-inset-left, 16px);
+}
+
+/* Tactile beveled game button: 0ms press response, crisp 110ms rebound */
+.game-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: var(--hud-surface-elevated);
+  color: var(--hud-text-primary);
+  border: 2px solid var(--hud-border-accent);
+  box-shadow: 0 4px 0 var(--hud-border-outer), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  touch-action: manipulation;
+  transform: translateY(0) scale(1);
+  transition: transform 110ms var(--ease-out-quart), box-shadow 110ms var(--ease-out-quart), filter 90ms linear;
+}
+
+.game-btn:hover {
+  filter: brightness(1.1);
+}
+
+.game-btn:active {
+  transition-duration: 0ms;
+  transform: translateY(3px) scale(0.985);
+  box-shadow: 0 1px 0 var(--hud-border-outer);
+}
+
+/* Origin-anchored interruptible modal/tray */
+.game-panel {
+  background: var(--hud-surface);
+  color: var(--hud-text-primary);
+  border: 2px solid var(--hud-border-accent);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transform: translateY(8px) scale(0.96);
+  pointer-events: none;
+  transition: opacity 100ms linear, transform 140ms var(--ease-spring-snappy);
+}
+
+.game-panel[data-open="true"] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}

@@ -1,28 +1,225 @@
 {
   "categories": [
-    { "id": "genres", "name": { "en": "Genres", "zh-CN": "玩法类型" } },
-    { "id": "art-style", "name": { "en": "Art style", "zh-CN": "美术风格" } },
-    { "id": "assets", "name": { "en": "Assets", "zh-CN": "资产制作" } },
-    { "id": "engines", "name": { "en": "Engines & frameworks", "zh-CN": "引擎与框架" } },
-    { "id": "feel", "name": { "en": "Feel & systems", "zh-CN": "手感与系统" } },
-    { "id": "levels", "name": { "en": "Levels & balance", "zh-CN": "关卡与数值" } },
-    { "id": "story", "name": { "en": "Story & worlds", "zh-CN": "剧情与世界观" } },
-    { "id": "testing", "name": { "en": "Testing", "zh-CN": "测试" } },
-    { "id": "publishing", "name": { "en": "Publishing", "zh-CN": "发布" } }
+    {
+      "id": "genres",
+      "name": {
+        "en": "Genres",
+        "zh-CN": "玩法类型"
+      }
+    },
+    {
+      "id": "art-style",
+      "name": {
+        "en": "Art style",
+        "zh-CN": "美术风格"
+      }
+    },
+    {
+      "id": "assets",
+      "name": {
+        "en": "Assets",
+        "zh-CN": "资产制作"
+      }
+    },
+    {
+      "id": "engines",
+      "name": {
+        "en": "Engines & frameworks",
+        "zh-CN": "引擎与框架"
+      }
+    },
+    {
+      "id": "feel",
+      "name": {
+        "en": "Feel & systems",
+        "zh-CN": "手感与系统"
+      }
+    },
+    {
+      "id": "levels",
+      "name": {
+        "en": "Levels & balance",
+        "zh-CN": "关卡与数值"
+      }
+    },
+    {
+      "id": "story",
+      "name": {
+        "en": "Story & worlds",
+        "zh-CN": "剧情与世界观"
+      }
+    },
+    {
+      "id": "testing",
+      "name": {
+        "en": "Testing",
+        "zh-CN": "测试"
+      }
+    },
+    {
+      "id": "publishing",
+      "name": {
+        "en": "Publishing",
+        "zh-CN": "发布"
+      }
+    }
   ],
   "skills": {
-    "web-game-studio": ["engines"],
-    "web-game-foundations": ["engines"],
-    "phaser-2d-game": ["engines"],
-    "three-webgl-game": ["engines"],
-    "react-three-fiber-game": ["engines"],
-    "game-ui-frontend": ["art-style"],
-    "sprite-pipeline": ["assets"],
-    "web-3d-asset-pipeline": ["assets"],
-    "game-playtest": ["testing"],
-    "game-tuning": ["feel"],
-    "game-studio": ["engines"],
-    "game-foundations": ["engines"],
-    "game-qa": ["testing"]
+    "web-game-studio": [
+      "engines"
+    ],
+    "web-game-foundations": [
+      "engines"
+    ],
+    "phaser-2d-game": [
+      "engines"
+    ],
+    "three-webgl-game": [
+      "engines"
+    ],
+    "react-three-fiber-game": [
+      "engines"
+    ],
+    "game-ui-frontend": [
+      "art-style"
+    ],
+    "sprite-pipeline": [
+      "assets"
+    ],
+    "web-3d-asset-pipeline": [
+      "assets"
+    ],
+    "game-playtest": [
+      "testing"
+    ],
+    "game-tuning": [
+      "feel"
+    ],
+    "game-studio": [
+      "engines"
+    ],
+    "game-foundations": [
+      "engines"
+    ],
+    "game-qa": [
+      "testing"
+    ],
+    "pixel-art-style": [
+      "art-style"
+    ],
+    "pixelcore": [
+      "art-style",
+      "engines"
+    ],
+    "papercraft": [
+      "art-style"
+    ],
+    "isometric-25d-style": [
+      "art-style"
+    ],
+    "anime-2d-character-style": [
+      "art-style",
+      "assets"
+    ],
+    "stylized-ui-and-vfx": [
+      "art-style",
+      "feel"
+    ],
+    "create-game-assets": [
+      "assets"
+    ],
+    "nb3-pixel-character-craft": [
+      "assets",
+      "art-style"
+    ],
+    "sprite-stacking": [
+      "assets",
+      "art-style"
+    ],
+    "sculta": [
+      "assets"
+    ],
+    "model-cleanup-3d": [
+      "assets"
+    ],
+    "pixijs-game": [
+      "engines"
+    ],
+    "phaser-game": [
+      "engines"
+    ],
+    "threejs-game": [
+      "engines"
+    ],
+    "game-feel-system": [
+      "feel"
+    ],
+    "camera-and-controls": [
+      "feel"
+    ],
+    "procedural-game-audio": [
+      "feel",
+      "assets"
+    ],
+    "game-prototyping": [
+      "feel"
+    ],
+    "game-gdd": [
+      "story",
+      "levels"
+    ],
+    "novel-to-game": [
+      "story"
+    ],
+    "blind-playtest-qa": [
+      "testing"
+    ],
+    "gameplay-balance-test": [
+      "levels",
+      "testing"
+    ],
+    "web-release-check": [
+      "publishing",
+      "testing"
+    ],
+    "roguelike": [
+      "genres"
+    ],
+    "tower-defense": [
+      "genres"
+    ],
+    "card-game": [
+      "genres"
+    ],
+    "platformer": [
+      "genres"
+    ],
+    "puzzle": [
+      "genres"
+    ],
+    "rpg": [
+      "genres"
+    ],
+    "survival-crafting": [
+      "genres"
+    ],
+    "fps-shooter": [
+      "genres"
+    ],
+    "game-cover-studio": [
+      "publishing",
+      "assets"
+    ],
+    "game-promo-trailer": [
+      "publishing"
+    ],
+    "google-fonts": [
+      "art-style",
+      "assets"
+    ],
+    "ark-pixel-font": [
+      "art-style",
+      "assets"
+    ]
   }
 }

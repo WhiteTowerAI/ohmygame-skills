@@ -1,0 +1,38 @@
+OhMyGame GameDev Skills Collection
+Copyright 2026 WhiteTowerAI & Contributors
+
+This collection contains original OhMyGame skill modules and adapted open-source Agent Skill
+workflows and zero-dependency runtimes under permissive open-source licenses:
+
+1. Apache License 2.0 Attribution:
+   - `gamedev-skills/awesome-gamedev-agent-skills` — Copyright 2026 Abhishek Barali and contributors (Apache-2.0).
+     `skills/game-gdd` is adapted directly from `workflows/game-docs` (preserving its Apache-2.0 LICENSE & NOTICE).
+     `skills/roguelike`, `skills/tower-defense`, `skills/card-game`, `skills/platformer`, `skills/puzzle`, `skills/rpg`,
+     `skills/survival-crafting`, and `skills/fps-shooter` are adapted from `skills/genres/*` with OhMyGame playtest/SDK
+     wiring and standalone Node.js verification scripts. Engine/discipline boundary patterns also informed
+     `create-game-assets`, `pixijs-game`, `phaser-game`, `threejs-game`, `camera-and-controls`,
+     `procedural-game-audio`, and `game-prototyping`.
+
+2. MIT & CC0-1.0 License Attribution:
+   - `xikhar/pixelcore` & `xikhar/papercraft` — Copyright (c) 2026 Shikhar (MIT).
+     Included in `skills/pixelcore` and `skills/papercraft` with their MIT LICENSE files preserved.
+   - `danielwh2/sprite-stacking` — Copyright (c) 2026 Daniel White (MIT).
+     Included in `skills/sprite-stacking` with its MIT LICENSE file preserved.
+   - `cayden970207/nb3-pixel-character-craft` — Copyright (c) 2026 nb3-pixel-character-craft contributors (MIT tools/docs + CC0-1.0 clean-room mannequins & starters).
+     Included in `skills/nb3-pixel-character-craft` with its dual MIT / CC0-1.0 LICENSE file preserved.
+   - `StarKnightt/world-taste` — Copyright (c) 2026 Prasenjit Nayak (MIT).
+     Multi-camera inspection hook (`assets/world-taste-hook.js`), daylight art-direction presets (`references/art-directions.md`),
+     `0.25x` slow-motion checks (`references/motion.md`), and anti-slop visual gates merged into `skills/threejs-game`.
+   - `sliday/google-fonts-skill` — Copyright (c) 2026 Stanislas (MIT).
+     Included in `skills/google-fonts` (enriched 1,923-font catalog, 73 pairings, and zero-dependency Python type-scale/CSS generator) with its MIT LICENSE file preserved.
+   - `TakWolf/ark-pixel-font` — Copyright (c) 2022–2026 TakWolf and contributors (SIL Open Font License 1.1 for prebuilt `10px`/`12px` WOFF2 fonts; MIT License for build tooling and integration scripts).
+     Included in `skills/ark-pixel-font` with both `LICENSE-OFL` and `LICENSE-MIT` preserved.
+   - High-star workflow pattern references (no third-party code bundled): `Donchitos/Claude-Code-Game-Studios` (MIT),
+     `MengTo/Skills` (MIT), `majidmanzarpour/threejs-game-skills` (MIT), and `zenstory-ai/novel-to-game` (MIT).
+
+3. External CLI / Engine Integrations (Clean-Room Skills, No GPL Code Bundled):
+   - `wrong-nebula/sculta` (npm: `sculta-3d`, GPL-3.0-or-later) — `skills/sculta` is an original Apache-2.0/MIT
+     OhMyGame workflow skill and preflight CLI wrapper (`scripts/run_sculta.mjs`) that invokes external `sculta` /
+     `sculta-3d` over subprocess CLI or stdio MCP (`sculta-mcp`); no GPL source code or binaries are included.
+   - Blender (GPL-2.0-or-later) — `skills/model-cleanup-3d` invokes the user's external Blender binary in `--background`
+     mode; no Blender source code or binaries are included.

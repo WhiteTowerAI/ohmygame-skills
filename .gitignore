@@ -5,3 +5,5 @@ node_modules/
 /out-v2
 /keep
 /cache.json
+__pycache__/
+*.pyc
