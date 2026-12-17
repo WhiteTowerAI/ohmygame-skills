@@ -3,6 +3,10 @@ name: three-webgl-game
 description: Build and modify plain Three.js browser games with TypeScript, Vite, scene and camera control, GLB assets, physics, DOM HUD, and WebGL diagnostics.
 metadata:
   ohmygame-project-types: web-game
+  ohmygame-title: "Three.js WebGL Game"
+  ohmygame-title-zh-CN: "Three.js 3D 开发"
+  ohmygame-description: "Build Three.js browser games with TypeScript, Vite, GLB assets, physics, camera control, and DOM HUD."
+  ohmygame-description-zh-CN: "基于原生 Three.js 开发 3D 网页游戏，涵盖镜头、GLB 资产、物理、HUD 与 WebGL 诊断。"
 ---
 
 # Three WebGL Game

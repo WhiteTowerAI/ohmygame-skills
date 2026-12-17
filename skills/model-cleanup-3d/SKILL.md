@@ -1,6 +1,11 @@
 ---
 name: model-cleanup-3d
 description: "Clean raw AI-generated 3D models (from omg gen 3d, Tripo, Meshy, Hyper3D) into fast Web-ready GLBs using headless Blender scripts/cleanup_glb.py: polygon decimation, bottom-center ground origin snap, meter scale normalization, and texture downsizing."
+metadata:
+  ohmygame-title: "3D Model Cleanup"
+  ohmygame-title-zh-CN: "3D 模型清理优化"
+  ohmygame-description: "Clean AI-generated 3D meshes via headless Blender: decimation, bottom-center origin snap, and texture clamping."
+  ohmygame-description-zh-CN: "通过无头 Blender 批处理 AI 生成的 3D 模型：减面、脚底居中归零、米制缩放与贴图瘦身。"
 ---
 
 # 3D AI Model Cleanup & Web GLB Optimization

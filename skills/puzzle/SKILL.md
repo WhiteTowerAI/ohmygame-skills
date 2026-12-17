@@ -1,6 +1,11 @@
 ---
 name: puzzle
 description: "Design discrete grid and logic puzzle games (Match-3 cascades, Sokoban crate-pushing, sliding/merging tiles, Sudoku/Nonogram) in any engine: pure apply(state, move) -> (state, events) model, RNG-inclusive exact undo stack, cascade input locking, dead-square detection, and scripts/verify_puzzle_board.mjs BFS solver and level difficulty checks."
+metadata:
+  ohmygame-title: "Puzzle"
+  ohmygame-title-zh-CN: "益智解谜游戏"
+  ohmygame-description: "Design Match-3, Sokoban, and grid logic puzzles with pure event playback, exact undo stacks, and BFS level checks."
+  ohmygame-description-zh-CN: "设计三消、推箱子与网格逻辑解谜，涵盖纯函数事件回放、精确撤销栈与 BFS 关卡可解性校验。"
 ---
 
 # Discrete Grid & Logic Puzzle Architecture

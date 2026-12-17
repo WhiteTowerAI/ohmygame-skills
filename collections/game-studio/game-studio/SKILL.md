@@ -3,6 +3,10 @@ name: game-studio
 description: Create complete games across engines by coordinating design, visual direction, production assets, implementation, and playtesting; use for new games or changes spanning several game-production domains.
 metadata:
   ohmygame-project-types: general godot-game
+  ohmygame-title: "Game Studio"
+  ohmygame-title-zh-CN: "游戏工作室"
+  ohmygame-description: "Plan and build complete games across engines, from design and art direction to playtesting."
+  ohmygame-description-zh-CN: "跨引擎统筹立项、美术方向、资产制作、代码实现与试玩验证。"
 ---
 
 # Game Studio

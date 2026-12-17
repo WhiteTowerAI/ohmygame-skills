@@ -1,6 +1,11 @@
 ---
 name: anime-2d-character-style
 description: "Maintain 2D anime/hand-drawn character consistency across portraits, CGs, and skeletal rigs: turnaround model sheets, dynamic portrait relighting & breathing motion (assets/portrait-relight.js), Live2D/Spine layer splitting, and scripts/check_foot_slide.mjs locomotion gate."
+metadata:
+  ohmygame-title: "Anime 2D Character Style"
+  ohmygame-title-zh-CN: "二次元 2D 角色美术"
+  ohmygame-description: "Keep 2D anime characters consistent across turnarounds, dynamic rim-lit portraits, and skeletal rigs."
+  ohmygame-description-zh-CN: "保持 2D 二次元角色在三视图、动态补光呼吸立绘与骨骼动画中的高度一致，并检测滑步。"
 ---
 
 # Anime & Hand-Drawn 2D Character Pipeline

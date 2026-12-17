@@ -2,6 +2,11 @@
 name: papercraft
 description: "Build pop-up papercraft games, interactive 3D/2D dioramas, and animations in Three.js or Canvas/SVG: dead-matte printed cardstock pieces on springy hinges, slotted crosses, world-tinted soft shadows, tilt-shift macro lens, and soft paper fold sounds."
 license: MIT
+metadata:
+  ohmygame-title: "Papercraft"
+  ohmygame-title-zh-CN: "立体纸艺风格"
+  ohmygame-description: "Build handcrafted pop-up book papercraft games and 3D/2D cardstock dioramas with springy hinges and tilt-shift."
+  ohmygame-description-zh-CN: "打造手工立体书与纸板微缩场景风格，具备哑光卡纸质感、弹性折页、移轴景深与翻纸音效。"
 ---
 
 # Papercraft

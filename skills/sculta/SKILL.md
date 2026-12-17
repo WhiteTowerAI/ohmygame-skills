@@ -1,6 +1,11 @@
 ---
 name: sculta
 description: "Model watertight hard-surface 3D props, modular architecture, vehicles, and mechanical parts in milliseconds via Sculta-Pipe (sculta / sculta-3d WASM CLI or MCP), rendering 4-view studio PNGs and meter-scaled glTF .glb with zero AI credits or Blender. Use omg gen 3d for organic characters."
+metadata:
+  ohmygame-title: "Sculta Parametric 3D"
+  ohmygame-title-zh-CN: "Sculta 参数化 3D 建模"
+  ohmygame-description: "Model watertight hard-surface 3D props, modular architecture, and vehicles to meter-scaled GLB in milliseconds."
+  ohmygame-description-zh-CN: "毫秒级参数化生成水密硬表面 3D 道具、模块化建筑与载具 GLB，无需 AI 额度或 Blender。"
 ---
 
 # Sculta Parametric & Hard-Surface 3D Modeling for Games

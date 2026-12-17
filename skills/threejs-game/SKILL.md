@@ -1,6 +1,11 @@
 ---
 name: threejs-game
 description: "Build polished Three.js browser games instead of flat box demos: single daylight art direction, fixed-timestep physics, ACESFilmic + selective Bloom + fog (assets/threejs-rapier-starter.js), multi-camera & 0.25x motion hook (assets/world-taste-hook.js), and 10-point visual audit."
+metadata:
+  ohmygame-title: "Three.js 3D Game"
+  ohmygame-title-zh-CN: "Three.js 3D 实战"
+  ohmygame-description: "Build polished Three.js games with daylight art presets, fixed-timestep physics, selective Bloom, and visual audits."
+  ohmygame-description-zh-CN: "告别灰白方块 Demo：自带日光美术预设、固定步长物理、ACES 色调映射、选择性泛光与多机位巡检。"
 ---
 
 # Three.js Gameplay Systems & World-Taste Art Direction

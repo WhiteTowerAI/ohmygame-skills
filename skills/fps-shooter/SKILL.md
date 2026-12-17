@@ -1,6 +1,11 @@
 ---
 name: fps-shooter
 description: "Design responsive first-person and 3D third-person shooter combat (Doom / Counter-Strike / arena shooter style) in Three.js or any engine: remainder-preserving fire-rate timers, dt-free mouse look, tan(FOV/2) ADS zoom scaling, decaying recoil offset, disc spread sampling, raycast trigger filtering, and scripts/check_ttk_and_rof.mjs verification."
+metadata:
+  ohmygame-title: "FPS Shooter"
+  ohmygame-title-zh-CN: "第一人称射击"
+  ohmygame-description: "Build responsive 3D shooter combat with accurate fire-rate timers, mouse look, ADS zoom, and recoil curves."
+  ohmygame-description-zh-CN: "打造高响应 3D 射击手感，涵盖跨帧率精准射速、无帧率漂移视角、开镜缩放与衰减后坐力。"
 ---
 
 # First-Person & 3D Shooter Combat Mechanics

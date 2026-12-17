@@ -1,6 +1,11 @@
 ---
 name: tower-defense
 description: "Design lane and mazing tower-defense games in any engine: anti-block BFS maze placement check, leftover-distance waypoint pathing, first-along-path targeting, spike-and-breather wave pacing, armor/flying/swarm counter matrix, and scripts/check_wave_curve.mjs DPS-vs-EHP curve auditing."
+metadata:
+  ohmygame-title: "Tower Defense"
+  ohmygame-title-zh-CN: "塔防游戏设计"
+  ohmygame-description: "Design lane and mazing tower defense with anti-block BFS checks, smooth waypoint movement, and wave curve auditing."
+  ohmygame-description-zh-CN: "设计防堵路 BFS 校验、平滑路径点移动、前排优先索敌与波次 DPS/承伤曲线校验的塔防系统。"
 ---
 
 # Tower Defense Systems & Economy Curve

@@ -1,6 +1,11 @@
 ---
 name: google-fonts
 description: "Google Fonts game & UI typography system generator (sliday/google-fonts-skill, MIT): search 1,923 enriched fonts and 73 pairings by genre/mood, pair Latin display/body fonts with CJK companions, and generate modular type-scale CSS variables, Tailwind configs, and preconnected css2 embed links."
+metadata:
+  ohmygame-title: "Google Fonts"
+  ohmygame-title-zh-CN: "Google 字体搭配"
+  ohmygame-description: "Search 1,923 Google Fonts and 73 pairings by genre/mood, match Latin with CJK fonts, and generate type scales."
+  ohmygame-description-zh-CN: "按游戏题材与氛围检索 1,923 款字体与 73 套搭配，协调中英文字体并生成字阶 CSS 变量。"
 ---
 
 # Google Fonts Game & UI Typography System

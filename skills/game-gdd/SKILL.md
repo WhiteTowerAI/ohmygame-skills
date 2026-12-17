@@ -1,6 +1,11 @@
 ---
 name: game-gdd
 description: "Write and sync lightweight game design docs: a one-page GDD with a feature index, concrete starting numbers, and check_docs.py link/status verification. Use to draft a GDD, spec a mechanic, or sync docs after playtests or code changes; not for greybox coding without docs."
+metadata:
+  ohmygame-title: "One-Page Game GDD"
+  ohmygame-title-zh-CN: "单页游戏策划文档"
+  ohmygame-description: "Write lean one-page game design docs with concrete starting balance tables and code-to-doc checks."
+  ohmygame-description-zh-CN: "编写精炼的单页游戏策划案与数值假设表，并自动校验文档链接与代码实现一致性。"
 ---
 
 # Game Docs (GDD)

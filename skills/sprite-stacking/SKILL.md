@@ -2,6 +2,11 @@
 name: sprite-stacking
 description: "Turn 4 orthographic pixel-art views (top, side, front, back) into rotatable fake-3D stacked-slice sprites: visual-hull voxel carving (scripts/views_to_slices.py), normal/emissive strips, articulated sub-stacks, Web Canvas runtime, and 16-angle sheet export."
 license: MIT
+metadata:
+  ohmygame-title: "Sprite Stacking"
+  ohmygame-title-zh-CN: "像素切片伪 3D"
+  ohmygame-description: "Carve 4 orthographic pixel views into rotatable stacked-slice fake-3D sprites, articulated rigs, and 16-angle sheets."
+  ohmygame-description-zh-CN: "将四视图像素画雕刻为可自由旋转的堆叠切片伪 3D 精灵，支持关节部件与 16 方向图集导出。"
 ---
 
 # Sprite stacking

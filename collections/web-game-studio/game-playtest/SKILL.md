@@ -3,6 +3,10 @@ name: game-playtest
 description: Test browser games through boot, input, gameplay states, regression paths, responsive layouts, screenshots, and structured player-facing QA.
 metadata:
   ohmygame-project-types: web-game
+  ohmygame-title: "Browser Playtest QA"
+  ohmygame-title-zh-CN: "网页试玩测试"
+  ohmygame-description: "Playtest browser games end-to-end with boot, input, regression, responsive layout, and screenshot checks."
+  ohmygame-description-zh-CN: "在浏览器中完成启动、输入、流程回归、多端布局与截图验收。"
 ---
 
 # Game Playtest

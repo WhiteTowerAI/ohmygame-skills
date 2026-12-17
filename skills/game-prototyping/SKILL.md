@@ -1,6 +1,11 @@
 ---
 name: game-prototyping
 description: "Validate core game mechanics with zero-cost greybox primitives before spending omg gen asset credits, then wrap proven loops into full arcade flows (title, rounds, combo scoring, instant restart). Use for new original game ideas, MVPs, or 'make a quick playable prototype'."
+metadata:
+  ohmygame-title: "Game Prototyping"
+  ohmygame-title-zh-CN: "灰盒快速原型"
+  ohmygame-description: "Validate core game loops with zero-cost greybox shapes before generating art, wrapped in a playable arcade flow."
+  ohmygame-description-zh-CN: "零资产成本快速搭建灰盒原型验证核心玩法，再无缝包装成完整可玩的街机循环。"
 ---
 
 # Game Prototyping & Arcade Loop Closure

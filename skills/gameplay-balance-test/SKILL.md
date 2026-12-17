@@ -1,6 +1,11 @@
 ---
 name: gameplay-balance-test
 description: "Prevent degenerate exploits (idle camping, button mashing, infinite economy loops) and broken difficulty curves via static formula checks and scripts/run_balance_sim.mjs 500-run Monte Carlo bot telemetry (idle vs mash vs skilled play)."
+metadata:
+  ohmygame-title: "Gameplay Balance Test"
+  ohmygame-title-zh-CN: "玩法数值与平衡测试"
+  ohmygame-description: "Catch exploits and broken difficulty curves with static invariant checks and 500-run bot simulations."
+  ohmygame-description-zh-CN: "通过静态公式不变量检查与 500 局蒙特卡洛机器人模拟，排查挂机、乱按等数值漏洞。"
 ---
 
 # Gameplay Invariants & Automated Balance Simulation

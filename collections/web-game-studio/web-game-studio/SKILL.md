@@ -3,6 +3,10 @@ name: web-game-studio
 description: Create complete browser games from short ideas, coordinating canvas design, visual mockups, art, implementation, and playtesting; route changes that span specialist domains.
 metadata:
   ohmygame-project-types: web-game
+  ohmygame-title: "Web Game Studio"
+  ohmygame-title-zh-CN: "网页游戏工作室"
+  ohmygame-description: "Build complete browser games from a short idea, coordinating design, mockups, art, code, and playtesting."
+  ohmygame-description-zh-CN: "从一句话想法出发，统筹画布策划、视觉草图、美术资产、开发与试玩测试。"
 ---
 
 # Web Game Studio

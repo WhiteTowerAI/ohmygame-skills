@@ -1,6 +1,11 @@
 ---
 name: novel-to-game
 description: "Adapt long novels, web fiction, or scripts into playable Web, FMV interactive drama, visual novel, RPG, or mini-games: multi-batch reading into SOURCE_BIBLE.md, branching choice design, and static dead-end graph validation. Use when turning a story text or IP into a game."
+metadata:
+  ohmygame-title: "Novel to Game"
+  ohmygame-title-zh-CN: "小说与剧本改游戏"
+  ohmygame-description: "Adapt long novels or scripts into playable interactive drama, visual novels, or RPGs with branching validation."
+  ohmygame-description-zh-CN: "将长篇小说或剧本拆解为世界观圣经，改编为互动影游、视觉小说或 RPG 并校验分支死胡同。"
 ---
 
 # Novel to Game Adaptation

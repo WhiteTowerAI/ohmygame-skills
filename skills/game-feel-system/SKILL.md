@@ -1,6 +1,11 @@
 ---
 name: game-feel-system
 description: "Inject visceral impact, responsiveness, and visual hierarchy into 2D/3D action games using drop-in assets/game-feel.js: Hitstop freeze frames, Trauma-squared screenshake, squash-and-stretch springs, hit-flash, Coyote Time, and Input Buffering."
+metadata:
+  ohmygame-title: "Game Feel System"
+  ohmygame-title-zh-CN: "打击感与手感系统"
+  ohmygame-description: "Add hitstop freeze frames, trauma screen shake, squash-and-stretch, hit flash, coyote time, and input buffering."
+  ohmygame-description-zh-CN: "为 2D/3D 动作游戏注入顿帧、创伤震屏、挤压拉伸、受击闪白、土狼时间与输入缓冲。"
 ---
 
 # Game Feel, Juice & Visual Hierarchy System

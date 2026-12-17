@@ -3,6 +3,10 @@ name: game-tuning
 description: Make a browser game's feel adjustable from the Tune panel, with sliders and toggles that change values while it runs, by moving constants into a tuning file and connecting the game to it.
 metadata:
   ohmygame-project-types: web-game
+  ohmygame-title: "Live Game Tuning"
+  ohmygame-title-zh-CN: "实时参数调优"
+  ohmygame-description: "Expose gameplay feel constants to the Tune panel with live sliders and toggles while the game runs."
+  ohmygame-description-zh-CN: "将手感与玩法常量接入调优面板，在游戏运行时通过滑块与开关实时微调。"
 ---
 
 # Game Tuning

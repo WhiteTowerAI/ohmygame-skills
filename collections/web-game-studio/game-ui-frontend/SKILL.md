@@ -3,6 +3,10 @@ name: game-ui-frontend
 description: Design browser-game visual mockups and implement restrained, themed HUDs and menus with generated art, responsive layouts, touch controls, and clear feedback.
 metadata:
   ohmygame-project-types: web-game
+  ohmygame-title: "Game UI & Mockups"
+  ohmygame-title-zh-CN: "游戏界面与草图"
+  ohmygame-description: "Design key-screen mockups and build themed HUDs, menus, responsive layouts, and touch controls."
+  ohmygame-description-zh-CN: "制作关键画面视觉草图，实现克制且贴合主题的 HUD、菜单、响应式布局与触控界面。"
 ---
 
 # Game UI Frontend

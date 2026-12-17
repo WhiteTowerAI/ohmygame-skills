@@ -3,6 +3,10 @@ name: sprite-pipeline
 description: Create, integrate, and normalize consistent 2D game sprites, animation strips, frame anchors, atlases, and in-game previews.
 metadata:
   ohmygame-project-types: web-game
+  ohmygame-title: "2D Sprite Pipeline"
+  ohmygame-title-zh-CN: "2D 精灵图管线"
+  ohmygame-description: "Generate and normalize consistent 2D sprites, animation strips, frame anchors, and texture atlases."
+  ohmygame-description-zh-CN: "生成并规范化风格统一的 2D 精灵图、序列帧动画、锚点对齐与图集整合。"
 ---
 
 # Sprite Pipeline

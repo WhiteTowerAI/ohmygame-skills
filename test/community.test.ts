@@ -46,17 +46,24 @@ describe("readCommunityRepository", () => {
   it("reads Skills in folders as a collection under the README's title, linking only to the Skills beside them", async () => {
     const root = await folder({
       "kit-abc/README.md": "# Fighting kit\n\nHit feel and combos.\n",
+      "kit-abc/README.zh-CN.md": "# 格斗套件\n\n打击感与连段。\n",
       "kit-abc/cover.png": PNG,
-      "kit-abc/skills/hit-feel/SKILL.md": skillFile("hit-feel", "", "See `../combos/SKILL.md`."),
+      "kit-abc/skills/hit-feel/SKILL.md": skillFile("hit-feel", "metadata:\n  ohmygame-title-zh-CN: 打击感\n  ohmygame-description-zh-CN: 让命中更有份量。\n", "See `../combos/SKILL.md`."),
       "kit-abc/skills/combos/SKILL.md": skillFile("combos"),
       "kit-abc/docs/notes.md": "not a Skill",
     });
     const read = await readCommunityRepository(root, "kit-abc", { repo: "kit" });
     assert.deepEqual(read.problems, []);
-    assert.deepEqual(read.collection, { title: "Fighting kit", description: "Hit feel and combos.", cover: "kit-abc/cover.png" });
-    assert.deepEqual(read.skills.map(({ name, folder, links }) => ({ name, folder, links })), [
-      { name: "combos", folder: "kit-abc/skills/combos", links: [] },
-      { name: "hit-feel", folder: "kit-abc/skills/hit-feel", links: ["combos"] },
+    assert.deepEqual(read.collection, {
+      title: "Fighting kit",
+      displayName: { en: "Fighting kit", "zh-CN": "格斗套件" },
+      description: "Hit feel and combos.",
+      summary: { en: "Hit feel and combos.", "zh-CN": "打击感与连段。" },
+      cover: "kit-abc/cover.png",
+    });
+    assert.deepEqual(read.skills.map(({ name, folder, links, displayName, summary }) => ({ name, folder, links, displayName, summary })), [
+      { name: "combos", folder: "kit-abc/skills/combos", links: [], displayName: undefined, summary: undefined },
+      { name: "hit-feel", folder: "kit-abc/skills/hit-feel", links: ["combos"], displayName: { "zh-CN": "打击感" }, summary: { "zh-CN": "让命中更有份量。" } },
     ]);
   });
 
@@ -132,18 +139,20 @@ describe("buildIndexV2", () => {
   it("lists every publisher's Skill of one name, each under its own id and signature", async () => {
     const fake = fakeGitHub([
       { owner: "Alice", repo: "pixel-art", avatar: "https://avatars.githubusercontent.com/u/1?v=4", releases: [release(2, "2026-12-02T00:00:00Z"), release(1, "2026-12-01T00:00:00Z")],
-        files: { "SKILL.md": skillFile("pixel-art", "metadata:\n  ohmygame-categories: assets\n") } },
+        files: { "SKILL.md": skillFile("pixel-art", "metadata:\n  ohmygame-categories: assets\n  ohmygame-title: Pixel Art\n  ohmygame-title-zh-CN: 像素美术\n  ohmygame-description-zh-CN: 绘制像素精灵。\n") } },
       { owner: "bob", repo: "fight-kit", releases: [release(3, "2026-12-03T00:00:00Z")],
-        files: { "README.md": "# Fight kit\n\nHits.\n", "hit/SKILL.md": skillFile("hit", "", "See `../pixel-art/SKILL.md`."), "pixel-art/SKILL.md": skillFile("pixel-art") } },
+        files: { "README.md": "# Fight kit\n\nHits.\n", "README.zh-CN.md": "# 格斗套件\n\n命中反馈。\n", "hit/SKILL.md": skillFile("hit", "", "See `../pixel-art/SKILL.md`."), "pixel-art/SKILL.md": skillFile("pixel-art") } },
     ]);
     const { index, work } = await build(fake);
-    assert.deepEqual(index.skills.map(({ id, name, publisher, repository, collection, links, categories }) => ({ id, name, publisher, repository, collection, links, categories })), [
-      { id: "alice/pixel-art", name: "pixel-art", publisher: "alice", repository: "Alice/pixel-art", collection: undefined, links: undefined, categories: ["assets"] },
-      { id: "bob/hit", name: "hit", publisher: "bob", repository: "bob/fight-kit", collection: "bob/fight-kit", links: ["bob/pixel-art"], categories: [] },
-      { id: "bob/pixel-art", name: "pixel-art", publisher: "bob", repository: "bob/fight-kit", collection: "bob/fight-kit", links: undefined, categories: [] },
-      { id: "ohmygame/pixel-art", name: "pixel-art", publisher: "ohmygame", repository: "WhiteTowerAI/ohmygame-skills", collection: undefined, links: undefined, categories: ["assets"] },
+    assert.deepEqual(index.skills.map(({ id, name, publisher, repository, collection, links, categories, displayName, summary }) => ({ id, name, publisher, repository, collection, links, categories, displayName, summary })), [
+      { id: "alice/pixel-art", name: "pixel-art", publisher: "alice", repository: "Alice/pixel-art", collection: undefined, links: undefined, categories: ["assets"], displayName: { en: "Pixel Art", "zh-CN": "像素美术" }, summary: { "zh-CN": "绘制像素精灵。" } },
+      { id: "bob/hit", name: "hit", publisher: "bob", repository: "bob/fight-kit", collection: "bob/fight-kit", links: ["bob/pixel-art"], categories: [], displayName: undefined, summary: undefined },
+      { id: "bob/pixel-art", name: "pixel-art", publisher: "bob", repository: "bob/fight-kit", collection: "bob/fight-kit", links: undefined, categories: [], displayName: undefined, summary: undefined },
+      { id: "ohmygame/pixel-art", name: "pixel-art", publisher: "ohmygame", repository: "WhiteTowerAI/ohmygame-skills", collection: undefined, links: undefined, categories: ["assets"], displayName: undefined, summary: undefined },
     ]);
-    assert.deepEqual(index.collections.map(({ id, title, skills }) => ({ id, title, skills })), [{ id: "bob/fight-kit", title: "Fight kit", skills: ["bob/hit", "bob/pixel-art"] }]);
+    assert.deepEqual(index.collections.map(({ id, title, displayName, summary, skills }) => ({ id, title, displayName, summary, skills })), [
+      { id: "bob/fight-kit", title: "Fight kit", displayName: { en: "Fight kit", "zh-CN": "格斗套件" }, summary: { en: "Hits.", "zh-CN": "命中反馈。" }, skills: ["bob/hit", "bob/pixel-art"] },
+    ]);
     assert.deepEqual(index.publishers, { ohmygame: {}, alice: { avatar: "https://avatars.githubusercontent.com/u/1?v=4" }, bob: {} });
     for (const skill of index.skills) {
       const signed = skill.release as SignedSkillReleaseV2;
