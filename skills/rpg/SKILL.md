@@ -1,6 +1,11 @@
 ---
 name: rpg
 description: "Design RPG progression, stats, combat math, loot affixes, and quests in any engine: source-tagged stat modifier stack (zero float drift after equip/unequip), pacing-derived XP tables, non-immune K/(K+def) mitigation formulas, regional level bands, and scripts/check_rpg_curve.mjs per-level TTK and stat-revert checks."
+metadata:
+  ohmygame-title: "RPG"
+  ohmygame-title-zh-CN: "RPG 数值与成长"
+  ohmygame-description: "Design RPG stats, combat math, loot affixes, and quests with drift-free modifier stacks and balanced XP curves."
+  ohmygame-description-zh-CN: "构建无浮漂的来源标记属性修饰栈、节奏驱动经验表、双曲护甲减伤与分区域等级数值曲线。"
 ---
 
 # RPG Stats, Progression Math, Loot & Quests

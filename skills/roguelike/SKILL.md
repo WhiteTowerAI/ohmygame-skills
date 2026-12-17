@@ -1,6 +1,11 @@
 ---
 name: roguelike
 description: "Design run-based roguelikes, roguelites, and survivor/bullet-heaven games in any engine: strict run-vs-profile state separation, hierarchical sub-seeded RNG (preventing floor-1 combat from shifting floor-2 layouts), 3-4 act pacing, energy turn scheduling, symmetric shadowcast FOV, and 500-seed floor acceptance checks."
+metadata:
+  ohmygame-title: "Roguelike"
+  ohmygame-title-zh-CN: "肉鸽与幸存者设计"
+  ohmygame-description: "Design run-based roguelikes and survivors with run/profile isolation, sub-seeded RNG, FOV, and 500-seed checks."
+  ohmygame-description-zh-CN: "设计局内局外隔离的肉鸽与幸存者游戏，涵盖分层子种子随机、能量回合、视野算法与 500 种子验收。"
 ---
 
 # Roguelike & Roguelite Run Architecture

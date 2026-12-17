@@ -3,6 +3,10 @@ name: phaser-2d-game
 description: Build and modify Phaser 2D browser games with TypeScript, Vite, gameplay systems, scenes, cameras, animation, input, and DOM overlays.
 metadata:
   ohmygame-project-types: web-game
+  ohmygame-title: "Phaser 2D Game"
+  ohmygame-title-zh-CN: "Phaser 2D 开发"
+  ohmygame-description: "Build Phaser 2D browser games with TypeScript, Vite, scenes, cameras, animation, and DOM overlays."
+  ohmygame-description-zh-CN: "使用 TypeScript 与 Vite 开发 Phaser 2D 网页游戏，涵盖场景、镜头、动画与界面叠加层。"
 ---
 
 # Phaser 2D Game

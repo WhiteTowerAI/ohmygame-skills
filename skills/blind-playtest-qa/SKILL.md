@@ -1,6 +1,11 @@
 ---
 name: blind-playtest-qa
 description: "Run fresh-player black-box blind playtests and screen readability audits using omg play and scripts/audit_hud_layout.mjs: catch missing onboarding, softlocks, overlapping HUD text, tiny unreadable labels, and mobile portrait/landscape viewport clipping."
+metadata:
+  ohmygame-title: "Blind Playtest QA"
+  ohmygame-title-zh-CN: "盲测试玩与界面巡检"
+  ohmygame-description: "Run fresh-player black-box playtests to catch onboarding gaps, softlocks, HUD overlap, and mobile clipping."
+  ohmygame-description-zh-CN: "以全新玩家视角进行黑盒盲测，排查引导缺失、卡死、HUD 遮挡与移动端裁切问题。"
 ---
 
 # Blind Playtest & Screen Readability QA

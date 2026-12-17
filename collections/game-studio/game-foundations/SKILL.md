@@ -3,6 +3,10 @@ name: game-foundations
 description: Set or repair engine-independent game architecture, including runtime choice, simulation and presentation ownership, input, assets, save data, debugging, and performance boundaries.
 metadata:
   ohmygame-project-types: general godot-game
+  ohmygame-title: "Game Foundations"
+  ohmygame-title-zh-CN: "游戏基础架构"
+  ohmygame-description: "Set up engine-independent game architecture: runtime choice, state, input, saving, and performance."
+  ohmygame-description-zh-CN: "搭建跨引擎游戏底层架构，涵盖运行时选型、状态边界、输入、存档与性能。"
 ---
 
 # Game Foundations

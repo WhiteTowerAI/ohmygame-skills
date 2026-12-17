@@ -1,6 +1,11 @@
 ---
 name: phaser-game
 description: "Structure Phaser 4 / 3.90 browser games without restart state leaks or HUD overlap bugs: Scene init() state resets, parallel launch('hud') overlays, Arcade Physics object pools, delta-scaled motion, and __OHMYGAME_PLAYTEST__ hooks (assets/phaser-scene-starter.js)."
+metadata:
+  ohmygame-title: "Phaser Game"
+  ohmygame-title-zh-CN: "Phaser 实战架构"
+  ohmygame-description: "Structure Phaser 4 / 3.90 games with clean scene resets, parallel HUD overlays, and Arcade Physics pools."
+  ohmygame-description-zh-CN: "规范 Phaser 4/3.90 多场景结构，解决重开状态残留、并行 HUD 叠层与物理对象池复用。"
 ---
 
 # Phaser Game Architecture & Arcade Physics

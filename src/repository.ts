@@ -9,22 +9,27 @@
 // A Skill is an Agent Skills folder: SKILL.md with `name` and `description`,
 // and, for people, an optional README.md, cover.* and preview/.
 
+import type { Dirent } from "node:fs";
 import { lstat, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { parse as parseYaml } from "yaml";
 import {
   COVER_FILE,
   DESCRIPTION_MAX_LENGTH,
+  DISPLAY_NAME_MAX_LENGTH,
   DROPPED_FOLDERS,
   fileNameProblem,
   IGNORED_FILES,
   isPicture,
+  LOCALE_TAG,
+  LOCALIZED_README,
   mediaType,
   PROJECT_TYPES,
   SKILL_MAX_BYTES,
   SKILL_MAX_FILES,
   SKILL_NAME,
   SKILL_NAME_MAX_LENGTH,
+  SUMMARY_MAX_LENGTH,
 } from "./rules.ts";
 
 export interface SkillFile {
@@ -37,6 +42,10 @@ export interface SkillFile {
 export interface Skill {
   name: string;
   description: string;
+  /** Optional localized UI title from `metadata.ohmygame-title*`; `name` stays the slug. */
+  displayName?: Record<string, string>;
+  /** Optional localized UI summary from `metadata.ohmygame-description*`; `description` stays for agents. */
+  summary?: Record<string, string>;
   /** Its folder, from the repository's root, with `/`. */
   folder: string;
   collection?: string;
@@ -65,7 +74,9 @@ export interface SkillReading {
 export interface Collection {
   id: string;
   title: string;
+  displayName?: Record<string, string>;
   description: string;
+  summary?: Record<string, string>;
   folder: string;
   cover?: string;
   skills: string[];
@@ -114,10 +125,11 @@ export async function readRepository(root: string, limits: Limits = DEFAULT_LIMI
     else if (!title) problems.push(`${folder}/README.md: start it with a "# Title"`);
     if (!cover) problems.push(`${folder}: a collection needs a cover image (cover.png, cover.webp, …)`);
     if (readme) await checkLinks(root, folder, folder, "README.md", page, problems);
+    const localized = await readLocalizedReadmes(root, folder, entries, { title: title ?? id, description: description ?? "" }, { problems, checkLinksWithin: folder });
     for (const entry of entries) {
       if (entry.isSymbolicLink()) problems.push(`${folder}/${entry.name}: symbolic links aren't installed; put the file itself here`);
-      else if (entry.isFile() && entry.name !== "README.md" && entry.name !== cover && !IGNORED_FILES.has(entry.name))
-        problems.push(`${folder}/${entry.name}: a collection holds its README.md, its cover and its Skills' folders`);
+      else if (entry.isFile() && entry.name !== "README.md" && !LOCALIZED_README.test(entry.name) && entry.name !== cover && !IGNORED_FILES.has(entry.name))
+        problems.push(`${folder}/${entry.name}: a collection holds its README.md, localized README.<locale>.md files, its cover and its Skills' folders`);
     }
     const inside: string[] = [];
     for (const name of await folders(path.join(root, folder))) {
@@ -128,7 +140,16 @@ export async function readRepository(root: string, limits: Limits = DEFAULT_LIMI
       }
     }
     if (!inside.length) problems.push(`${folder}: a collection holds at least one Skill`);
-    collections.push({ id, title: title ?? id, description: description ?? "", folder, ...(cover ? { cover } : {}), skills: inside });
+    collections.push({
+      id,
+      title: title ?? id,
+      ...(localized.displayName ? { displayName: localized.displayName } : {}),
+      description: description ?? "",
+      ...(localized.summary ? { summary: localized.summary } : {}),
+      folder,
+      ...(cover ? { cover } : {}),
+      skills: inside,
+    });
   }
 
   const seen = new Map<string, string>();
@@ -167,6 +188,8 @@ export async function readSkill(root: string, folder: string, collection: string
   if (!description) problems.push(`${folder}/SKILL.md: description is missing; agents skip a Skill without one`);
   else if (description.length > DESCRIPTION_MAX_LENGTH) problems.push(`${folder}/SKILL.md: description is longer than ${DESCRIPTION_MAX_LENGTH} characters`);
   const projectTypes = readProjectTypes(metadata.metadata, `${folder}/SKILL.md`, problems);
+  const displayName = readLocalizedMetadata(metadata.metadata, "ohmygame-title", DISPLAY_NAME_MAX_LENGTH, `${folder}/SKILL.md`, problems);
+  const summary = readLocalizedMetadata(metadata.metadata, "ohmygame-description", SUMMARY_MAX_LENGTH, `${folder}/SKILL.md`, problems);
   const declared = metadata.metadata && typeof metadata.metadata === "object" ? (metadata.metadata as Record<string, unknown>)["ohmygame-categories"] : undefined;
   const declaredCategories = typeof declared === "string" ? declared.split(/\s+/).filter(Boolean) : [];
 
@@ -201,6 +224,8 @@ export async function readSkill(root: string, folder: string, collection: string
   return {
     name,
     description,
+    ...(displayName ? { displayName } : {}),
+    ...(summary ? { summary } : {}),
     folder,
     ...(collection ? { collection } : {}),
     ...(projectTypes ? { projectTypes } : {}),
@@ -273,6 +298,66 @@ function frontmatter(text: string, file: string, problems: string[]): Record<str
   }
   problems.push(`${file}: its frontmatter is a map with name and description`);
   return undefined;
+}
+
+function readLocalizedMetadata(
+  metadata: unknown,
+  prefix: string,
+  maxLength: number,
+  file: string,
+  problems: string[],
+): Record<string, string> | undefined {
+  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) return undefined;
+  const out: Record<string, string> = {};
+  const entries = Object.entries(metadata as Record<string, unknown>).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  for (const [key, raw] of entries) {
+    if (key !== prefix && !key.startsWith(`${prefix}-`)) continue;
+    if (typeof raw !== "string") continue;
+    const locale = key === prefix ? "en" : key.slice(prefix.length + 1);
+    if (!LOCALE_TAG.test(locale)) {
+      problems.push(`${file}: metadata.${key} must end with a BCP-47 locale tag like zh-CN`);
+      continue;
+    }
+    const value = raw.trim();
+    if (!value) {
+      problems.push(`${file}: metadata.${key} is empty`);
+      continue;
+    }
+    if (value.length > maxLength) {
+      problems.push(`${file}: metadata.${key} is longer than ${maxLength} characters`);
+      continue;
+    }
+    out[locale] = value;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+/** Reads optional `README.<locale>.md` siblings for a collection's localized title and summary. */
+export async function readLocalizedReadmes(
+  root: string,
+  folder: string,
+  entries: readonly Dirent[],
+  base: { title: string; description: string },
+  strict?: { problems: string[]; checkLinksWithin: string },
+): Promise<{ displayName?: Record<string, string>; summary?: Record<string, string> }> {
+  const titles: Record<string, string> = {};
+  const summaries: Record<string, string> = {};
+  const files = entries
+    .filter((entry) => entry.isFile() && LOCALIZED_README.test(entry.name))
+    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  for (const entry of files) {
+    const locale = LOCALIZED_README.exec(entry.name)![1]!;
+    const page = await readFile(path.join(root, ...folder.split("/"), entry.name), "utf8");
+    if (strict) await checkLinks(root, folder, strict.checkLinksWithin, entry.name, page, strict.problems);
+    const { title, description } = pageSummary(page);
+    if (!title && strict) strict.problems.push(`${folder}/${entry.name}: start it with a "# Title"`);
+    if (title) titles[locale] = title.slice(0, DISPLAY_NAME_MAX_LENGTH);
+    if (description) summaries[locale] = description.slice(0, SUMMARY_MAX_LENGTH);
+  }
+  return {
+    ...(Object.keys(titles).length ? { displayName: { ...(base.title ? { en: base.title.slice(0, DISPLAY_NAME_MAX_LENGTH) } : {}), ...titles } } : {}),
+    ...(Object.keys(summaries).length ? { summary: { ...(base.description ? { en: base.description.slice(0, SUMMARY_MAX_LENGTH) } : {}), ...summaries } } : {}),
+  };
 }
 
 function readProjectTypes(metadata: unknown, file: string, problems: string[]): string[] | undefined {

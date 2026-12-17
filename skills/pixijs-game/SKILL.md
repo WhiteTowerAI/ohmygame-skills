@@ -1,6 +1,11 @@
 ---
 name: pixijs-game
 description: "Build fast PixiJS v8 2D web games without v7/v8 API crashes: async Application.init(), Assets bundle preloading, leak-free scene destruction, fixed-delta ticker, and __OHMYGAME_PLAYTEST__ integration (assets/pixi-v8-starter.js). Use when building or fixing a PixiJS game."
+metadata:
+  ohmygame-title: "PixiJS v8 Game"
+  ohmygame-title-zh-CN: "PixiJS v8 2D 开发"
+  ohmygame-description: "Build fast PixiJS v8 games with async Application.init(), Assets bundles, leak-free teardown, and playtest hooks."
+  ohmygame-description-zh-CN: "避开 v7/v8 API 坑，使用异步初始化、资源包预加载与无泄漏场景销毁构建高性能 PixiJS v8 游戏。"
 ---
 
 # PixiJS v8 Game Architecture

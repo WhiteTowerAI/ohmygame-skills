@@ -1,6 +1,11 @@
 ---
 name: ark-pixel-font
 description: "Bundle offline TakWolf Ark Pixel Font (10px & 12px proportional and monospaced Pan-CJK + Latin WOFF2, SIL OFL-1.1 / MIT) into pixel-art HTML5, Canvas 2D, PixiJS, Phaser, and WebGL2 games with crisp integer-multiple sizing, extruded arcade title classes, and automated CSS/HTML subpixel auditing."
+metadata:
+  ohmygame-title: "Ark Pixel Font"
+  ohmygame-title-zh-CN: "方舟像素字体"
+  ohmygame-description: "Bundle offline 10px & 12px Pan-CJK and Latin pixel fonts with crisp integer sizing and arcade title styles."
+  ohmygame-description-zh-CN: "为像素风网页游戏内置离线 10px/12px 全中英文像素字体，支持整数倍锐利缩放与街机立体标题。"
 ---
 
 # Ark Pixel Font (`10px` & `12px` CJK + Latin Pixel Typography)

@@ -1,6 +1,11 @@
 ---
 name: game-promo-trailer
 description: "Produce high-retention 15-30s gameplay promo trailers in 16:9 store landscape and 9:16 vertical short-video formats: capture peak gameplay via omg play, inherit or style-match the game's typography on deterministic timelines, audit via scripts/verify_trailer_timeline.mjs, and mux H.264 MP4 with FFmpeg."
+metadata:
+  ohmygame-title: "Game Promo Trailer"
+  ohmygame-title-zh-CN: "游戏宣传片制作"
+  ohmygame-description: "Produce 15-30s 16:9 storefront and 9:16 vertical gameplay trailers from real peak-action captures."
+  ohmygame-description-zh-CN: "基于实机高光录屏制作 15-30 秒 16:9 横屏与 9:16 竖屏游戏宣传片，输出成片 MP4。"
 ---
 
 # Game Promo Trailer & Deterministic Video Studio

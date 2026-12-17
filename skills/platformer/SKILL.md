@@ -1,6 +1,11 @@
 ---
 name: platformer
 description: "Design responsive 2D/2.5D side-scrolling platformers (Mario / Celeste / Metroidvania style) in any engine: scripts/jump_tuner.mjs physics derivation from tile height and apex time, fixed-tick half-step integration, variable-height cut, apex hang, coyote/buffer consumption, corner correction, wall jumps, and moving-platform riders."
+metadata:
+  ohmygame-title: "Platformer"
+  ohmygame-title-zh-CN: "平台跳跃游戏"
+  ohmygame-description: "Design crisp 2D/2.5D platformers with tile-derived jump physics, variable jump height, coyote time, and wall jumps."
+  ohmygame-description-zh-CN: "设计马里奥/蔚蓝级横版跳跃手感：按格推算跳跃物理、可变跳高、滞空、边缘修正与墙跳。"
 ---
 
 # 2D Platformer Physics, Jump Feel & Level Metrics

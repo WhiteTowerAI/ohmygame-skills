@@ -1,6 +1,11 @@
 ---
 name: card-game
 description: "Design card games, roguelike deckbuilders (Slay the Spire / Balatro style), and TCGs in any engine: unique-ID single-zone invariant, limbo play resolution, data-driven effect interpreter, capped trigger stack/queue, dedicated seeded Fisher-Yates shuffle, and scripts/verify_deck_zones.mjs 10,000-turn conservation checks."
+metadata:
+  ohmygame-title: "Card Game"
+  ohmygame-title-zh-CN: "卡牌与构筑游戏"
+  ohmygame-description: "Design deckbuilders and card games with strict zone conservation, effect pipelines, and seeded shuffles."
+  ohmygame-description-zh-CN: "设计肉鸽牌组构筑与卡牌游戏，涵盖区域守恒、数据驱动效果管线、触发上限与随机种子洗牌。"
 ---
 
 # Card Games & Roguelike Deckbuilders

@@ -1,6 +1,11 @@
 ---
 name: stylized-ui-and-vfx
 description: "Eliminate generic 'AI SaaS blue-purple slop' from game UIs and add high-craft tactile HUD skins, asymmetric interruptible UI motion (assets/tactile-game-ui.css), and WebGL/Three.js elemental VFX shaders (lightning, frost, water caustics in assets/elemental-vfx-shaders.js)."
+metadata:
+  ohmygame-title: "Stylized UI and VFX"
+  ohmygame-title-zh-CN: "风格化界面与特效"
+  ohmygame-description: "Craft tactile themed game HUDs with 0ms interruptible motion and WebGL elemental shaders (lightning, frost, fire)."
+  ohmygame-description-zh-CN: "告别通用 AI 蓝紫风，提供高质感实体感 HUD 动效与雷电、冰霜、火焰等 WebGL 元素特效着色器。"
 ---
 
 # Stylized Diegetic Game UI & Elemental Shader VFX

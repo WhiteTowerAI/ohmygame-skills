@@ -3,6 +3,10 @@ name: react-three-fiber-game
 description: Build and modify React-hosted 3D browser games with React Three Fiber, shared app state, physics, asset loading, and coordinated DOM UI.
 metadata:
   ohmygame-project-types: web-game
+  ohmygame-title: "React Three Fiber Game"
+  ohmygame-title-zh-CN: "React Three Fiber 3D"
+  ohmygame-description: "Build React-hosted 3D browser games with React Three Fiber, shared state, physics, and DOM UI."
+  ohmygame-description-zh-CN: "在 React 应用中结合 React Three Fiber 构建 3D 网页游戏，统筹状态、物理与界面联动。"
 ---
 
 # React Three Fiber Game

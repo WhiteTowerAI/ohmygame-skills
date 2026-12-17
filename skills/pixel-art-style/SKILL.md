@@ -1,6 +1,11 @@
 ---
 name: pixel-art-style
 description: "Lock authentic sprite-sheet pixel-art aesthetics across AI models and Web engines: named Hex palettes, scripts/quantize_pixel_art.py grid snapping, Nearest filtering, and 9-slice HUDs. Use for pixel sprites/tilesets; use pixelcore for no-spritesheet WebGL2 lit scenes."
+metadata:
+  ohmygame-title: "Pixel Art Style"
+  ohmygame-title-zh-CN: "像素美术风格"
+  ohmygame-description: "Lock authentic sprite-sheet pixel art with Hex palettes, grid quantization, Nearest filtering, and 9-slice HUDs."
+  ohmygame-description-zh-CN: "锁定纯正精灵图像素美学：显式色板、像素网格量化、最近邻采样与整数倍九宫格界面。"
 ---
 
 # Pixel Art Style Mastery

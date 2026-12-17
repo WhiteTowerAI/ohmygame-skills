@@ -1,6 +1,11 @@
 ---
 name: game-cover-studio
 description: "Design high-converting game covers, project icons, and multi-platform store capsules (OhMyGame, Steam, itch.io, TapTap, Xiaohongshu): inherit or style-match the game's typography, generate text-free Key Art + cutouts with omg gen, verify specs via scripts/verify_capsule_specs.mjs, and bind omg project cover."
+metadata:
+  ohmygame-title: "Game Cover Studio"
+  ohmygame-title-zh-CN: "游戏封面工坊"
+  ohmygame-description: "Design game covers, icons, and store capsules for OhMyGame, Steam, itch.io, TapTap, and Xiaohongshu."
+  ohmygame-description-zh-CN: "制作适配 OhMyGame、Steam、itch.io、TapTap 与小红书的游戏封面、图标与商店头图。"
 ---
 
 # Game Cover & Store Capsule Studio

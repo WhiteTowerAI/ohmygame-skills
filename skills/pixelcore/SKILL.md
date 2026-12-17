@@ -2,6 +2,11 @@
 name: pixelcore
 description: "Build procedurally lit, layered pixel-art games, scenes, loops, and characters on a bundled zero-dependency WebGL2 2D lighting engine (depth planes, surface normals, dynamic shadows, reflections, haze — no sprite sheets). Use for lit procedural pixel worlds or seamless loops."
 license: MIT
+metadata:
+  ohmygame-title: "Pixelcore"
+  ohmygame-title-zh-CN: "Pixelcore 动态光影像素"
+  ohmygame-description: "Build procedurally lit, layered pixel-art games and loops on a zero-dependency WebGL2 2D deferred lighting engine."
+  ohmygame-description-zh-CN: "基于内置零依赖 WebGL2 2D 延迟光照引擎，无需精灵图即可渲染带动态阴影与反射的像素世界。"
 ---
 
 # pixelcore

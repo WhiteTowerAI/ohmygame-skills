@@ -3,6 +3,10 @@ name: game-qa
 description: Verify games across engines with targeted boot, input, progression, regression, visual, and performance checks using available runtime tools and existing project tests.
 metadata:
   ohmygame-project-types: general godot-game
+  ohmygame-title: "Game QA"
+  ohmygame-title-zh-CN: "游戏实机质检"
+  ohmygame-description: "Verify games across engines with targeted boot, input, progression, regression, and visual checks."
+  ohmygame-description-zh-CN: "跨引擎执行启动、输入、流程、回归、视觉与性能针对性测试验收。"
 ---
 
 # Game QA

@@ -35,7 +35,7 @@ describe("readRepository", () => {
 
   it("reads Skills and collections, with their pictures, categories and the siblings they link to", async () => {
     const root = await make({
-      "skills/pixel-16/SKILL.md": skillFile("pixel-16", "metadata:\n  ohmygame-project-types: web-game general\n"),
+      "skills/pixel-16/SKILL.md": skillFile("pixel-16", "metadata:\n  ohmygame-project-types: web-game general\n  ohmygame-title: Pixel 16\n  ohmygame-title-zh-CN: 16 像素\n  ohmygame-description-zh-CN: 用 16x16 网格绘制精灵。\n"),
       "skills/pixel-16/README.md": "# Pixel 16\n\n![walk](preview/walk.png)\n\nSee [the palette](palette.txt).\n",
       "skills/pixel-16/palette.txt": "#000",
       "skills/pixel-16/cover.webp": WEBP,
@@ -45,6 +45,7 @@ describe("readRepository", () => {
       "skills/hit-feel/README.md": "# Hit Feel\n\n<img src=\"preview/shake.png\">\n",
       "skills/hit-feel/preview/shake.png": PNG,
       "collections/kit/README.md": "# Kit\n\n![cover](cover.png)\n\nTwo Skills that **work** together.\n\n- a list\n",
+      "collections/kit/README.zh-CN.md": "# 套件\n\n![封面](cover.png)\n\n互相配合的技能包。\n",
       "collections/kit/cover.png": PNG,
       "collections/kit/lead/SKILL.md": skillFile("lead", "", "Read `../helper/SKILL.md`."),
       // A reference definition links too.
@@ -54,14 +55,14 @@ describe("readRepository", () => {
     });
     const { skills, collections, problems } = await readRepository(root);
     assert.deepEqual(problems, []);
-    assert.deepEqual(skills.map(({ name, folder, collection, categories, cover, readme, links, projectTypes }) => ({ name, folder, collection, categories, cover, readme, links, projectTypes })), [
-      { name: "helper", folder: "collections/kit/helper", collection: "kit", categories: ["testing", "assets"], cover: undefined, readme: undefined, links: ["third"], projectTypes: undefined },
-      { name: "hit-feel", folder: "skills/hit-feel", collection: undefined, categories: ["testing"], cover: "preview/shake.png", readme: "README.md", links: [], projectTypes: undefined },
-      { name: "lead", folder: "collections/kit/lead", collection: "kit", categories: ["testing"], cover: undefined, readme: undefined, links: ["helper"], projectTypes: undefined },
-      { name: "pixel-16", folder: "skills/pixel-16", collection: undefined, categories: ["assets"], cover: "cover.webp", readme: "README.md", links: [], projectTypes: ["web-game", "general"] },
-      { name: "third", folder: "collections/kit/third", collection: "kit", categories: ["assets"], cover: undefined, readme: undefined, links: [], projectTypes: undefined },
+    assert.deepEqual(skills.map(({ name, folder, collection, categories, cover, readme, links, projectTypes, displayName, summary }) => ({ name, folder, collection, categories, cover, readme, links, projectTypes, displayName, summary })), [
+      { name: "helper", folder: "collections/kit/helper", collection: "kit", categories: ["testing", "assets"], cover: undefined, readme: undefined, links: ["third"], projectTypes: undefined, displayName: undefined, summary: undefined },
+      { name: "hit-feel", folder: "skills/hit-feel", collection: undefined, categories: ["testing"], cover: "preview/shake.png", readme: "README.md", links: [], projectTypes: undefined, displayName: undefined, summary: undefined },
+      { name: "lead", folder: "collections/kit/lead", collection: "kit", categories: ["testing"], cover: undefined, readme: undefined, links: ["helper"], projectTypes: undefined, displayName: undefined, summary: undefined },
+      { name: "pixel-16", folder: "skills/pixel-16", collection: undefined, categories: ["assets"], cover: "cover.webp", readme: "README.md", links: [], projectTypes: ["web-game", "general"], displayName: { en: "Pixel 16", "zh-CN": "16 像素" }, summary: { "zh-CN": "用 16x16 网格绘制精灵。" } },
+      { name: "third", folder: "collections/kit/third", collection: "kit", categories: ["assets"], cover: undefined, readme: undefined, links: [], projectTypes: undefined, displayName: undefined, summary: undefined },
     ]);
-    assert.deepEqual(collections, [{ id: "kit", title: "Kit", description: "Two Skills that work together.", folder: "collections/kit", cover: "cover.png", skills: ["helper", "lead", "third"] }]);
+    assert.deepEqual(collections, [{ id: "kit", title: "Kit", displayName: { en: "Kit", "zh-CN": "套件" }, description: "Two Skills that work together.", summary: { en: "Two Skills that work together.", "zh-CN": "互相配合的技能包。" }, folder: "collections/kit", cover: "cover.png", skills: ["helper", "lead", "third"] }]);
   });
 
   it("names every problem the app would trip on, with its file", async () => {
@@ -71,7 +72,7 @@ describe("readRepository", () => {
       "skills/no-description/SKILL.md": "---\nname: no-description\n---\nHi.\n",
       "skills/no-frontmatter/SKILL.md": "Just text.\n",
       "skills/empty/README.md": "# Empty\n",
-      "skills/types/SKILL.md": skillFile("types", "metadata:\n  ohmygame-project-types: unity\n  level: 3\n"),
+      "skills/types/SKILL.md": skillFile("types", `metadata:\n  ohmygame-project-types: unity\n  ohmygame-title-zh_CN: bad\n  ohmygame-title: "${"a".repeat(121)}"\n  level: 3\n`),
       "skills/links/SKILL.md": skillFile("links", "", "Use [gone](gone.md), [web](https://example.com), `../mismatch/SKILL.md` and [root](/etc/hosts).\n\n[ref]: missing.md"),
       "skills/links/README.md": "# Links\n\n![doc](notes.txt)\n\n![web](https://example.com/a.png)\n\n```\n![in code](nowhere.png)\n```\n",
       "skills/links/cover.png": "not a png",
@@ -95,6 +96,7 @@ describe("readRepository", () => {
       "collections/bare/stray.txt": "?",
       "collections/twice/mismatch/SKILL.md": skillFile("mismatch"),
       "collections/twice/README.md": "No title\n",
+      "collections/twice/README.zh-CN.md": "没有标题\n",
       "collections/twice/cover.png": "png",
       "categories.json": categories({ mismatch: ["assets"], links: ["genres"], ghost: ["assets"], names: ["assets"], lead: ["assets"], helper: ["assets"] }),
     });
@@ -110,6 +112,8 @@ describe("readRepository", () => {
       "skills/empty: there is no SKILL.md",
       "skills/types/SKILL.md: metadata.level is a string",
       "skills/types/SKILL.md: metadata.ohmygame-project-types names unity",
+      "skills/types/SKILL.md: metadata.ohmygame-title-zh_CN must end with a BCP-47 locale tag",
+      "skills/types/SKILL.md: metadata.ohmygame-title is longer than 120 characters",
       "skills/links/SKILL.md: gone.md doesn't exist",
       "skills/links/SKILL.md: ../mismatch/SKILL.md is outside the Skill's folder",
       "skills/links/SKILL.md: /etc/hosts starts at the disk's root",
@@ -133,6 +137,7 @@ describe("readRepository", () => {
       "collections/bare: a collection needs a cover image",
       "collections/bare/stray.txt: a collection holds its README.md",
       'collections/twice/README.md: start it with a "# Title"',
+      'collections/twice/README.zh-CN.md: start it with a "# Title"',
       "collections/twice/mismatch: skills/mismatch already has the name mismatch",
       "categories.json: there is no Skill named ghost",
       "categories.json: links names genres, which aren't categories",

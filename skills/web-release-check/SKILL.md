@@ -1,6 +1,11 @@
 ---
 name: web-release-check
 description: "Pre-launch verification gate for OhMyGame Cloud and H5/mini-game shipping (scripts/precheck_release.mjs): checks 100MB / 65,535-file pack.ts limits, dist/index.html build output, Linux case-sensitive asset 404s, WebKit performance traps, and iOS audio unlock."
+metadata:
+  ohmygame-title: "Web Release Check"
+  ohmygame-title-zh-CN: "网页发布前自检"
+  ohmygame-description: "Pre-launch gate checking OhMyGame Cloud share limits, build output, case-sensitive 404s, WebKit traps, and audio."
+  ohmygame-description-zh-CN: "上线前一键核验 OhMyGame 分享体积与文件数上限、构建产物、Linux 大小写路径与 iOS 音频解锁。"
 ---
 
 # Web Game Performance & Pre-Launch Release Gate

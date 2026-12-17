@@ -1,6 +1,11 @@
 ---
 name: camera-and-controls
 description: "Provide cross-device controls and smooth cameras out of the box (assets/camera-controls.js): unified Keyboard + Gamepad + auto-mounted Mobile Touch Virtual Joystick & action buttons with safe-area padding, plus 2D deadzone/look-ahead follow camera."
+metadata:
+  ohmygame-title: "Camera and Controls"
+  ohmygame-title-zh-CN: "镜头与多端操控"
+  ohmygame-description: "Unified keyboard, gamepad, and mobile virtual thumbstick input paired with a smooth look-ahead camera."
+  ohmygame-description-zh-CN: "开箱即用的键鼠、手柄与移动端虚拟摇杆统一输入方案，搭配 2D 死区与前瞻跟随镜头。"
 ---
 
 # Unified Dual-Platform Controls & Smooth Camera Systems

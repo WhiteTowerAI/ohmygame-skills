@@ -11,7 +11,7 @@
 
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { checkPicture, pageSummary, readSkill, type Limits, type Skill } from "./repository.ts";
+import { checkPicture, pageSummary, readLocalizedReadmes, readSkill, type Limits, type Skill } from "./repository.ts";
 import { COVER_FILE, DROPPED_FOLDERS, SKILL_MAX_BYTES, SKILL_MAX_FILES } from "./rules.ts";
 
 /** How deep a Skill's folder may be in a repository, and how many folders are looked through. */
@@ -20,7 +20,9 @@ const SEARCH_FOLDERS = 5_000;
 
 export interface CommunityCollection {
   title: string;
+  displayName?: Record<string, string>;
   description: string;
+  summary?: Record<string, string>;
   /** Beside its README at the top, from the repository's root. */
   cover?: string;
 }
@@ -90,11 +92,16 @@ export async function readCommunityRepository(root: string, top: string, { repo,
   if (folders.length > 1) {
     const readme = entries.find((entry) => entry.isFile() && entry.name === "README.md");
     const summary = readme ? pageSummary(await readFile(path.join(root, top, readme.name), "utf8")) : {};
+    const title = summary.title ?? repo;
+    const summaryText = summary.description ?? description ?? "";
+    const localized = await readLocalizedReadmes(root, top, entries, { title, description: summaryText });
     const cover = entries.find((entry) => entry.isFile() && COVER_FILE.test(entry.name))?.name;
     if (cover) await checkPicture(root, `${top}/${cover}`, problems);
     collection = {
-      title: summary.title ?? repo,
-      description: summary.description ?? description ?? "",
+      title,
+      ...(localized.displayName ? { displayName: localized.displayName } : {}),
+      description: summaryText,
+      ...(localized.summary ? { summary: localized.summary } : {}),
       ...(cover ? { cover: `${top}/${cover}` } : {}),
     };
   }

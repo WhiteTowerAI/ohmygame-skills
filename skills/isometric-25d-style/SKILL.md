@@ -1,6 +1,11 @@
 ---
 name: isometric-25d-style
 description: "Build 2.5D isometric games with exact 2:1 diamond grid math, mouse picking, viewport culling, seamless tile prompts, and topological multi-tile depth sorting (assets/iso-math-depth.js). Use for isometric RPGs, tactics, city builders, farm sims, or tower defense."
+metadata:
+  ohmygame-title: "Isometric 2.5D Style"
+  ohmygame-title-zh-CN: "2.5D 等距斜视角"
+  ohmygame-description: "Build 2.5D isometric worlds with exact 2:1 diamond grid math, picking, culling, and multi-tile depth sorting."
+  ohmygame-description-zh-CN: "用精确 2:1 菱形网格数学、点选拾取、视口裁剪与多格拓扑深度排序构建 2.5D 等距世界。"
 ---
 
 # Isometric 2.5D World & Depth Sorting

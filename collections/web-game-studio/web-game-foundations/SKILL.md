@@ -3,6 +3,10 @@ name: web-game-foundations
 description: Set or repair browser-game architecture, including engine choice, game-state ownership, input, assets, save data, debugging, and performance boundaries.
 metadata:
   ohmygame-project-types: web-game
+  ohmygame-title: "Web Game Foundations"
+  ohmygame-title-zh-CN: "网页游戏架构"
+  ohmygame-description: "Set up browser-game architecture: engine choice, state ownership, input, assets, saving, and performance."
+  ohmygame-description-zh-CN: "规划网页游戏底层架构，涵盖引擎选型、状态管理、输入、资源加载、存档与性能。"
 ---
 
 # Web Game Foundations

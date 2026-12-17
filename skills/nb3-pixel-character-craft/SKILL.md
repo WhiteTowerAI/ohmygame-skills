@@ -2,6 +2,11 @@
 name: nb3-pixel-character-craft
 description: "Create animated 2D true-pixel character sprite sheets (8-dir Isometric, 4-dir Top-Down, MapleStory-style 64x64 Side-Scroller idle/walk/run/jump, and 14 NPC actions) by restyling 12 Style Starters onto CC0 2-Bone IK mannequins with lossless grid extraction and auto-mirror assembly."
 license: MIT AND CC0-1.0
+metadata:
+  ohmygame-title: "NB3 Pixel Character Craft"
+  ohmygame-title-zh-CN: "NB3 像素角色动画"
+  ohmygame-description: "Create animated true-pixel character sheets (8-dir Isometric, 4-dir Top-Down, Side-Scroller) from IK mannequins."
+  ohmygame-description-zh-CN: "基于骨骼人偶无损生成真像素角色序列帧，支持 8 向斜视角、4 向俯视角与横版多动作。"
 ---
 
 # Nano Banana 3 Pixel Character Craft V2 (`nb3-pixel-character-craft`)

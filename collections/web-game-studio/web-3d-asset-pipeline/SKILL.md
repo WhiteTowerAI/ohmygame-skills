@@ -3,6 +3,10 @@ name: web-3d-asset-pipeline
 description: Create, prepare, optimize, and integrate browser-game GLB or glTF assets, including transforms, materials, textures, collision, LOD, and runtime validation.
 metadata:
   ohmygame-project-types: web-game
+  ohmygame-title: "Web 3D Asset Pipeline"
+  ohmygame-title-zh-CN: "网页 3D 资产管线"
+  ohmygame-description: "Prepare, optimize, and integrate browser-ready GLB/glTF models with clean materials, collision, and LOD."
+  ohmygame-description-zh-CN: "准备并优化网页可用的 GLB/glTF 3D 模型，处理坐标材质、碰撞体、LOD 与运行时校验。"
 ---
 
 # Web 3D Asset Pipeline

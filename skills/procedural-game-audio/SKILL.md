@@ -1,6 +1,11 @@
 ---
 name: procedural-game-audio
 description: "Ship crisp game sound with zero external audio files or full mixing: drop-in WebAudio procedural arcade SFX synthesizer, 4-bus mixer (Master/BGM/SFX/Voice) with voice ducking, pitch variation, and iOS/Safari first-touch audio unlock (assets/procedural-audio.js)."
+metadata:
+  ohmygame-title: "Procedural Game Audio"
+  ohmygame-title-zh-CN: "程序化游戏音效"
+  ohmygame-description: "Zero-asset WebAudio procedural arcade SFX synth, 4-bus voice-ducking mixer, and iOS Safari audio unlock."
+  ohmygame-description-zh-CN: "无需音频素材的 WebAudio 程序化街机音效合成器，内置四总线闪避混音与 iOS Safari 首次触控解锁。"
 ---
 
 # Procedural Game Audio & Ducking Mixer System

@@ -104,7 +104,17 @@ It takes `general`, `web-game`, `asset-canvas` and `godot-game`. Most Skills
 leave it out: they suit any project they're installed in.
 
 A collection is `collections/<id>/` with a `README.md` that starts with a
-`# Title` and a `cover.*`, beside its Skills' folders.
+`# Title` and a `cover.*`, beside its Skills' folders. Add optional localized
+collection pages as `README.<locale>.md` (for example `README.zh-CN.md`), and
+optional localized Skill titles and short UI summaries in `SKILL.md` frontmatter
+(keeping `name` and `description` canonical for agents):
+
+```yaml
+metadata:
+  ohmygame-title: Pixel Art Style
+  ohmygame-title-zh-CN: 像素美术风格
+  ohmygame-description-zh-CN: 锁定纯正精灵图像素美学与最近邻采样。
+```
 
 ## Publish from your repository
 

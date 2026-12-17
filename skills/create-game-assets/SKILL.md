@@ -1,6 +1,11 @@
 ---
 name: create-game-assets
 description: "Plan, batch-generate, and deterministically normalize consistent 2D game asset families with omg gen image, omg image cutout, and scripts/normalize_sprites.py (feet-anchor alignment, halo cleanup, uniform canvas sizing, and in-game screenshot QA)."
+metadata:
+  ohmygame-title: "Create Game Assets"
+  ohmygame-title-zh-CN: "2D 批量资产制作"
+  ohmygame-description: "Batch-generate cohesive 2D sprite families, strip backgrounds cleanly, and normalize bottom-center anchors."
+  ohmygame-description-zh-CN: "批量生成风格统一的 2D 游戏精灵系列，干净抠图去杂边并统一脚底居中锚点与画布尺寸。"
 ---
 
 # Create & Normalize Game Assets

@@ -41,10 +41,14 @@ export interface IndexedSkillV2 {
   id: string;
   /** The name it installs under, unless one of that name is there already. */
   name: string;
+  /** Optional localized UI title (`name` stays the canonical slug). */
+  displayName?: Record<string, string>;
   publisher: string;
   /** `owner/repo` on GitHub. */
   repository: string;
   description: string;
+  /** Optional localized UI summary (`description` stays for agents). */
+  summary?: Record<string, string>;
   categories: string[];
   /** Its collection's id. */
   collection?: string;
@@ -64,7 +68,9 @@ export interface IndexedCollectionV2 {
   publisher: string;
   repository: string;
   title: string;
+  displayName?: Record<string, string>;
   description: string;
+  summary?: Record<string, string>;
   cover?: string;
   /** Its Skills' ids. */
   skills: string[];
@@ -93,13 +99,15 @@ export interface CachedRepository {
   rejected?: string[];
   /** Why some of its Skills aren't listed, while the rest are. */
   leftOut?: string[];
-  collection?: { title: string; description: string; cover?: string };
+  collection?: { title: string; displayName?: Record<string, string>; description: string; summary?: Record<string, string>; cover?: string };
   skills?: CachedSkill[];
 }
 
 interface CachedSkill {
   name: string;
+  displayName?: Record<string, string>;
   description: string;
+  summary?: Record<string, string>;
   declaredCategories?: string[];
   projectTypes?: string[];
   links: string[];
@@ -223,9 +231,11 @@ export async function buildIndexV2(options: BuildOptionsV2): Promise<{ pointer: 
     skills.push({
       id,
       name: skill.name,
+      ...(skill.displayName ? { displayName: skill.displayName } : {}),
       publisher: OFFICIAL_PUBLISHER,
       repository: OFFICIAL_REPOSITORY,
       description: skill.description,
+      ...(skill.summary ? { summary: skill.summary } : {}),
       categories: skill.categories,
       ...(skill.collection ? { collection: official(skill.collection) } : {}),
       ...(skill.projectTypes ? { projectTypes: skill.projectTypes } : {}),
@@ -243,7 +253,9 @@ export async function buildIndexV2(options: BuildOptionsV2): Promise<{ pointer: 
       publisher: OFFICIAL_PUBLISHER,
       repository: OFFICIAL_REPOSITORY,
       title: collection.title,
+      ...(collection.displayName ? { displayName: collection.displayName } : {}),
       description: collection.description,
+      ...(collection.summary ? { summary: collection.summary } : {}),
       ...(collection.cover ? { cover: await ownAsset(`${collection.folder}/${collection.cover}`) } : {}),
       skills: collection.skills.map(official),
     });
@@ -276,9 +288,11 @@ export async function buildIndexV2(options: BuildOptionsV2): Promise<{ pointer: 
         skills.push({
           id: id(skill.name),
           name: skill.name,
+          ...(skill.displayName ? { displayName: skill.displayName } : {}),
           publisher,
           repository: item.repository,
           description: skill.description,
+          ...(skill.summary ? { summary: skill.summary } : {}),
           categories,
           ...(collection ? { collection } : {}),
           ...(skill.projectTypes ? { projectTypes: skill.projectTypes } : {}),
@@ -298,7 +312,9 @@ export async function buildIndexV2(options: BuildOptionsV2): Promise<{ pointer: 
           publisher,
           repository: item.repository,
           title: item.cached.collection!.title,
+          ...(item.cached.collection!.displayName ? { displayName: item.cached.collection!.displayName } : {}),
           description: item.cached.collection!.description,
+          ...(item.cached.collection!.summary ? { summary: item.cached.collection!.summary } : {}),
           ...(cover ? { cover } : {}),
           skills: listed,
         });
@@ -514,7 +530,9 @@ async function judge(
       const motion = motionOf(skill);
       skills.push({
         name: skill.name,
+        ...(skill.displayName ? { displayName: skill.displayName } : {}),
         description: skill.description,
+        ...(skill.summary ? { summary: skill.summary } : {}),
         ...(skill.declaredCategories ? { declaredCategories: skill.declaredCategories } : {}),
         ...(skill.projectTypes ? { projectTypes: skill.projectTypes } : {}),
         links: skill.links,
@@ -528,7 +546,13 @@ async function judge(
       });
     }
     const collection = read.collection
-      ? { title: read.collection.title, description: read.collection.description, ...(read.collection.cover ? { cover: await asset(read.collection.cover) } : {}) }
+      ? {
+          title: read.collection.title,
+          ...(read.collection.displayName ? { displayName: read.collection.displayName } : {}),
+          description: read.collection.description,
+          ...(read.collection.summary ? { summary: read.collection.summary } : {}),
+          ...(read.collection.cover ? { cover: await asset(read.collection.cover) } : {}),
+        }
       : undefined;
     return { ...base, commit, ...(read.leftOut.length ? { leftOut: read.leftOut } : {}), ...(collection ? { collection } : {}), skills };
   } finally {

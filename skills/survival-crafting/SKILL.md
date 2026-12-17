@@ -1,6 +1,11 @@
 ---
 name: survival-crafting
 description: "Design survival-crafting and base-building sandbox loops (Minecraft / Valheim / Don't Starve style) in any engine: DAG tech-tree reachability without circular recipes, atomic full-inventory crafting, buff-vs-attrition needs clocks, weighted stack spoilage merging, nearby-chest crafting, and scripts/verify_recipe_graph.mjs checks."
+metadata:
+  ohmygame-title: "Survival Crafting"
+  ohmygame-title-zh-CN: "生存建造与合成"
+  ohmygame-description: "Design survival-crafting sandboxes with deadlock-free recipe graphs, atomic crafting, needs clocks, and spoilage."
+  ohmygame-description-zh-CN: "设计无死锁科技树合成图、原子化满格制作、状态时钟、堆叠腐败加权与邻近箱子取料机制。"
 ---
 
 # Survival, Crafting, Tech Trees & Base Logistics
