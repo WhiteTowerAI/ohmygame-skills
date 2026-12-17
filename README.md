@@ -47,6 +47,8 @@ also be added from its folder with **Add** on the Skills page.
 | [RPG](skills/rpg) | RPG stats, combat math, loot affixes and quests with source-tagged modifier stacks (zero unequip float drift), minutes-driven XP tables and hyperbolic armor mitigation |
 | [Survival Crafting](skills/survival-crafting) | Survival-crafting loops with deadlock-free recipe/station DAG checks, atomic full-inventory crafting, buff-or-attrition needs clocks and weighted stack spoilage |
 | [FPS Shooter](skills/fps-shooter) | First-person and 3D shooter combat with remainder-preserving fire-rate timers across 30–144 FPS, dt-free mouse look, FOV-scaled ADS zoom and decaying recoil offsets |
+| [Game Cover Studio](skills/game-cover-studio) | Multi-platform game covers, square icons and store capsules (OhMyGame, Steam, itch.io, TapTap, Xiaohongshu) combining engine-native Key Art with game-matched typography |
+| [Game Promo Trailer](skills/game-promo-trailer) | High-retention 15–30s 16:9 storefront and 9:16 vertical gameplay trailers pairing authentic peak-action capture with a deterministic HTML timeline and -14 LUFS muxing |
 | [Google Fonts](skills/google-fonts) | Search 1,923 enriched Google Fonts and 73 pairings by game genre/mood, pair Latin and CJK typefaces cleanly, and generate modular type-scale CSS variables and preconnected `css2` embeds |
 | [Ark Pixel Font](skills/ark-pixel-font) | Bundle offline 10px and 12px Pan-CJK and Latin pixel fonts (`TakWolf/ark-pixel-font`, OFL-1.1) into web games with crisp integer-multiple sizing, extruded arcade titles and subpixel CSS auditing |
 
