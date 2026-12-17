@@ -126,6 +126,22 @@ export function auditCapsuleHtml(htmlText, fileLabel = "capsules-board.html") {
   if (/\.capsule\b[^}]*font-family\s*:\s*(?:system-ui|-apple-system|sans-serif)/i.test(clean)) {
     issues.push(`${fileLabel}: .capsule uses generic system-ui/-apple-system font-family; bind the game's bundled font or a style-matched FONT_STYLE_STACKS preset`);
   }
+
+  // Reject synthetic flat-SVG scene stand-ins replacing real engine/raster key art inside .capsule blocks
+  const allowVectorArt = /\bdata-allow-vector-art=["']true["']/i.test(clean);
+  if (!allowVectorArt) {
+    for (const capMatch of clean.matchAll(/<([a-z0-9-]+)\b[^>]*\bclass=["'][^"']*\bcapsule\b[^"']*["'][^>]*>([\s\S]*?)<\/\1>/gi)) {
+      const inner = capMatch[2];
+      const hasRasterOrCanvas = /<(?:img|canvas|picture|video)\b/i.test(inner) || /url\([^)]+\.(?:webp|png|jpe?g)\)/i.test(inner);
+      const svgShapes = (inner.match(/<(?:circle|polygon|polyline|ellipse|rect)\b/gi) || []).length;
+      if (!hasRasterOrCanvas && svgShapes >= 6) {
+        issues.push(
+          `${fileLabel}: synthetic inline <svg> scene (${svgShapes} shapes) detected inside .capsule without raster/engine key art — never fake 3D/textured game art with flat 2D SVG shapes`
+        );
+        break;
+      }
+    }
+  }
   return { ok: issues.length === 0, fontStyle: declaredStyle || (hasFontFace ? "custom-font-face" : "unspecified"), hasFontFace, issues, warnings };
 }
 
@@ -294,6 +310,10 @@ function runSelfTest() {
 
     const auditBad = auditCapsuleHtml(`<style>.capsule { font-family: system-ui, sans-serif; }</style><div class="capsule"></div>`);
     assert.equal(auditBad.ok, false);
+
+    const auditFakeSvg = auditCapsuleHtml(`<body data-font-style="serif-fantasy"><section class="capsule"><svg><rect/><circle/><circle/><polygon/><polygon/><ellipse/></svg></section></body>`);
+    assert.equal(auditFakeSvg.ok, false);
+    assert.ok(auditFakeSvg.issues.some((i) => /synthetic inline <svg>/i.test(i)));
 
     const fcXml = buildFontconfigXml([tmp]);
     assert.match(fcXml, /<fontconfig>/);

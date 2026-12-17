@@ -63,3 +63,13 @@ Kinetic callouts, speech bubbles, score counters, and the Endslate title MUST fe
 3. **Font Readiness Before Frame Capture**:
    - **Browser capture**: `await document.fonts.ready` before frame `0` so `@font-face` never pops mid-video.
    - **Offline `sharp` / `librsvg` SVG frame renderer**: Set `process.env.PANGOCAIRO_BACKEND = "fc"` and `process.env.FONTCONFIG_FILE` to a temporary `fonts.conf` XML (including `/opt/homebrew/etc/fonts/fonts.conf`, `/opt/homebrew/etc/fonts/conf.d/05-macos.conf`, `/etc/fonts/fonts.conf`, and `<dir>/abs/path/to/game/fonts</dir>`) **before** importing `sharp`, and verify the exact internal family name via `fc-scan --format "%{family}\n" Font.ttf`.
+
+## 6. Zero Fake Gameplay & Sandboxed Headless WebGL2 Capture Recipe
+
+Gameplay shots in a promo trailer (`[data-role^="gameplay"]`) MUST be filmed from the game's actual running engine—never mocked up with synthetic 2D SVG/CSS scene illustrations:
+
+1. **Real Engine Frame Capture**: Drive the real game in headless Chromium with deterministic virtual time (`await page.clock.install({ time })`, warm up shaders/assets, pause virtual clock safely ahead of `Date.now()`, then loop `await page.clock.runFor(1000 / captureFps)` + `await page.screenshot(...)`).
+2. **Offline / Sandboxed macOS Headless WebGL Workaround**:
+   - When sandbox restrictions block localhost TCP ports (`listen EPERM`) or multi-process Chromium IPC (`MachPortRendezvousServer Permission denied`), build a static dev bundle with Vite (`define: { "import.meta.env.DEV": "true" }`), serve it in-memory via Playwright `context.route("**/*", ...)`, and launch `chromium-headless-shell` per clip with `args: ["--single-process", "--in-process-gpu", "--ignore-gpu-blocklist"]`.
+3. **Automated Validator Enforcement**: `verify_trailer_timeline.mjs` fails any trailer HTML where a gameplay `.clip` lacks real raster/video media (`<video>`, `<img>`, `<canvas>`, or raster `background-image`) or embeds a synthetic multi-shape inline `<svg>` scene (`> 12` primitives).
+

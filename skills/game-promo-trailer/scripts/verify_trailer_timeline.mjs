@@ -85,9 +85,15 @@ export function auditTrailerHtml(htmlText, fileLabel = "index.html") {
     if (re.test(cleanHtml)) issues.push(`${fileLabel}: ${reason}`);
   }
 
+  // Reject procedural SVG fake-gameplay frame synthesizers
+  if (/renderTrailerFrameSvg\b/.test(cleanHtml)) {
+    issues.push(`${fileLabel}: synthetic SVG gameplay renderer detected — capture real gameplay frames from the running game engine instead of faking gameplay with 2D SVG shapes`);
+  }
+
   const clips = [];
-  for (const m of cleanHtml.matchAll(/<([a-z0-9-]+)\b([^>]*\bclass=["'][^"']*\bclip\b[^"']*["'][^>]*)>/gi)) {
+  for (const m of cleanHtml.matchAll(/<([a-z0-9-]+)\b([^>]*\bclass=["'][^"']*\bclip\b[^"']*["'][^>]*)>([\s\S]*?)<\/\1>/gi)) {
     const tagAttrs = m[2];
+    const clipInner = m[3] || "";
     const id = attr(tagAttrs, "id") || "(unnamed-clip)";
     const start = Number(attr(tagAttrs, "data-start"));
     const len = Number(attr(tagAttrs, "data-duration"));
@@ -95,6 +101,22 @@ export function auditTrailerHtml(htmlText, fileLabel = "index.html") {
     if (!attr(tagAttrs, "id")) issues.push(`${fileLabel}: every .clip element needs a stable id attribute`);
     if (!Number.isFinite(start) || start < 0) issues.push(`${fileLabel}: clip #${id} has invalid data-start`);
     if (!Number.isFinite(len) || len <= 0) issues.push(`${fileLabel}: clip #${id} has invalid data-duration`);
+
+    // Enforce real captured gameplay media on gameplay-* clips (ban inline flat-SVG mock gameplay)
+    if (/^gameplay/i.test(role)) {
+      const svgShapeCount = (clipInner.match(/<(?:circle|polygon|polyline|ellipse|rect)\b/gi) || []).length;
+      const hasRealMedia = /<(?:video|img|canvas)\b/i.test(clipInner);
+      if (svgShapeCount >= 6) {
+        issues.push(
+          `${fileLabel}: gameplay clip #${id} (${role}) contains ${svgShapeCount} inline SVG geometric primitives — never fake gameplay with hand-coded 2D SVG drawings; capture authentic frames from the running game engine`
+        );
+      } else if (!hasRealMedia) {
+        issues.push(
+          `${fileLabel}: gameplay clip #${id} (${role}) has no <video>, <img>, or <canvas> gameplay capture element — bind real engine-captured footage or frame sequences`
+        );
+      }
+    }
+
     if (Number.isFinite(start) && Number.isFinite(len)) {
       if (Number.isFinite(duration) && start + len > duration + 0.05) {
         issues.push(`${fileLabel}: clip #${id} [${start}s..${(start + len).toFixed(2)}s] overruns root data-duration (${duration}s)`);
@@ -324,10 +346,16 @@ function runSelfTest() {
     assert.equal(goodReport.fontStyle, "hand-drawn");
 
     // Generic system-ui without @font-face or data-font-style should trigger a typography style warning
-    const genericHtml = `<style>body { font-family: system-ui, sans-serif; }</style><div id="trailer-root" data-duration="10"><div class="clip" id="s1" data-role="gameplay-hook" data-start="0" data-duration="7"></div><div class="clip" id="end" data-role="endslate" data-start="7" data-duration="3"></div></div><script>window.__seekTrailer = (t) => t;</script>`;
+    const genericHtml = `<style>body { font-family: system-ui, sans-serif; }</style><div id="trailer-root" data-duration="10"><div class="clip" id="s1" data-role="gameplay-hook" data-start="0" data-duration="7"><img src="assets/s1.webp"/></div><div class="clip" id="end" data-role="endslate" data-start="7" data-duration="3"></div></div><script>window.__seekTrailer = (t) => t;</script>`;
     const genericReport = auditTrailerHtml(genericHtml, "generic.html");
     assert.equal(genericReport.ok, true);
     assert.ok(genericReport.warnings.some((w) => /generic system-ui/i.test(w)), "Expected generic system-ui typography warning");
+
+    // Fake inline SVG gameplay inside a gameplay clip must fail audit
+    const fakeGameplayHtml = `<div id="trailer-root" data-duration="10" data-font-style="serif-fantasy"><div class="clip" id="s1" data-role="gameplay-hook" data-start="0" data-duration="7"><svg><rect/><circle/><circle/><polygon/><polygon/><ellipse/></svg></div><div class="clip" id="end" data-role="endslate" data-start="7" data-duration="3"></div></div><script>window.__seekTrailer = (t) => t;</script>`;
+    const fakeReport = auditTrailerHtml(fakeGameplayHtml, "fake.html");
+    assert.equal(fakeReport.ok, false);
+    assert.ok(fakeReport.issues.some((i) => /never fake gameplay/i.test(i)), "Expected fake inline SVG gameplay rejection");
 
     const badHtml = `<div id="trailer-root" data-duration="15"><div class="clip" id="logo" data-role="studio-logo" data-start="1.0" data-duration="4"></div><script>const x = Math.random() + Date.now();</script></div>`;
     const badReport = auditTrailerHtml(badHtml, "bad.html");

@@ -86,3 +86,15 @@ process.env.FONTCONFIG_FILE = fontConfPath;
 ```
 
 Always check the font file's internal family name (`fc-scan --format "%{family}\n" path/to/Font.ttf`) so `font-family` in SVG/CSS matches the exact registered family string.
+
+## 5. Zero Fake Gameplay & Sandboxed Headless WebGL2 Capture Recipe
+
+Never substitute hand-coded 2D SVG/CSS scene drawings (`<polygon>`/`<path>` buildings, trees, or characters) for a 3D WebGL, textured Canvas, or custom-shader game's Key Art or gameplay Polaroids:
+
+1. **Always Capture Real Engine Visuals First**: Boot the game's actual renderer (Three.js, PixiJS, Phaser, Babylon, Canvas2D, Godot Web) in headless Chromium with WebGL enabled (`--use-gl=angle --use-angle=swiftshader --enable-webgl --ignore-gpu-blocklist`) and capture text-free high-resolution renders at fresh camera angles.
+2. **Offline / Sandboxed macOS Headless WebGL Workaround** (when `MachPortRendezvousServer` blocks multi-process Chromium or `listen EPERM` blocks localhost HTTP servers):
+   - Bundle the game statically with Vite (`build({ define: { "import.meta.env.DEV": "true" } })`) to `/tmp/<game>-dist`.
+   - Serve the bundle in-memory via Playwright `context.route("**/*", ...)` on a virtual local origin without opening any TCP socket.
+   - Launch `chromium-headless-shell` with `args: ["--single-process", "--in-process-gpu", "--ignore-gpu-blocklist"]` (one isolated browser instance per capture shot) to run full WebGL 2.0 cleanly inside restricted sandboxes.
+3. **Overlay Layer Separation**: Keep `<svg>` strictly limited to typography bookplates, vector font glyph runs (`fontkit` / `opentype.js` for WOFF2 display fonts), crest frames, and perforated stamps composited over the real raster `.webp`/`.png` engine render.
+

@@ -13,15 +13,22 @@ This Skill combines **authentic high-action gameplay capture** (`omg play`), **g
 
 ### Step 1: Audit Gameplay Hooks, Art Style & Native Typography (`omg play`)
 
-1. Read the game's controls, progression hooks, and `window.__OHMYGAME_PLAYTEST__` state before recording.
+**Hard Visual Fidelity Rule — Zero Fake Gameplay (100% Real Engine Capture)**:
+- Every gameplay shot (`data-role="gameplay-hook"`, `data-role="gameplay"`, `data-role="gameplay-climax"`) **MUST** show genuine frames rendered by the running game engine (`omg play` or Playwright Chromium WebGL capture of the real game).
+- **Strictly Forbidden**:
+  1. Never hand-code 2D `<svg>`, CSS/DOM, or mock Canvas geometric animations to "simulate" or impersonate gameplay when a browser or CLI hits a sandbox limit—synthetic vector stand-ins destroy the game's visual identity (shaders, textures, lighting, depth-of-field).
+  2. Never slice or recycle pre-existing promo videos that contain burned-in developer-diary captions or third-party watermarks; capture **fresh, clean, HUD-controlled scenes** directly from the game.
+  3. **Sandboxed WebGL Capture Fallback**: When `/Applications` Chrome (`spawn EPERM`) or localhost TCP ports (`listen EPERM`) are blocked in a sandbox, install Playwright's `chromium-headless-shell` into `$HOME/ms-playwright`, bundle the game with `vite build`, serve files in-memory via `context.route('**/*', ...)`, and launch Chromium with `--single-process --in-process-gpu --ignore-gpu-blocklist` to capture 100% authentic WebGL2 gameplay frames offline.
+
+1. Read the game's controls, progression hooks, and `window.__OHMYGAME_PLAYTEST__` (or in-engine playtest/clock hooks) before recording.
 2. **Audit the game's typography stack before building any trailer title card or callout**:
    - Inspect `css/*.css`, `index.html`, and `assets/` / `fonts/` for `@font-face` rules, bundled `.ttf` / `.otf` / `.woff` / `.woff2` files, CSS custom font variables (e.g., `--hand-font`, `--pixel-font`), bitmap fonts, and SVG text filters (such as hand-ink `feDisplacementMap` wobble or stepped pixel shadows).
    - Check any bundled `.ttf` / `.otf` file (for example via `fc-scan`) to confirm its exact internal family name and whether it includes CJK glyphs or Latin/digits only.
-3. Script 3–5 purposeful `omg play` action sequences that jump straight into peak moments—skip main menus, tutorials, and empty walking corridors:
-   - **Shot 1 (Cold-Open Hook)**: Highest-impact combat parry, betrayal twist, explosion chain, or puzzle cascade (`0.0s–2.4s`).
-   - **Shot 2 (Core Mechanic)**: Input-to-reaction loop with clean camera framing.
-   - **Shot 3–4 (Escalation & Build Depth)**: Upgraded weapons, multiplayer bluffing, dense wave defense, or combo synergy.
-   - **Shot 5 (Climax)**: Boss ultimate or high-stakes turning point cut right before resolution.
+3. Script 3–5 purposeful real-engine action sequences that jump straight into peak moments—skip main menus, tutorials, and empty walking corridors:
+   - **Shot 1 (Cold-Open Hook)**: Highest-impact combat parry, betrayal twist, explosion chain, or world pop-up cascade (`0.0s–2.4s`).
+   - **Shot 2 (Core Mechanic)**: Input-to-reaction loop with clean camera framing across fresh levels.
+   - **Shot 3–4 (Escalation & Build Depth)**: Upgraded weapons, co-op / multiplayer interaction, dense wave defense, or combo synergy.
+   - **Shot 5 (Climax)**: Boss ultimate, festival fireworks, or high-stakes turning point cut right before resolution.
 4. Optional world-establishing shot: ONLY when a narrative/fantasy game benefits from a `2s` atmospheric intro or transition, call `omg gen video` once (`omg models video` first) and pair it immediately with real gameplay.
 
 ### Step 2: Build a Deterministic, Typography-Matched HTML Trailer Timeline

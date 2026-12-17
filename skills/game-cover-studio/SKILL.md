@@ -19,17 +19,18 @@ This Skill separates **text-free Key Art generation** from **game-matched typogr
    - Inspect bundled `.ttf` / `.otf` files (for example via `fc-scan`) to check their exact internal family name and whether they cover CJK glyphs or Latin/digits only.
 3. Consult [`references/game-store-specs.md`](references/game-store-specs.md) for target dimensions, UI obstruction zones, the 3 cover composition archetypes, and the **6-genre bilingual font fallback matrix**.
 
-### Step 2: Generate Text-Free Key Art Layers (`omg gen image` + `omg image cutout`)
+### Step 2: Capture Engine-Staged or Reference-Grounded Text-Free Key Art (Zero Fake Vector Stand-Ins)
 
-1. Check configured models once (`omg models image`), then generate a **strictly text-free** background vista or composition base with deliberate breathing room in the title quadrant:
-   ```bash
-   omg gen image "<world & focal action, high-contrast lighting, clear sky/negative-space zone for title, strictly zero text, letters, numbers, or HUD>" --aspect-ratio 3:2 --save-as assets/covers/key-art-bg.webp
-   ```
-2. For multi-ratio capsule packs (horizontal + vertical capsules), generate the foreground hero or focal relic separately on a clean plain backdrop and run local free cutout extraction so the hero can re-anchor cleanly in any aspect ratio:
-   ```bash
-   omg image cutout assets/covers/hero-raw.png --trim
-   ```
-3. If the project also needs a sidebar/card square icon (`512×512`), generate a bold **zero-text** crest, item, or portrait silhouette (`--aspect-ratio 1:1 --save-as assets/covers/ohmygame-icon.webp`).
+**Hard Visual Fidelity Rule — Never Fake Game Art with Hand-Coded 2D SVG/CSS Shapes**:
+- Never hand-draw flat 2D `<svg>` geometric primitives (`<circle>`, `<polygon>`, `<rect>`) or CSS mockups to "imitate" a game's 3D/WebGL/shader/textured world—doing so destroys textures, lighting, and depth-of-field and produces off-style flat vector clip-art.
+- Choose the highest-fidelity real art source matching the project's engine:
+  1. **Engine-Staged Key Art (Preferred for Three.js / WebGL / Pixi / Custom Canvas games)**: Drive the game's actual renderer from a **brand-new camera angle and staging** with HUD hidden (e.g., `?scene&size=3840x2160`), preserving 100% authentic shaders, lighting, and materials. Inside restricted sandboxes where `/Applications` Chrome or TCP `listen()` is blocked, install `chromium-headless-shell` into `$HOME/ms-playwright`, bundle with `vite build`, serve via Playwright `context.route()`, and launch with `--single-process --in-process-gpu --ignore-gpu-blocklist`.
+  2. **Reference-Grounded AI Key Art (`omg gen image`)**: Check configured models once (`omg models image`), pass real in-game screenshots/sprites as visual reference when supported, and generate a **strictly text-free** background vista with deliberate breathing room in the title quadrant:
+     ```bash
+     omg gen image "<world & focal action matching real in-game materials/lighting, clear sky/negative-space zone for title, strictly zero text, letters, numbers, or HUD>" --aspect-ratio 3:2 --save-as assets/covers/key-art-bg.webp
+     ```
+- For multi-ratio capsule packs (horizontal + vertical capsules), render a dedicated vertical camera framing from the engine (or generate the foreground hero separately and run `omg image cutout assets/covers/hero-raw.png --trim`) so vertical covers never suffer awkward crops.
+- If the project also needs a sidebar/card square icon (`512×512`), capture or generate a bold **zero-text** macro crest, item, or protagonist close-up (`assets/covers/ohmygame-icon.webp`).
 
 ### Step 3: Compose Game-Matched Title Typography & Multi-Store Capsules
 
