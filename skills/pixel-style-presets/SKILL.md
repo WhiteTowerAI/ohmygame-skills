@@ -3,6 +3,10 @@ name: pixel-style-presets
 description: "Generate and deterministically quantize 10 curated true-pixel art styles (320x180 dithered Japanese, coastal, and pastoral landscapes; 4x5 jewel prop sheets, 16x16 12-color micro icons, and 3/3/2 pastel prop clusters; 2x2 and 3:2 twin chibi vignettes; 16-color round animal stickers; and strict 2-color linocut prints) via omg gen image and scripts/pixelize_preset.py."
 metadata:
   ohmygame-categories: art-style assets
+  ohmygame-title: "Pixel Style Presets"
+  ohmygame-title-zh-CN: "精选像素画风库"
+  ohmygame-description: "Generate and deterministically grid-snap 10 curated true-pixel art presets spanning 16:9 landscapes, prop sheets, 16x16 icons, chibi vignettes, stickers, and 2-color prints."
+  ohmygame-description-zh-CN: "内置 10 套真像素美术预设（日系抖动/海滨/田园风景、宝石道具表、16×16 微图标、Q 版角色、圆滚贴纸与双色版画）及网格色板确定性量化校验工具。"
 ---
 
 # Curated Pixel Style Presets (`pixel-style-presets`)

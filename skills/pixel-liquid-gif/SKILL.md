@@ -3,6 +3,10 @@ name: pixel-liquid-gif
 description: "Procedurally generate crisp 64x64 cel-shaded pixel-art liquid animations (100 curated presets + custom vessels, fluid motions, and particle effects) as animated GIFs or transparent PNG sprite strips for RPG potions, cafe/bartending games, and lab UIs."
 metadata:
   ohmygame-categories: assets art-style
+  ohmygame-title: "Pixel Liquid GIF"
+  ohmygame-title-zh-CN: "像素液体动图"
+  ohmygame-description: "Procedurally generate 100+ crisp 64x64 cel-shaded pixel-art liquid animations as GIFs or transparent PNG sprite strips."
+  ohmygame-description-zh-CN: "纯程序化生成 100+ 款 64×64 赛璐珞像素液体动图（炼金药水、咖啡奶茶、熔岩试剂），支持导出 GIF 与透明 PNG 精灵帧表。"
 ---
 
 # Pixel Liquid GIF & Sprite-Strip Generator (`pixel-liquid-gif`)
