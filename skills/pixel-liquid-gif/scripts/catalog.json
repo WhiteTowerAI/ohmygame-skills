@@ -1,0 +1,4246 @@
+[
+  {
+    "id": "001",
+    "slug": "classic_blue_water",
+    "name_zh": "经典蓝水",
+    "category": "nature",
+    "vessel": "tumbler",
+    "motion": "pour",
+    "effect": "none",
+    "palette": {
+      "bg": [
+        39,
+        44,
+        52
+      ],
+      "deep": [
+        35,
+        85,
+        166
+      ],
+      "mid": [
+        61,
+        134,
+        218
+      ],
+      "hi": [
+        104,
+        179,
+        243
+      ],
+      "bright": [
+        147,
+        205,
+        250
+      ],
+      "accent": [
+        248,
+        252,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "002",
+    "slug": "glacier_melt",
+    "name_zh": "冰川融水",
+    "category": "nature",
+    "vessel": "tumbler",
+    "motion": "pour",
+    "effect": "ice",
+    "palette": {
+      "bg": [
+        33,
+        41,
+        54
+      ],
+      "deep": [
+        43,
+        112,
+        176
+      ],
+      "mid": [
+        88,
+        168,
+        226
+      ],
+      "hi": [
+        143,
+        210,
+        248
+      ],
+      "bright": [
+        198,
+        236,
+        255
+      ],
+      "accent": [
+        238,
+        250,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "003",
+    "slug": "spring_drip",
+    "name_zh": "山泉水滴",
+    "category": "nature",
+    "vessel": "beaker",
+    "motion": "drip",
+    "effect": "none",
+    "palette": {
+      "bg": [
+        34,
+        45,
+        48
+      ],
+      "deep": [
+        30,
+        120,
+        128
+      ],
+      "mid": [
+        56,
+        176,
+        184
+      ],
+      "hi": [
+        110,
+        214,
+        220
+      ],
+      "bright": [
+        180,
+        242,
+        244
+      ],
+      "accent": [
+        236,
+        255,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "004",
+    "slug": "deep_ocean",
+    "name_zh": "深海漩涡",
+    "category": "nature",
+    "vessel": "potion_bottle",
+    "motion": "swirl",
+    "effect": "bubbles",
+    "palette": {
+      "bg": [
+        23,
+        31,
+        46
+      ],
+      "deep": [
+        18,
+        48,
+        107
+      ],
+      "mid": [
+        29,
+        83,
+        168
+      ],
+      "hi": [
+        60,
+        128,
+        214
+      ],
+      "bright": [
+        126,
+        184,
+        245
+      ],
+      "accent": [
+        207,
+        232,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "005",
+    "slug": "tropical_lagoon",
+    "name_zh": "热带泻湖",
+    "category": "nature",
+    "vessel": "wine_glass",
+    "motion": "pour",
+    "effect": "ice",
+    "palette": {
+      "bg": [
+        29,
+        44,
+        52
+      ],
+      "deep": [
+        15,
+        124,
+        138
+      ],
+      "mid": [
+        32,
+        182,
+        194
+      ],
+      "hi": [
+        92,
+        224,
+        230
+      ],
+      "bright": [
+        168,
+        246,
+        248
+      ],
+      "accent": [
+        230,
+        255,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "006",
+    "slug": "rainwater_jar",
+    "name_zh": "雨滴玻璃杯",
+    "category": "nature",
+    "vessel": "tumbler",
+    "motion": "drip",
+    "effect": "none",
+    "palette": {
+      "bg": [
+        35,
+        40,
+        54
+      ],
+      "deep": [
+        52,
+        82,
+        122
+      ],
+      "mid": [
+        85,
+        126,
+        176
+      ],
+      "hi": [
+        132,
+        173,
+        220
+      ],
+      "bright": [
+        190,
+        216,
+        245
+      ],
+      "accent": [
+        238,
+        246,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "007",
+    "slug": "mineral_sparkling",
+    "name_zh": "气泡矿泉水",
+    "category": "nature",
+    "vessel": "tumbler",
+    "motion": "fizz",
+    "effect": "bubbles",
+    "palette": {
+      "bg": [
+        35,
+        42,
+        52
+      ],
+      "deep": [
+        58,
+        114,
+        166
+      ],
+      "mid": [
+        108,
+        168,
+        220
+      ],
+      "hi": [
+        164,
+        212,
+        248
+      ],
+      "bright": [
+        216,
+        240,
+        255
+      ],
+      "accent": [
+        255,
+        255,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "008",
+    "slug": "hot_spring",
+    "name_zh": "温泉汤泉",
+    "category": "nature",
+    "vessel": "teacup",
+    "motion": "boil",
+    "effect": "steam",
+    "palette": {
+      "bg": [
+        37,
+        42,
+        48
+      ],
+      "deep": [
+        72,
+        136,
+        154
+      ],
+      "mid": [
+        122,
+        184,
+        198
+      ],
+      "hi": [
+        170,
+        216,
+        226
+      ],
+      "bright": [
+        216,
+        240,
+        246
+      ],
+      "accent": [
+        244,
+        252,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "009",
+    "slug": "coral_reef",
+    "name_zh": "珊瑚浅海",
+    "category": "nature",
+    "vessel": "round_flask",
+    "motion": "swirl",
+    "effect": "bubbles",
+    "palette": {
+      "bg": [
+        30,
+        44,
+        52
+      ],
+      "deep": [
+        22,
+        138,
+        124
+      ],
+      "mid": [
+        46,
+        196,
+        173
+      ],
+      "hi": [
+        116,
+        232,
+        210
+      ],
+      "bright": [
+        188,
+        248,
+        236
+      ],
+      "accent": [
+        255,
+        158,
+        168
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "010",
+    "slug": "arctic_brine",
+    "name_zh": "极地冰海",
+    "category": "nature",
+    "vessel": "beaker",
+    "motion": "pour",
+    "effect": "ice",
+    "palette": {
+      "bg": [
+        27,
+        35,
+        48
+      ],
+      "deep": [
+        31,
+        78,
+        130
+      ],
+      "mid": [
+        60,
+        126,
+        184
+      ],
+      "hi": [
+        116,
+        178,
+        228
+      ],
+      "bright": [
+        184,
+        222,
+        250
+      ],
+      "accent": [
+        240,
+        250,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "011",
+    "slug": "espresso_shot",
+    "name_zh": "意式浓缩",
+    "category": "coffee",
+    "vessel": "teacup",
+    "motion": "pour",
+    "effect": "foam",
+    "palette": {
+      "bg": [
+        38,
+        32,
+        30
+      ],
+      "deep": [
+        54,
+        28,
+        18
+      ],
+      "mid": [
+        92,
+        48,
+        28
+      ],
+      "hi": [
+        146,
+        82,
+        46
+      ],
+      "bright": [
+        200,
+        132,
+        76
+      ],
+      "accent": [
+        230,
+        184,
+        124
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "012",
+    "slug": "iced_americano",
+    "name_zh": "冰美式",
+    "category": "coffee",
+    "vessel": "tumbler",
+    "motion": "pour",
+    "effect": "ice",
+    "palette": {
+      "bg": [
+        36,
+        32,
+        34
+      ],
+      "deep": [
+        61,
+        30,
+        18
+      ],
+      "mid": [
+        107,
+        56,
+        32
+      ],
+      "hi": [
+        156,
+        90,
+        52
+      ],
+      "bright": [
+        201,
+        136,
+        86
+      ],
+      "accent": [
+        230,
+        244,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "013",
+    "slug": "caramel_macchiato",
+    "name_zh": "焦糖玛奇朵",
+    "category": "coffee",
+    "vessel": "tumbler",
+    "motion": "layered",
+    "effect": "foam",
+    "palette": {
+      "bg": [
+        41,
+        35,
+        32
+      ],
+      "deep": [
+        168,
+        106,
+        52
+      ],
+      "mid": [
+        216,
+        154,
+        86
+      ],
+      "hi": [
+        240,
+        196,
+        130
+      ],
+      "bright": [
+        250,
+        228,
+        188
+      ],
+      "accent": [
+        255,
+        244,
+        224
+      ],
+      "layer2": [
+        84,
+        42,
+        22
+      ]
+    }
+  },
+  {
+    "id": "014",
+    "slug": "hot_cocoa",
+    "name_zh": "热可可",
+    "category": "coffee",
+    "vessel": "coffee_mug",
+    "motion": "pour",
+    "effect": "steam",
+    "palette": {
+      "bg": [
+        41,
+        33,
+        36
+      ],
+      "deep": [
+        77,
+        38,
+        26
+      ],
+      "mid": [
+        124,
+        64,
+        44
+      ],
+      "hi": [
+        170,
+        98,
+        70
+      ],
+      "bright": [
+        212,
+        146,
+        114
+      ],
+      "accent": [
+        246,
+        230,
+        216
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "015",
+    "slug": "vanilla_latte",
+    "name_zh": "香草拿铁",
+    "category": "coffee",
+    "vessel": "coffee_mug",
+    "motion": "swirl",
+    "effect": "foam",
+    "palette": {
+      "bg": [
+        42,
+        36,
+        34
+      ],
+      "deep": [
+        138,
+        90,
+        56
+      ],
+      "mid": [
+        186,
+        134,
+        88
+      ],
+      "hi": [
+        222,
+        180,
+        132
+      ],
+      "bright": [
+        244,
+        222,
+        192
+      ],
+      "accent": [
+        255,
+        246,
+        232
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "016",
+    "slug": "dirty_coffee",
+    "name_zh": "脏脏咖啡",
+    "category": "coffee",
+    "vessel": "tumbler",
+    "motion": "layered",
+    "effect": "none",
+    "palette": {
+      "bg": [
+        38,
+        34,
+        36
+      ],
+      "deep": [
+        212,
+        194,
+        168
+      ],
+      "mid": [
+        232,
+        220,
+        200
+      ],
+      "hi": [
+        245,
+        238,
+        224
+      ],
+      "bright": [
+        255,
+        250,
+        240
+      ],
+      "accent": [
+        255,
+        255,
+        255
+      ],
+      "layer2": [
+        74,
+        34,
+        18
+      ]
+    }
+  },
+  {
+    "id": "017",
+    "slug": "cold_brew",
+    "name_zh": "冰滴冷萃",
+    "category": "coffee",
+    "vessel": "beaker",
+    "motion": "drip",
+    "effect": "ice",
+    "palette": {
+      "bg": [
+        33,
+        30,
+        34
+      ],
+      "deep": [
+        56,
+        26,
+        16
+      ],
+      "mid": [
+        100,
+        50,
+        30
+      ],
+      "hi": [
+        148,
+        82,
+        50
+      ],
+      "bright": [
+        196,
+        128,
+        82
+      ],
+      "accent": [
+        228,
+        242,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "018",
+    "slug": "mocha_swirl",
+    "name_zh": "摩卡旋涡",
+    "category": "coffee",
+    "vessel": "coffee_mug",
+    "motion": "swirl",
+    "effect": "steam",
+    "palette": {
+      "bg": [
+        38,
+        31,
+        32
+      ],
+      "deep": [
+        68,
+        32,
+        24
+      ],
+      "mid": [
+        116,
+        59,
+        42
+      ],
+      "hi": [
+        168,
+        94,
+        66
+      ],
+      "bright": [
+        216,
+        150,
+        116
+      ],
+      "accent": [
+        245,
+        226,
+        208
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "019",
+    "slug": "cinnamon_chai",
+    "name_zh": "肉桂奶茶",
+    "category": "coffee",
+    "vessel": "teacup",
+    "motion": "boil",
+    "effect": "steam",
+    "palette": {
+      "bg": [
+        41,
+        34,
+        32
+      ],
+      "deep": [
+        140,
+        78,
+        40
+      ],
+      "mid": [
+        192,
+        118,
+        64
+      ],
+      "hi": [
+        228,
+        164,
+        104
+      ],
+      "bright": [
+        248,
+        210,
+        158
+      ],
+      "accent": [
+        255,
+        240,
+        212
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "020",
+    "slug": "irish_coffee",
+    "name_zh": "爱尔兰咖啡",
+    "category": "coffee",
+    "vessel": "wine_glass",
+    "motion": "layered",
+    "effect": "foam",
+    "palette": {
+      "bg": [
+        34,
+        31,
+        36
+      ],
+      "deep": [
+        59,
+        30,
+        20
+      ],
+      "mid": [
+        105,
+        54,
+        34
+      ],
+      "hi": [
+        156,
+        90,
+        58
+      ],
+      "bright": [
+        216,
+        180,
+        140
+      ],
+      "accent": [
+        255,
+        246,
+        232
+      ],
+      "layer2": [
+        240,
+        230,
+        216
+      ]
+    }
+  },
+  {
+    "id": "021",
+    "slug": "matcha_latte",
+    "name_zh": "丝滑抹茶拿铁",
+    "category": "tea",
+    "vessel": "teacup",
+    "motion": "swirl",
+    "effect": "foam",
+    "palette": {
+      "bg": [
+        35,
+        42,
+        40
+      ],
+      "deep": [
+        44,
+        102,
+        58
+      ],
+      "mid": [
+        78,
+        158,
+        84
+      ],
+      "hi": [
+        134,
+        206,
+        112
+      ],
+      "bright": [
+        206,
+        238,
+        166
+      ],
+      "accent": [
+        238,
+        248,
+        214
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "022",
+    "slug": "brown_sugar_boba",
+    "name_zh": "黑糖珍珠奶茶",
+    "category": "tea",
+    "vessel": "boba_cup",
+    "motion": "layered",
+    "effect": "boba",
+    "palette": {
+      "bg": [
+        42,
+        36,
+        34
+      ],
+      "deep": [
+        184,
+        136,
+        86
+      ],
+      "mid": [
+        222,
+        178,
+        126
+      ],
+      "hi": [
+        242,
+        210,
+        164
+      ],
+      "bright": [
+        252,
+        232,
+        200
+      ],
+      "accent": [
+        44,
+        24,
+        18
+      ],
+      "layer2": [
+        110,
+        52,
+        24
+      ]
+    }
+  },
+  {
+    "id": "023",
+    "slug": "taro_milk_tea",
+    "name_zh": "香芋波波奶茶",
+    "category": "tea",
+    "vessel": "boba_cup",
+    "motion": "pour",
+    "effect": "boba",
+    "palette": {
+      "bg": [
+        40,
+        36,
+        48
+      ],
+      "deep": [
+        124,
+        90,
+        168
+      ],
+      "mid": [
+        168,
+        132,
+        212
+      ],
+      "hi": [
+        204,
+        176,
+        238
+      ],
+      "bright": [
+        232,
+        214,
+        252
+      ],
+      "accent": [
+        42,
+        24,
+        38
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "024",
+    "slug": "oolong_tea",
+    "name_zh": "琥珀乌龙茶",
+    "category": "tea",
+    "vessel": "teacup",
+    "motion": "pour",
+    "effect": "steam",
+    "palette": {
+      "bg": [
+        40,
+        36,
+        30
+      ],
+      "deep": [
+        142,
+        80,
+        20
+      ],
+      "mid": [
+        196,
+        124,
+        36
+      ],
+      "hi": [
+        232,
+        170,
+        70
+      ],
+      "bright": [
+        250,
+        224,
+        132
+      ],
+      "accent": [
+        255,
+        244,
+        204
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "025",
+    "slug": "jasmine_green_tea",
+    "name_zh": "茉莉花茶",
+    "category": "tea",
+    "vessel": "teacup",
+    "motion": "pour",
+    "effect": "petals",
+    "palette": {
+      "bg": [
+        34,
+        42,
+        36
+      ],
+      "deep": [
+        102,
+        136,
+        40
+      ],
+      "mid": [
+        150,
+        186,
+        66
+      ],
+      "hi": [
+        196,
+        222,
+        108
+      ],
+      "bright": [
+        230,
+        244,
+        164
+      ],
+      "accent": [
+        255,
+        252,
+        230
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "026",
+    "slug": "thai_milk_tea",
+    "name_zh": "泰式冰奶茶",
+    "category": "tea",
+    "vessel": "boba_cup",
+    "motion": "pour",
+    "effect": "ice",
+    "palette": {
+      "bg": [
+        43,
+        34,
+        30
+      ],
+      "deep": [
+        184,
+        76,
+        24
+      ],
+      "mid": [
+        226,
+        116,
+        40
+      ],
+      "hi": [
+        248,
+        162,
+        76
+      ],
+      "bright": [
+        255,
+        208,
+        136
+      ],
+      "accent": [
+        238,
+        248,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "027",
+    "slug": "strawberry_milk",
+    "name_zh": "草莓牛乳波波",
+    "category": "tea",
+    "vessel": "boba_cup",
+    "motion": "layered",
+    "effect": "boba",
+    "palette": {
+      "bg": [
+        43,
+        34,
+        40
+      ],
+      "deep": [
+        230,
+        136,
+        168
+      ],
+      "mid": [
+        248,
+        178,
+        202
+      ],
+      "hi": [
+        255,
+        212,
+        228
+      ],
+      "bright": [
+        255,
+        236,
+        244
+      ],
+      "accent": [
+        50,
+        22,
+        34
+      ],
+      "layer2": [
+        200,
+        52,
+        98
+      ]
+    }
+  },
+  {
+    "id": "028",
+    "slug": "sakura_tea",
+    "name_zh": "樱花茶",
+    "category": "tea",
+    "vessel": "teacup",
+    "motion": "drip",
+    "effect": "petals",
+    "palette": {
+      "bg": [
+        42,
+        34,
+        42
+      ],
+      "deep": [
+        196,
+        100,
+        136
+      ],
+      "mid": [
+        234,
+        148,
+        180
+      ],
+      "hi": [
+        252,
+        192,
+        214
+      ],
+      "bright": [
+        255,
+        228,
+        238
+      ],
+      "accent": [
+        255,
+        152,
+        190
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "029",
+    "slug": "cheese_foam_tea",
+    "name_zh": "芝士奶盖绿茶",
+    "category": "tea",
+    "vessel": "boba_cup",
+    "motion": "layered",
+    "effect": "foam",
+    "palette": {
+      "bg": [
+        35,
+        43,
+        38
+      ],
+      "deep": [
+        74,
+        142,
+        58
+      ],
+      "mid": [
+        116,
+        188,
+        84
+      ],
+      "hi": [
+        166,
+        220,
+        126
+      ],
+      "bright": [
+        220,
+        244,
+        184
+      ],
+      "accent": [
+        255,
+        248,
+        224
+      ],
+      "layer2": [
+        246,
+        236,
+        200
+      ]
+    }
+  },
+  {
+    "id": "030",
+    "slug": "pu_erh_brew",
+    "name_zh": "普洱老茶",
+    "category": "tea",
+    "vessel": "teacup",
+    "motion": "boil",
+    "effect": "steam",
+    "palette": {
+      "bg": [
+        38,
+        30,
+        28
+      ],
+      "deep": [
+        86,
+        28,
+        18
+      ],
+      "mid": [
+        134,
+        50,
+        30
+      ],
+      "hi": [
+        182,
+        82,
+        50
+      ],
+      "bright": [
+        222,
+        128,
+        86
+      ],
+      "accent": [
+        242,
+        223,
+        208
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "031",
+    "slug": "berry_soda",
+    "name_zh": "草莓气泡汽水",
+    "category": "soda",
+    "vessel": "tumbler",
+    "motion": "fizz",
+    "effect": "bubbles",
+    "palette": {
+      "bg": [
+        38,
+        34,
+        46
+      ],
+      "deep": [
+        148,
+        28,
+        72
+      ],
+      "mid": [
+        224,
+        58,
+        110
+      ],
+      "hi": [
+        255,
+        118,
+        162
+      ],
+      "bright": [
+        255,
+        194,
+        218
+      ],
+      "accent": [
+        255,
+        232,
+        242
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "032",
+    "slug": "orange_juice",
+    "name_zh": "鲜榨橙汁",
+    "category": "soda",
+    "vessel": "tumbler",
+    "motion": "pour",
+    "effect": "citrus",
+    "palette": {
+      "bg": [
+        43,
+        36,
+        30
+      ],
+      "deep": [
+        200,
+        88,
+        16
+      ],
+      "mid": [
+        242,
+        132,
+        24
+      ],
+      "hi": [
+        255,
+        176,
+        56
+      ],
+      "bright": [
+        255,
+        224,
+        120
+      ],
+      "accent": [
+        255,
+        156,
+        36
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "033",
+    "slug": "lemon_fizz",
+    "name_zh": "冰镇柠檬汽水",
+    "category": "soda",
+    "vessel": "tumbler",
+    "motion": "fizz",
+    "effect": "citrus",
+    "palette": {
+      "bg": [
+        38,
+        40,
+        32
+      ],
+      "deep": [
+        184,
+        152,
+        20
+      ],
+      "mid": [
+        232,
+        200,
+        36
+      ],
+      "hi": [
+        250,
+        228,
+        88
+      ],
+      "bright": [
+        255,
+        248,
+        168
+      ],
+      "accent": [
+        255,
+        244,
+        128
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "034",
+    "slug": "melon_cream_soda",
+    "name_zh": "哈密瓜奶油苏打",
+    "category": "soda",
+    "vessel": "tumbler",
+    "motion": "fizz",
+    "effect": "foam",
+    "palette": {
+      "bg": [
+        30,
+        43,
+        38
+      ],
+      "deep": [
+        22,
+        140,
+        72
+      ],
+      "mid": [
+        44,
+        200,
+        104
+      ],
+      "hi": [
+        110,
+        240,
+        148
+      ],
+      "bright": [
+        194,
+        252,
+        200
+      ],
+      "accent": [
+        255,
+        250,
+        240
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "035",
+    "slug": "cola_ice",
+    "name_zh": "冰镇可乐",
+    "category": "soda",
+    "vessel": "tumbler",
+    "motion": "fizz",
+    "effect": "ice",
+    "palette": {
+      "bg": [
+        36,
+        30,
+        32
+      ],
+      "deep": [
+        58,
+        22,
+        16
+      ],
+      "mid": [
+        102,
+        40,
+        24
+      ],
+      "hi": [
+        152,
+        68,
+        38
+      ],
+      "bright": [
+        210,
+        120,
+        72
+      ],
+      "accent": [
+        232,
+        244,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "036",
+    "slug": "watermelon_splash",
+    "name_zh": "西瓜冰汁",
+    "category": "soda",
+    "vessel": "tumbler",
+    "motion": "pour",
+    "effect": "ice",
+    "palette": {
+      "bg": [
+        42,
+        32,
+        36
+      ],
+      "deep": [
+        180,
+        34,
+        56
+      ],
+      "mid": [
+        230,
+        66,
+        86
+      ],
+      "hi": [
+        255,
+        118,
+        132
+      ],
+      "bright": [
+        255,
+        184,
+        190
+      ],
+      "accent": [
+        238,
+        248,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "037",
+    "slug": "mango_nectar",
+    "name_zh": "芒果浓浆",
+    "category": "soda",
+    "vessel": "wine_glass",
+    "motion": "pour",
+    "effect": "none",
+    "palette": {
+      "bg": [
+        43,
+        36,
+        28
+      ],
+      "deep": [
+        200,
+        110,
+        12
+      ],
+      "mid": [
+        244,
+        156,
+        22
+      ],
+      "hi": [
+        255,
+        198,
+        62
+      ],
+      "bright": [
+        255,
+        234,
+        134
+      ],
+      "accent": [
+        255,
+        246,
+        196
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "038",
+    "slug": "grape_soda",
+    "name_zh": "葡萄碳酸汽水",
+    "category": "soda",
+    "vessel": "tumbler",
+    "motion": "fizz",
+    "effect": "bubbles",
+    "palette": {
+      "bg": [
+        36,
+        30,
+        46
+      ],
+      "deep": [
+        88,
+        34,
+        138
+      ],
+      "mid": [
+        140,
+        62,
+        200
+      ],
+      "hi": [
+        186,
+        116,
+        242
+      ],
+      "bright": [
+        224,
+        184,
+        255
+      ],
+      "accent": [
+        244,
+        230,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "039",
+    "slug": "peach_oolong_fizz",
+    "name_zh": "白桃气泡水",
+    "category": "soda",
+    "vessel": "tumbler",
+    "motion": "fizz",
+    "effect": "petals",
+    "palette": {
+      "bg": [
+        43,
+        35,
+        38
+      ],
+      "deep": [
+        200,
+        92,
+        104
+      ],
+      "mid": [
+        242,
+        138,
+        146
+      ],
+      "hi": [
+        255,
+        184,
+        188
+      ],
+      "bright": [
+        255,
+        226,
+        228
+      ],
+      "accent": [
+        255,
+        152,
+        170
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "040",
+    "slug": "blue_hawaii_soda",
+    "name_zh": "蓝色夏威夷苏打",
+    "category": "soda",
+    "vessel": "tumbler",
+    "motion": "fizz",
+    "effect": "ice",
+    "palette": {
+      "bg": [
+        27,
+        38,
+        52
+      ],
+      "deep": [
+        14,
+        102,
+        184
+      ],
+      "mid": [
+        30,
+        160,
+        240
+      ],
+      "hi": [
+        94,
+        208,
+        255
+      ],
+      "bright": [
+        178,
+        236,
+        255
+      ],
+      "accent": [
+        240,
+        252,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "041",
+    "slug": "red_wine",
+    "name_zh": "勃艮第红酒",
+    "category": "cocktail",
+    "vessel": "wine_glass",
+    "motion": "swirl",
+    "effect": "none",
+    "palette": {
+      "bg": [
+        36,
+        28,
+        36
+      ],
+      "deep": [
+        92,
+        16,
+        36
+      ],
+      "mid": [
+        148,
+        28,
+        58
+      ],
+      "hi": [
+        200,
+        60,
+        92
+      ],
+      "bright": [
+        240,
+        130,
+        152
+      ],
+      "accent": [
+        255,
+        210,
+        220
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "042",
+    "slug": "champagne_flute",
+    "name_zh": "金色香槟",
+    "category": "cocktail",
+    "vessel": "wine_glass",
+    "motion": "fizz",
+    "effect": "bubbles",
+    "palette": {
+      "bg": [
+        38,
+        36,
+        32
+      ],
+      "deep": [
+        176,
+        142,
+        54
+      ],
+      "mid": [
+        222,
+        192,
+        92
+      ],
+      "hi": [
+        244,
+        222,
+        140
+      ],
+      "bright": [
+        255,
+        244,
+        196
+      ],
+      "accent": [
+        255,
+        255,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "043",
+    "slug": "tequila_sunrise",
+    "name_zh": "龙舌兰日出",
+    "category": "cocktail",
+    "vessel": "wine_glass",
+    "motion": "layered",
+    "effect": "citrus",
+    "palette": {
+      "bg": [
+        42,
+        32,
+        34
+      ],
+      "deep": [
+        200,
+        32,
+        50
+      ],
+      "mid": [
+        242,
+        104,
+        36
+      ],
+      "hi": [
+        255,
+        176,
+        52
+      ],
+      "bright": [
+        255,
+        228,
+        116
+      ],
+      "accent": [
+        255,
+        140,
+        36
+      ],
+      "layer2": [
+        248,
+        184,
+        40
+      ]
+    }
+  },
+  {
+    "id": "044",
+    "slug": "mojito_mint",
+    "name_zh": "莫吉托",
+    "category": "cocktail",
+    "vessel": "tumbler",
+    "motion": "fizz",
+    "effect": "petals",
+    "palette": {
+      "bg": [
+        31,
+        43,
+        38
+      ],
+      "deep": [
+        58,
+        140,
+        88
+      ],
+      "mid": [
+        110,
+        196,
+        136
+      ],
+      "hi": [
+        166,
+        232,
+        180
+      ],
+      "bright": [
+        220,
+        252,
+        224
+      ],
+      "accent": [
+        50,
+        184,
+        88
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "045",
+    "slug": "blue_lagoon",
+    "name_zh": "蓝色泻湖",
+    "category": "cocktail",
+    "vessel": "wine_glass",
+    "motion": "pour",
+    "effect": "citrus",
+    "palette": {
+      "bg": [
+        26,
+        37,
+        50
+      ],
+      "deep": [
+        10,
+        112,
+        168
+      ],
+      "mid": [
+        24,
+        176,
+        226
+      ],
+      "hi": [
+        94,
+        224,
+        255
+      ],
+      "bright": [
+        184,
+        244,
+        255
+      ],
+      "accent": [
+        255,
+        228,
+        80
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "046",
+    "slug": "whiskey_rocks",
+    "name_zh": "威士忌加冰",
+    "category": "cocktail",
+    "vessel": "tumbler",
+    "motion": "swirl",
+    "effect": "ice",
+    "palette": {
+      "bg": [
+        38,
+        32,
+        28
+      ],
+      "deep": [
+        136,
+        62,
+        16
+      ],
+      "mid": [
+        194,
+        100,
+        28
+      ],
+      "hi": [
+        232,
+        150,
+        60
+      ],
+      "bright": [
+        250,
+        204,
+        116
+      ],
+      "accent": [
+        234,
+        246,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "047",
+    "slug": "matcha_sake",
+    "name_zh": "冷酿清酒",
+    "category": "cocktail",
+    "vessel": "teacup",
+    "motion": "pour",
+    "effect": "none",
+    "palette": {
+      "bg": [
+        34,
+        40,
+        48
+      ],
+      "deep": [
+        150,
+        170,
+        184
+      ],
+      "mid": [
+        188,
+        206,
+        216
+      ],
+      "hi": [
+        220,
+        232,
+        238
+      ],
+      "bright": [
+        244,
+        250,
+        255
+      ],
+      "accent": [
+        255,
+        255,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "048",
+    "slug": "cosmopolitan",
+    "name_zh": "大都会鸡尾酒",
+    "category": "cocktail",
+    "vessel": "wine_glass",
+    "motion": "drip",
+    "effect": "citrus",
+    "palette": {
+      "bg": [
+        40,
+        30,
+        40
+      ],
+      "deep": [
+        168,
+        30,
+        84
+      ],
+      "mid": [
+        224,
+        66,
+        122
+      ],
+      "hi": [
+        255,
+        124,
+        168
+      ],
+      "bright": [
+        255,
+        194,
+        216
+      ],
+      "accent": [
+        255,
+        156,
+        52
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "049",
+    "slug": "absinthe_glow",
+    "name_zh": "苦艾绿精灵",
+    "category": "cocktail",
+    "vessel": "wine_glass",
+    "motion": "drip",
+    "effect": "vapor",
+    "palette": {
+      "bg": [
+        27,
+        40,
+        32
+      ],
+      "deep": [
+        44,
+        138,
+        36
+      ],
+      "mid": [
+        86,
+        204,
+        52
+      ],
+      "hi": [
+        152,
+        242,
+        100
+      ],
+      "bright": [
+        216,
+        255,
+        168
+      ],
+      "accent": [
+        184,
+        255,
+        120
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "050",
+    "slug": "galaxy_gin",
+    "name_zh": "星空金酒",
+    "category": "cocktail",
+    "vessel": "wine_glass",
+    "motion": "swirl",
+    "effect": "sparkles",
+    "palette": {
+      "bg": [
+        28,
+        26,
+        46
+      ],
+      "deep": [
+        52,
+        34,
+        122
+      ],
+      "mid": [
+        100,
+        66,
+        196
+      ],
+      "hi": [
+        158,
+        116,
+        246
+      ],
+      "bright": [
+        216,
+        190,
+        255
+      ],
+      "accent": [
+        128,
+        244,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "051",
+    "slug": "health_potion",
+    "name_zh": "生命红药水",
+    "category": "potion",
+    "vessel": "potion_bottle",
+    "motion": "pour",
+    "effect": "sparkles",
+    "palette": {
+      "bg": [
+        40,
+        28,
+        36
+      ],
+      "deep": [
+        158,
+        20,
+        40
+      ],
+      "mid": [
+        222,
+        40,
+        64
+      ],
+      "hi": [
+        255,
+        100,
+        116
+      ],
+      "bright": [
+        255,
+        180,
+        188
+      ],
+      "accent": [
+        255,
+        240,
+        242
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "052",
+    "slug": "mana_potion",
+    "name_zh": "魔力蓝药水",
+    "category": "potion",
+    "vessel": "potion_bottle",
+    "motion": "pour",
+    "effect": "sparkles",
+    "palette": {
+      "bg": [
+        26,
+        34,
+        52
+      ],
+      "deep": [
+        24,
+        62,
+        168
+      ],
+      "mid": [
+        44,
+        114,
+        232
+      ],
+      "hi": [
+        100,
+        176,
+        255
+      ],
+      "bright": [
+        180,
+        220,
+        255
+      ],
+      "accent": [
+        232,
+        246,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "053",
+    "slug": "stamina_elixir",
+    "name_zh": "体力绿药剂",
+    "category": "potion",
+    "vessel": "potion_bottle",
+    "motion": "fizz",
+    "effect": "bubbles",
+    "palette": {
+      "bg": [
+        28,
+        42,
+        36
+      ],
+      "deep": [
+        26,
+        132,
+        70
+      ],
+      "mid": [
+        50,
+        194,
+        102
+      ],
+      "hi": [
+        114,
+        236,
+        148
+      ],
+      "bright": [
+        192,
+        252,
+        208
+      ],
+      "accent": [
+        232,
+        255,
+        239
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "054",
+    "slug": "poison_vial",
+    "name_zh": "剧毒冒泡药水",
+    "category": "potion",
+    "vessel": "round_flask",
+    "motion": "boil",
+    "effect": "vapor",
+    "palette": {
+      "bg": [
+        31,
+        28,
+        42
+      ],
+      "deep": [
+        44,
+        122,
+        38
+      ],
+      "mid": [
+        88,
+        194,
+        52
+      ],
+      "hi": [
+        152,
+        240,
+        88
+      ],
+      "bright": [
+        216,
+        255,
+        158
+      ],
+      "accent": [
+        180,
+        255,
+        102
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "055",
+    "slug": "cosmic_potion",
+    "name_zh": "星空紫魔药",
+    "category": "potion",
+    "vessel": "potion_bottle",
+    "motion": "swirl",
+    "effect": "sparkles",
+    "palette": {
+      "bg": [
+        29,
+        27,
+        44
+      ],
+      "deep": [
+        74,
+        34,
+        142
+      ],
+      "mid": [
+        132,
+        68,
+        214
+      ],
+      "hi": [
+        184,
+        122,
+        255
+      ],
+      "bright": [
+        226,
+        194,
+        255
+      ],
+      "accent": [
+        126,
+        244,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "056",
+    "slug": "phoenix_tears",
+    "name_zh": "凤凰之泪",
+    "category": "potion",
+    "vessel": "round_flask",
+    "motion": "boil",
+    "effect": "embers",
+    "palette": {
+      "bg": [
+        42,
+        27,
+        32
+      ],
+      "deep": [
+        184,
+        40,
+        20
+      ],
+      "mid": [
+        236,
+        98,
+        30
+      ],
+      "hi": [
+        255,
+        164,
+        52
+      ],
+      "bright": [
+        255,
+        232,
+        120
+      ],
+      "accent": [
+        255,
+        248,
+        196
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "057",
+    "slug": "frost_elixir",
+    "name_zh": "极寒冰霜药水",
+    "category": "potion",
+    "vessel": "potion_bottle",
+    "motion": "pour",
+    "effect": "ice",
+    "palette": {
+      "bg": [
+        24,
+        36,
+        52
+      ],
+      "deep": [
+        36,
+        102,
+        168
+      ],
+      "mid": [
+        78,
+        164,
+        228
+      ],
+      "hi": [
+        144,
+        214,
+        252
+      ],
+      "bright": [
+        212,
+        242,
+        255
+      ],
+      "accent": [
+        255,
+        255,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "058",
+    "slug": "invisibility_brew",
+    "name_zh": "隐身微光药剂",
+    "category": "potion",
+    "vessel": "round_flask",
+    "motion": "drip",
+    "effect": "sparkles",
+    "palette": {
+      "bg": [
+        32,
+        36,
+        48
+      ],
+      "deep": [
+        88,
+        104,
+        130
+      ],
+      "mid": [
+        138,
+        160,
+        190
+      ],
+      "hi": [
+        190,
+        210,
+        234
+      ],
+      "bright": [
+        230,
+        240,
+        252
+      ],
+      "accent": [
+        255,
+        255,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "059",
+    "slug": "dragon_blood",
+    "name_zh": "龙血沸腾药剂",
+    "category": "potion",
+    "vessel": "potion_bottle",
+    "motion": "boil",
+    "effect": "embers",
+    "palette": {
+      "bg": [
+        38,
+        24,
+        28
+      ],
+      "deep": [
+        116,
+        12,
+        24
+      ],
+      "mid": [
+        184,
+        28,
+        40
+      ],
+      "hi": [
+        236,
+        68,
+        60
+      ],
+      "bright": [
+        255,
+        148,
+        104
+      ],
+      "accent": [
+        255,
+        216,
+        102
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "060",
+    "slug": "golden_luck",
+    "name_zh": "福灵金液",
+    "category": "potion",
+    "vessel": "potion_bottle",
+    "motion": "swirl",
+    "effect": "sparkles",
+    "palette": {
+      "bg": [
+        40,
+        34,
+        24
+      ],
+      "deep": [
+        168,
+        116,
+        16
+      ],
+      "mid": [
+        224,
+        168,
+        30
+      ],
+      "hi": [
+        255,
+        212,
+        76
+      ],
+      "bright": [
+        255,
+        242,
+        158
+      ],
+      "accent": [
+        255,
+        255,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "061",
+    "slug": "copper_sulfate",
+    "name_zh": "硫酸铜蓝液",
+    "category": "lab",
+    "vessel": "beaker",
+    "motion": "pour",
+    "effect": "none",
+    "palette": {
+      "bg": [
+        30,
+        38,
+        50
+      ],
+      "deep": [
+        14,
+        92,
+        168
+      ],
+      "mid": [
+        30,
+        144,
+        230
+      ],
+      "hi": [
+        86,
+        194,
+        255
+      ],
+      "bright": [
+        168,
+        226,
+        255
+      ],
+      "accent": [
+        232,
+        248,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "062",
+    "slug": "permanganate",
+    "name_zh": "高锰酸钾紫液",
+    "category": "lab",
+    "vessel": "erlenmeyer",
+    "motion": "swirl",
+    "effect": "none",
+    "palette": {
+      "bg": [
+        38,
+        28,
+        44
+      ],
+      "deep": [
+        110,
+        16,
+        88
+      ],
+      "mid": [
+        170,
+        32,
+        132
+      ],
+      "hi": [
+        220,
+        82,
+        180
+      ],
+      "bright": [
+        248,
+        162,
+        222
+      ],
+      "accent": [
+        255,
+        220,
+        244
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "063",
+    "slug": "radioactive_sludge",
+    "name_zh": "荧光核能绿液",
+    "category": "lab",
+    "vessel": "beaker",
+    "motion": "boil",
+    "effect": "vapor",
+    "palette": {
+      "bg": [
+        26,
+        36,
+        32
+      ],
+      "deep": [
+        68,
+        152,
+        16
+      ],
+      "mid": [
+        126,
+        224,
+        24
+      ],
+      "hi": [
+        184,
+        255,
+        68
+      ],
+      "bright": [
+        232,
+        255,
+        162
+      ],
+      "accent": [
+        210,
+        255,
+        102
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "064",
+    "slug": "liquid_mercury",
+    "name_zh": "液态水银",
+    "category": "lab",
+    "vessel": "beaker",
+    "motion": "pour",
+    "effect": "none",
+    "palette": {
+      "bg": [
+        32,
+        36,
+        44
+      ],
+      "deep": [
+        96,
+        108,
+        124
+      ],
+      "mid": [
+        146,
+        160,
+        178
+      ],
+      "hi": [
+        200,
+        212,
+        226
+      ],
+      "bright": [
+        240,
+        246,
+        252
+      ],
+      "accent": [
+        255,
+        255,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "065",
+    "slug": "liquid_nitrogen",
+    "name_zh": "液氮沸腾",
+    "category": "lab",
+    "vessel": "erlenmeyer",
+    "motion": "boil",
+    "effect": "steam",
+    "palette": {
+      "bg": [
+        26,
+        34,
+        48
+      ],
+      "deep": [
+        72,
+        118,
+        168
+      ],
+      "mid": [
+        126,
+        174,
+        224
+      ],
+      "hi": [
+        184,
+        216,
+        248
+      ],
+      "bright": [
+        230,
+        244,
+        255
+      ],
+      "accent": [
+        244,
+        250,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "066",
+    "slug": "acid_etch",
+    "name_zh": "强酸试剂",
+    "category": "lab",
+    "vessel": "test_tube",
+    "motion": "boil",
+    "effect": "vapor",
+    "palette": {
+      "bg": [
+        34,
+        40,
+        28
+      ],
+      "deep": [
+        120,
+        152,
+        20
+      ],
+      "mid": [
+        180,
+        214,
+        34
+      ],
+      "hi": [
+        228,
+        250,
+        88
+      ],
+      "bright": [
+        248,
+        255,
+        170
+      ],
+      "accent": [
+        224,
+        255,
+        102
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "067",
+    "slug": "bromine_fume",
+    "name_zh": "红棕发烟溴水",
+    "category": "lab",
+    "vessel": "round_flask",
+    "motion": "boil",
+    "effect": "vapor",
+    "palette": {
+      "bg": [
+        38,
+        30,
+        28
+      ],
+      "deep": [
+        124,
+        36,
+        20
+      ],
+      "mid": [
+        182,
+        64,
+        30
+      ],
+      "hi": [
+        226,
+        108,
+        56
+      ],
+      "bright": [
+        248,
+        168,
+        110
+      ],
+      "accent": [
+        232,
+        120,
+        66
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "068",
+    "slug": "phenolphthalein",
+    "name_zh": "酚酞滴定变粉",
+    "category": "lab",
+    "vessel": "erlenmeyer",
+    "motion": "drip",
+    "effect": "none",
+    "palette": {
+      "bg": [
+        38,
+        30,
+        40
+      ],
+      "deep": [
+        180,
+        36,
+        120
+      ],
+      "mid": [
+        232,
+        82,
+        164
+      ],
+      "hi": [
+        255,
+        144,
+        204
+      ],
+      "bright": [
+        255,
+        208,
+        234
+      ],
+      "accent": [
+        255,
+        240,
+        248
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "069",
+    "slug": "luminol_glow",
+    "name_zh": "鲁米诺荧光蓝",
+    "category": "lab",
+    "vessel": "test_tube",
+    "motion": "fizz",
+    "effect": "sparkles",
+    "palette": {
+      "bg": [
+        20,
+        29,
+        46
+      ],
+      "deep": [
+        16,
+        86,
+        184
+      ],
+      "mid": [
+        36,
+        152,
+        248
+      ],
+      "hi": [
+        104,
+        212,
+        255
+      ],
+      "bright": [
+        194,
+        242,
+        255
+      ],
+      "accent": [
+        255,
+        255,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "070",
+    "slug": "ferrofluid_ink",
+    "name_zh": "黑色磁流体",
+    "category": "lab",
+    "vessel": "beaker",
+    "motion": "swirl",
+    "effect": "none",
+    "palette": {
+      "bg": [
+        40,
+        42,
+        52
+      ],
+      "deep": [
+        22,
+        24,
+        32
+      ],
+      "mid": [
+        44,
+        48,
+        62
+      ],
+      "hi": [
+        82,
+        88,
+        108
+      ],
+      "bright": [
+        138,
+        146,
+        170
+      ],
+      "accent": [
+        204,
+        212,
+        230
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "071",
+    "slug": "molten_lava",
+    "name_zh": "炽热岩浆",
+    "category": "element",
+    "vessel": "beaker",
+    "motion": "boil",
+    "effect": "embers",
+    "palette": {
+      "bg": [
+        34,
+        27,
+        34
+      ],
+      "deep": [
+        158,
+        42,
+        18
+      ],
+      "mid": [
+        232,
+        98,
+        24
+      ],
+      "hi": [
+        255,
+        168,
+        46
+      ],
+      "bright": [
+        255,
+        232,
+        102
+      ],
+      "accent": [
+        255,
+        196,
+        64
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "072",
+    "slug": "liquid_gold",
+    "name_zh": "液态融金",
+    "category": "element",
+    "vessel": "beaker",
+    "motion": "pour",
+    "effect": "sparkles",
+    "palette": {
+      "bg": [
+        38,
+        32,
+        24
+      ],
+      "deep": [
+        158,
+        108,
+        14
+      ],
+      "mid": [
+        216,
+        156,
+        28
+      ],
+      "hi": [
+        255,
+        208,
+        68
+      ],
+      "bright": [
+        255,
+        240,
+        152
+      ],
+      "accent": [
+        255,
+        255,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "073",
+    "slug": "molten_silver",
+    "name_zh": "液态熔银",
+    "category": "element",
+    "vessel": "beaker",
+    "motion": "pour",
+    "effect": "sparkles",
+    "palette": {
+      "bg": [
+        30,
+        34,
+        42
+      ],
+      "deep": [
+        104,
+        116,
+        136
+      ],
+      "mid": [
+        156,
+        168,
+        188
+      ],
+      "hi": [
+        207,
+        216,
+        232
+      ],
+      "bright": [
+        244,
+        248,
+        255
+      ],
+      "accent": [
+        255,
+        255,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "074",
+    "slug": "plasma_core",
+    "name_zh": "等离子电浆",
+    "category": "element",
+    "vessel": "round_flask",
+    "motion": "boil",
+    "effect": "sparkles",
+    "palette": {
+      "bg": [
+        27,
+        24,
+        44
+      ],
+      "deep": [
+        94,
+        24,
+        176
+      ],
+      "mid": [
+        158,
+        56,
+        242
+      ],
+      "hi": [
+        218,
+        126,
+        255
+      ],
+      "bright": [
+        248,
+        200,
+        255
+      ],
+      "accent": [
+        116,
+        244,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "075",
+    "slug": "obsidian_tar",
+    "name_zh": "黑曜焦油",
+    "category": "element",
+    "vessel": "beaker",
+    "motion": "drip",
+    "effect": "steam",
+    "palette": {
+      "bg": [
+        36,
+        32,
+        44
+      ],
+      "deep": [
+        32,
+        24,
+        42
+      ],
+      "mid": [
+        60,
+        44,
+        78
+      ],
+      "hi": [
+        98,
+        72,
+        124
+      ],
+      "bright": [
+        152,
+        122,
+        180
+      ],
+      "accent": [
+        196,
+        180,
+        216
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "076",
+    "slug": "molten_copper",
+    "name_zh": "熔融赤铜",
+    "category": "element",
+    "vessel": "beaker",
+    "motion": "pour",
+    "effect": "embers",
+    "palette": {
+      "bg": [
+        36,
+        28,
+        26
+      ],
+      "deep": [
+        140,
+        54,
+        28
+      ],
+      "mid": [
+        200,
+        92,
+        48
+      ],
+      "hi": [
+        240,
+        144,
+        84
+      ],
+      "bright": [
+        255,
+        208,
+        152
+      ],
+      "accent": [
+        255,
+        170,
+        72
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "077",
+    "slug": "solar_flare",
+    "name_zh": "太阳日珥液",
+    "category": "element",
+    "vessel": "round_flask",
+    "motion": "swirl",
+    "effect": "embers",
+    "palette": {
+      "bg": [
+        40,
+        28,
+        24
+      ],
+      "deep": [
+        184,
+        60,
+        12
+      ],
+      "mid": [
+        242,
+        124,
+        20
+      ],
+      "hi": [
+        255,
+        192,
+        52
+      ],
+      "bright": [
+        255,
+        244,
+        148
+      ],
+      "accent": [
+        255,
+        255,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "078",
+    "slug": "void_ichor",
+    "name_zh": "虚空暗物质",
+    "category": "element",
+    "vessel": "potion_bottle",
+    "motion": "swirl",
+    "effect": "vapor",
+    "palette": {
+      "bg": [
+        20,
+        18,
+        30
+      ],
+      "deep": [
+        38,
+        20,
+        66
+      ],
+      "mid": [
+        76,
+        38,
+        122
+      ],
+      "hi": [
+        124,
+        72,
+        182
+      ],
+      "bright": [
+        184,
+        136,
+        238
+      ],
+      "accent": [
+        140,
+        78,
+        230
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "079",
+    "slug": "cryo_gel",
+    "name_zh": "超导低温凝胶",
+    "category": "element",
+    "vessel": "test_tube",
+    "motion": "fizz",
+    "effect": "ice",
+    "palette": {
+      "bg": [
+        22,
+        36,
+        44
+      ],
+      "deep": [
+        18,
+        118,
+        146
+      ],
+      "mid": [
+        40,
+        178,
+        210
+      ],
+      "hi": [
+        110,
+        224,
+        246
+      ],
+      "bright": [
+        194,
+        246,
+        255
+      ],
+      "accent": [
+        255,
+        255,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "080",
+    "slug": "aether_mist",
+    "name_zh": "以太星雾液",
+    "category": "element",
+    "vessel": "wine_glass",
+    "motion": "swirl",
+    "effect": "sparkles",
+    "palette": {
+      "bg": [
+        26,
+        32,
+        48
+      ],
+      "deep": [
+        56,
+        98,
+        156
+      ],
+      "mid": [
+        106,
+        158,
+        212
+      ],
+      "hi": [
+        164,
+        208,
+        246
+      ],
+      "bright": [
+        220,
+        238,
+        255
+      ],
+      "accent": [
+        255,
+        244,
+        168
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "081",
+    "slug": "golden_honey",
+    "name_zh": "琥珀蜂蜜",
+    "category": "sweet",
+    "vessel": "tumbler",
+    "motion": "pour",
+    "effect": "none",
+    "palette": {
+      "bg": [
+        40,
+        34,
+        24
+      ],
+      "deep": [
+        178,
+        100,
+        12
+      ],
+      "mid": [
+        230,
+        150,
+        24
+      ],
+      "hi": [
+        255,
+        196,
+        60
+      ],
+      "bright": [
+        255,
+        234,
+        134
+      ],
+      "accent": [
+        255,
+        248,
+        200
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "082",
+    "slug": "maple_syrup",
+    "name_zh": "枫糖浆",
+    "category": "sweet",
+    "vessel": "tumbler",
+    "motion": "pour",
+    "effect": "none",
+    "palette": {
+      "bg": [
+        40,
+        30,
+        24
+      ],
+      "deep": [
+        124,
+        46,
+        14
+      ],
+      "mid": [
+        180,
+        76,
+        24
+      ],
+      "hi": [
+        222,
+        120,
+        50
+      ],
+      "bright": [
+        248,
+        178,
+        100
+      ],
+      "accent": [
+        255,
+        228,
+        180
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "083",
+    "slug": "melted_chocolate",
+    "name_zh": "融化黑巧",
+    "category": "sweet",
+    "vessel": "coffee_mug",
+    "motion": "swirl",
+    "effect": "steam",
+    "palette": {
+      "bg": [
+        38,
+        30,
+        28
+      ],
+      "deep": [
+        66,
+        30,
+        20
+      ],
+      "mid": [
+        108,
+        52,
+        34
+      ],
+      "hi": [
+        154,
+        84,
+        56
+      ],
+      "bright": [
+        200,
+        132,
+        98
+      ],
+      "accent": [
+        236,
+        216,
+        204
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "084",
+    "slug": "strawberry_jam",
+    "name_zh": "草莓果酱",
+    "category": "sweet",
+    "vessel": "tumbler",
+    "motion": "drip",
+    "effect": "none",
+    "palette": {
+      "bg": [
+        42,
+        30,
+        36
+      ],
+      "deep": [
+        142,
+        20,
+        44
+      ],
+      "mid": [
+        200,
+        38,
+        68
+      ],
+      "hi": [
+        242,
+        88,
+        112
+      ],
+      "bright": [
+        255,
+        164,
+        178
+      ],
+      "accent": [
+        255,
+        224,
+        230
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "085",
+    "slug": "blueberry_yogurt",
+    "name_zh": "蓝莓酸奶",
+    "category": "sweet",
+    "vessel": "tumbler",
+    "motion": "swirl",
+    "effect": "none",
+    "palette": {
+      "bg": [
+        36,
+        34,
+        48
+      ],
+      "deep": [
+        84,
+        70,
+        150
+      ],
+      "mid": [
+        130,
+        116,
+        200
+      ],
+      "hi": [
+        180,
+        168,
+        236
+      ],
+      "bright": [
+        224,
+        218,
+        255
+      ],
+      "accent": [
+        244,
+        242,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "086",
+    "slug": "caramel_sauce",
+    "name_zh": "焦糖酱",
+    "category": "sweet",
+    "vessel": "beaker",
+    "motion": "pour",
+    "effect": "steam",
+    "palette": {
+      "bg": [
+        40,
+        32,
+        26
+      ],
+      "deep": [
+        152,
+        74,
+        18
+      ],
+      "mid": [
+        206,
+        116,
+        34
+      ],
+      "hi": [
+        242,
+        164,
+        70
+      ],
+      "bright": [
+        255,
+        214,
+        134
+      ],
+      "accent": [
+        255,
+        242,
+        204
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "087",
+    "slug": "condensed_milk",
+    "name_zh": "香浓炼乳",
+    "category": "sweet",
+    "vessel": "teacup",
+    "motion": "pour",
+    "effect": "none",
+    "palette": {
+      "bg": [
+        38,
+        36,
+        40
+      ],
+      "deep": [
+        184,
+        174,
+        156
+      ],
+      "mid": [
+        220,
+        210,
+        190
+      ],
+      "hi": [
+        240,
+        234,
+        216
+      ],
+      "bright": [
+        252,
+        248,
+        236
+      ],
+      "accent": [
+        255,
+        255,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "088",
+    "slug": "melted_cheese",
+    "name_zh": "芝士浓汤",
+    "category": "sweet",
+    "vessel": "coffee_mug",
+    "motion": "boil",
+    "effect": "steam",
+    "palette": {
+      "bg": [
+        42,
+        36,
+        26
+      ],
+      "deep": [
+        184,
+        118,
+        16
+      ],
+      "mid": [
+        236,
+        164,
+        32
+      ],
+      "hi": [
+        255,
+        208,
+        76
+      ],
+      "bright": [
+        255,
+        240,
+        152
+      ],
+      "accent": [
+        255,
+        248,
+        212
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "089",
+    "slug": "mango_smoothie",
+    "name_zh": "芒果奶昔",
+    "category": "sweet",
+    "vessel": "boba_cup",
+    "motion": "pour",
+    "effect": "foam",
+    "palette": {
+      "bg": [
+        42,
+        36,
+        28
+      ],
+      "deep": [
+        200,
+        114,
+        18
+      ],
+      "mid": [
+        242,
+        160,
+        34
+      ],
+      "hi": [
+        255,
+        204,
+        82
+      ],
+      "bright": [
+        255,
+        234,
+        152
+      ],
+      "accent": [
+        255,
+        248,
+        216
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "090",
+    "slug": "mint_choco_shake",
+    "name_zh": "薄巧奶昔",
+    "category": "sweet",
+    "vessel": "boba_cup",
+    "motion": "layered",
+    "effect": "foam",
+    "palette": {
+      "bg": [
+        30,
+        42,
+        40
+      ],
+      "deep": [
+        44,
+        150,
+        120
+      ],
+      "mid": [
+        86,
+        202,
+        168
+      ],
+      "hi": [
+        146,
+        235,
+        208
+      ],
+      "bright": [
+        206,
+        248,
+        235
+      ],
+      "accent": [
+        255,
+        250,
+        240
+      ],
+      "layer2": [
+        76,
+        38,
+        24
+      ]
+    }
+  },
+  {
+    "id": "091",
+    "slug": "cyber_cyan_coolant",
+    "name_zh": "赛博青冷却液",
+    "category": "cyber",
+    "vessel": "test_tube",
+    "motion": "fizz",
+    "effect": "sparkles",
+    "palette": {
+      "bg": [
+        20,
+        28,
+        40
+      ],
+      "deep": [
+        8,
+        120,
+        152
+      ],
+      "mid": [
+        20,
+        196,
+        232
+      ],
+      "hi": [
+        94,
+        240,
+        255
+      ],
+      "bright": [
+        196,
+        252,
+        255
+      ],
+      "accent": [
+        255,
+        255,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "092",
+    "slug": "vaporwave_sunset",
+    "name_zh": "蒸汽波落日液",
+    "category": "cyber",
+    "vessel": "wine_glass",
+    "motion": "layered",
+    "effect": "sparkles",
+    "palette": {
+      "bg": [
+        30,
+        24,
+        46
+      ],
+      "deep": [
+        138,
+        36,
+        150
+      ],
+      "mid": [
+        230,
+        66,
+        146
+      ],
+      "hi": [
+        255,
+        140,
+        104
+      ],
+      "bright": [
+        255,
+        226,
+        120
+      ],
+      "accent": [
+        120,
+        244,
+        255
+      ],
+      "layer2": [
+        255,
+        120,
+        76
+      ]
+    }
+  },
+  {
+    "id": "093",
+    "slug": "neon_slime_ooze",
+    "name_zh": "霓虹史莱姆液",
+    "category": "cyber",
+    "vessel": "beaker",
+    "motion": "boil",
+    "effect": "bubbles",
+    "palette": {
+      "bg": [
+        26,
+        36,
+        30
+      ],
+      "deep": [
+        38,
+        158,
+        50
+      ],
+      "mid": [
+        76,
+        224,
+        76
+      ],
+      "hi": [
+        148,
+        255,
+        116
+      ],
+      "bright": [
+        216,
+        255,
+        196
+      ],
+      "accent": [
+        232,
+        255,
+        224
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "094",
+    "slug": "hologram_fluid",
+    "name_zh": "全息虹彩流体",
+    "category": "cyber",
+    "vessel": "potion_bottle",
+    "motion": "swirl",
+    "effect": "sparkles",
+    "palette": {
+      "bg": [
+        28,
+        28,
+        46
+      ],
+      "deep": [
+        76,
+        82,
+        184
+      ],
+      "mid": [
+        122,
+        136,
+        242
+      ],
+      "hi": [
+        184,
+        168,
+        255
+      ],
+      "bright": [
+        244,
+        212,
+        255
+      ],
+      "accent": [
+        120,
+        248,
+        255
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "095",
+    "slug": "blood_moon_wine",
+    "name_zh": "血月红液",
+    "category": "cyber",
+    "vessel": "wine_glass",
+    "motion": "drip",
+    "effect": "vapor",
+    "palette": {
+      "bg": [
+        30,
+        20,
+        28
+      ],
+      "deep": [
+        110,
+        10,
+        26
+      ],
+      "mid": [
+        178,
+        20,
+        44
+      ],
+      "hi": [
+        236,
+        58,
+        76
+      ],
+      "bright": [
+        255,
+        136,
+        144
+      ],
+      "accent": [
+        230,
+        48,
+        68
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "096",
+    "slug": "aurora_elixir",
+    "name_zh": "极光双色魔液",
+    "category": "cyber",
+    "vessel": "erlenmeyer",
+    "motion": "layered",
+    "effect": "sparkles",
+    "palette": {
+      "bg": [
+        22,
+        30,
+        44
+      ],
+      "deep": [
+        24,
+        138,
+        114
+      ],
+      "mid": [
+        56,
+        210,
+        162
+      ],
+      "hi": [
+        126,
+        248,
+        200
+      ],
+      "bright": [
+        206,
+        255,
+        234
+      ],
+      "accent": [
+        200,
+        136,
+        255
+      ],
+      "layer2": [
+        92,
+        56,
+        184
+      ]
+    }
+  },
+  {
+    "id": "097",
+    "slug": "sakura_nectar",
+    "name_zh": "樱花花蜜",
+    "category": "cyber",
+    "vessel": "potion_bottle",
+    "motion": "swirl",
+    "effect": "petals",
+    "palette": {
+      "bg": [
+        40,
+        30,
+        40
+      ],
+      "deep": [
+        186,
+        72,
+        120
+      ],
+      "mid": [
+        234,
+        124,
+        168
+      ],
+      "hi": [
+        255,
+        178,
+        208
+      ],
+      "bright": [
+        255,
+        226,
+        238
+      ],
+      "accent": [
+        255,
+        136,
+        184
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "098",
+    "slug": "matrix_code_fluid",
+    "name_zh": "黑客帝国绿液",
+    "category": "cyber",
+    "vessel": "test_tube",
+    "motion": "fizz",
+    "effect": "sparkles",
+    "palette": {
+      "bg": [
+        16,
+        28,
+        22
+      ],
+      "deep": [
+        14,
+        110,
+        36
+      ],
+      "mid": [
+        30,
+        184,
+        60
+      ],
+      "hi": [
+        88,
+        242,
+        104
+      ],
+      "bright": [
+        184,
+        255,
+        188
+      ],
+      "accent": [
+        232,
+        255,
+        234
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "099",
+    "slug": "starlight_ink",
+    "name_zh": "星光墨水",
+    "category": "cyber",
+    "vessel": "round_flask",
+    "motion": "swirl",
+    "effect": "sparkles",
+    "palette": {
+      "bg": [
+        20,
+        22,
+        40
+      ],
+      "deep": [
+        28,
+        36,
+        100
+      ],
+      "mid": [
+        52,
+        72,
+        168
+      ],
+      "hi": [
+        104,
+        130,
+        228
+      ],
+      "bright": [
+        180,
+        200,
+        255
+      ],
+      "accent": [
+        255,
+        232,
+        120
+      ],
+      "layer2": null
+    }
+  },
+  {
+    "id": "100",
+    "slug": "rainbow_alchemy",
+    "name_zh": "终极幻彩炼金液",
+    "category": "cyber",
+    "vessel": "erlenmeyer",
+    "motion": "layered",
+    "effect": "sparkles",
+    "palette": {
+      "bg": [
+        26,
+        24,
+        42
+      ],
+      "deep": [
+        44,
+        108,
+        224
+      ],
+      "mid": [
+        184,
+        60,
+        224
+      ],
+      "hi": [
+        255,
+        100,
+        168
+      ],
+      "bright": [
+        255,
+        228,
+        120
+      ],
+      "accent": [
+        120,
+        248,
+        255
+      ],
+      "layer2": [
+        40,
+        200,
+        160
+      ]
+    }
+  }
+]

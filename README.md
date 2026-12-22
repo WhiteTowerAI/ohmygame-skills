@@ -51,6 +51,8 @@ also be added from its folder with **Add** on the Skills page.
 | [Game Promo Trailer](skills/game-promo-trailer) | High-retention 15–30s 16:9 storefront and 9:16 vertical gameplay trailers pairing authentic peak-action capture with a deterministic HTML timeline and -14 LUFS muxing |
 | [Google Fonts](skills/google-fonts) | Search 1,923 enriched Google Fonts and 73 pairings by game genre/mood, pair Latin and CJK typefaces cleanly, and generate modular type-scale CSS variables and preconnected `css2` embeds |
 | [Ark Pixel Font](skills/ark-pixel-font) | Bundle offline 10px and 12px Pan-CJK and Latin pixel fonts (`TakWolf/ark-pixel-font`, OFL-1.1) into web games with crisp integer-multiple sizing, extruded arcade titles and subpixel CSS auditing |
+| [Pixel Liquid GIF](skills/pixel-liquid-gif) | Procedurally generate 100+ crisp 64x64 cel-shaded pixel-art liquid animations (potions, boba, coffee, lava, lab reagents) as GIFs or transparent PNG sprite strips |
+| [Pixel Style Presets](skills/pixel-style-presets) | Generate and grid-snap 10 curated true-pixel art presets (320x180 landscapes, jewel prop sheets, 16x16 micro icons, chibi vignettes, animal stickers and 2-color prints) |
 
 The Aseprite, Blender, Tiled, WeChat Mini Game and Douyin Mini Game Skills come
 with their plugins in [ohmygame-plugins](https://github.com/WhiteTowerAI/ohmygame-plugins),
