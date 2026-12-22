@@ -1,0 +1,149 @@
+{
+  "presets": [
+    {
+      "id": "japanese-landscape",
+      "title": "Dithered Japanese Pixel Landscape",
+      "category": "landscape",
+      "grid": [320, 180],
+      "omg_aspect_ratio": "16:9",
+      "scale": 6,
+      "max_colors": 64,
+      "dither": true,
+      "flatten_bg": false,
+      "summary": "16:9 320x180 anime background landscape, <=64 colors with ordered pixel dithering in sky/mist gradients, lineless color-plane junctions."
+    },
+    {
+      "id": "seaside-daily",
+      "title": "Flat Coastal & Harbor Daily Landscape",
+      "category": "landscape",
+      "grid": [320, 180],
+      "omg_aspect_ratio": "16:9",
+      "scale": 6,
+      "max_colors": 60,
+      "dither": false,
+      "flatten_bg": false,
+      "anchor_palette": ["#A9CDE7", "#EBF4EF", "#9CB8C9", "#537F9C", "#91A66A", "#B3A390", "#344B5A"],
+      "summary": "16:9 320x180 coastal/harbor quiet landscape, <=60 flat colors (zero dithering), sky+water 65-80%, sparse horizontal water ripples."
+    },
+    {
+      "id": "pastoral-landscape",
+      "title": "Golden Ochre & Jade Pastoral Countryside",
+      "category": "landscape",
+      "grid": [320, 180],
+      "omg_aspect_ratio": "16:9",
+      "scale": 4,
+      "max_colors": 48,
+      "dither": false,
+      "flatten_bg": false,
+      "summary": "16:9 320x180 warm pastoral countryside (terraces, windmills, viaducts, meadows), <=48 flat colors dominated by golden ochre and muted jade/teal."
+    },
+    {
+      "id": "jewel-prop-sheet",
+      "title": "4x5 Jewel-Tone Inventory Prop Sheet",
+      "category": "props",
+      "grid": [160, 178],
+      "omg_aspect_ratio": "4:5",
+      "scale": 6,
+      "max_colors": 94,
+      "dither": false,
+      "flatten_bg": true,
+      "bg_hex": "#817F72",
+      "summary": "160x178 4-row by 5-column (20 icons) inventory sheet on warm gray #817F72, <=94 colors, dark outlines, jewel-tone specular blocks, 1-2px color shadow bars."
+    },
+    {
+      "id": "micro-icon-16",
+      "title": "16x16 12-Color Retro Micro Icon",
+      "category": "props",
+      "grid": [16, 16],
+      "omg_aspect_ratio": "1:1",
+      "scale": 64,
+      "max_colors": 12,
+      "dither": false,
+      "flatten_bg": true,
+      "bg_hex": "#2B2338",
+      "fixed_palette": [
+        "#2B2338", "#3A2514", "#F2A41C", "#C9730E",
+        "#1C1826", "#FAF6EA", "#FFD35A", "#DED0B5",
+        "#D0E3E9", "#FFFFFF", "#FEE9A8", "#FFF3C3"
+      ],
+      "summary": "True 16x16 single ultra-low-res retro icon (~13px span) on deep purple #2B2338, locked to an exact 12-color amber/ivory/ice-blue palette."
+    },
+    {
+      "id": "pastel-prop-cluster",
+      "title": "3/3/2 Cozy Pastel Prop Cluster",
+      "category": "props",
+      "grid": [145, 145],
+      "omg_aspect_ratio": "1:1",
+      "scale": 8,
+      "max_colors": 37,
+      "dither": false,
+      "flatten_bg": true,
+      "bg_hex": "#D5BAB3",
+      "anchor_palette": ["#D5BAB3", "#796039"],
+      "summary": "145x145 square sheet with 8 tiny 3/4 top-down sprites (13-18px wide) in a staggered 3/3/2 center cluster on dusty rose-gray #D5BAB3, 1px #796039 outline, <=37 colors."
+    },
+    {
+      "id": "quad-chibi-grid",
+      "title": "2x2 Handheld Quadrant Chibi Cast",
+      "category": "characters",
+      "grid": [96, 96],
+      "omg_aspect_ratio": "1:1",
+      "scale": 11,
+      "max_colors": 43,
+      "dither": false,
+      "flatten_bg": false,
+      "quadrant_bgs": ["#929291", "#BAAFD9", "#AAC6BA", "#BB9BB5"],
+      "summary": "96x96 2x2 four-quadrant character sheet (48x48 per cell on muted gray/lavender/mint/mauve fills), 1 compact chibi (24-27x26-30px) per cell, <=43 colors."
+    },
+    {
+      "id": "twin-chibi-vignette",
+      "title": "3:2 Cream Twin-Chibi Vignette",
+      "category": "characters",
+      "grid": [96, 64],
+      "omg_aspect_ratio": "3:2",
+      "scale": 11,
+      "max_colors": 19,
+      "dither": false,
+      "flatten_bg": true,
+      "bg_hex": "#FFF6E4",
+      "fixed_palette": [
+        "#FFF6E4", "#595751", "#D3C9B4", "#79756C", "#F4E4D5",
+        "#BAAF98", "#F2BBBB", "#958E7E", "#C5697F", "#F597A5",
+        "#A3C2B4", "#84A294", "#944B5D", "#B5D7C7", "#C0C0C0",
+        "#DFDFDF", "#EEF8F3", "#E4D8C7", "#6B877D"
+      ],
+      "summary": "96x64 3:2 two-character story vignette on warm cream #FFF6E4, locked to an exact 19-color rose/mint/charcoal palette with row-51 ground lines."
+    },
+    {
+      "id": "round-animal-sticker",
+      "title": "16-Color Round Pastel Animal Sticker",
+      "category": "illustration",
+      "grid": [96, 96],
+      "omg_aspect_ratio": "1:1",
+      "scale": 10,
+      "max_colors": 16,
+      "dither": false,
+      "flatten_bg": true,
+      "anchor_palette": ["#F2CFD8", "#C4E4EC", "#D4E4C4", "#F4DFBF", "#64574F", "#455967", "#FFF5E5", "#BD8765", "#86A5B3"],
+      "summary": "96x96 centered round short-limbed creature sticker (30-45px wide) with generous pastel margin and warm-gray/blue-gray 1px outline, <=16 colors."
+    },
+    {
+      "id": "two-tone-print",
+      "title": "Strict 2-Color Linocut Still-Life Print",
+      "category": "illustration",
+      "grid": [144, 144],
+      "omg_aspect_ratio": "1:1",
+      "scale": 7,
+      "max_colors": 2,
+      "exact_colors": 2,
+      "dither": false,
+      "flatten_bg": false,
+      "paper_hex": "#FFF1BC",
+      "ink_options": {
+        "navy": "#11283F",
+        "teal": "#14564F"
+      },
+      "summary": "144x144 woodblock/linocut still-life print inside an inset 1-2px rectangular frame, strictly 2 colors: cream paper #FFF1BC + deep navy #11283F or teal #14564F."
+    }
+  ]
+}

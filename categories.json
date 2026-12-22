@@ -220,6 +220,14 @@
     "ark-pixel-font": [
       "art-style",
       "assets"
+    ],
+    "pixel-liquid-gif": [
+      "assets",
+      "art-style"
+    ],
+    "pixel-style-presets": [
+      "art-style",
+      "assets"
     ]
   }
 }
