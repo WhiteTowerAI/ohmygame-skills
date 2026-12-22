@@ -4,9 +4,8 @@ on:
   push:
     branches: [main]
   schedule:
-    # Index v2 reads the Skills published on GitHub; off the hour and half hour,
-    # when GitHub delays or drops the most scheduled runs.
-    - cron: "13,43 * * * *"
+    # Driven every 15m via workflow_dispatch by ohmygame-index-scheduler; daily fallback only.
+    - cron: "0 4 * * *"
   workflow_dispatch:
 
 permissions:
