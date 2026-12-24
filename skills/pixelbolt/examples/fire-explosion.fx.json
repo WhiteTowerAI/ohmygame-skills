@@ -1,0 +1,84 @@
+{
+  "format": "pixelforge-fx",
+  "version": 1,
+  "name": "fire-explosion",
+  "width": 96,
+  "height": 96,
+  "palette": {
+    "W": "#fffbe6",
+    "y": "#ffd34d",
+    "o": "#ff8a2b",
+    "r": "#d6402b",
+    "R": "#8f2a2e",
+    "S": "#867882",
+    "k": "#5a4e5b",
+    "d": "#3b3140"
+  },
+  "symbols": {
+    "ember-big": [
+      "yW",
+      "oy"
+    ],
+    "ember": ["y"],
+    "ember-dim": ["o"],
+    "ember-end": ["r"]
+  },
+  "effects": {
+    "fire-explosion": {
+      "frames": 19,
+      "duration": { "from": 45, "to": 100, "ease": "in" },
+      "seed": 7,
+      "looks": {
+        "shock": { "colors": ["o", "y", "W"], "thresholds": [0.25, 0.5, 0.8] },
+        "fire": {
+          "colors": ["d", "k", "S", "R", "r", "o", "y", "W"],
+          "thresholds": [0.02, 0.08, 0.15, 0.2, 0.34, 0.5, 0.68, 0.86]
+        }
+      },
+      "cleanup": { "corners": true, "strays": true },
+      "layers": [
+        {
+          "kind": "ring",
+          "look": "shock",
+          "at": [48, 58],
+          "frames": [1, 9],
+          "radius": [18, 45],
+          "width": [10, 6, 4],
+          "squash": [1, 0.42],
+          "noise": 0.7,
+          "scale": 6,
+          "power": [1.5, 1.1, 0.35]
+        },
+        {
+          "kind": "star",
+          "look": "fire",
+          "at": [48, 48],
+          "frames": [0, 2],
+          "radius": [38, 20],
+          "points": 4,
+          "width": 3,
+          "ratio": 0.4,
+          "core": 11,
+          "power": 1.2,
+          "cue": "boom"
+        },
+        { "kind": "blast", "look": "fire", "at": [48, 48], "radius": [36, 40] }
+      ],
+      "emitters": [
+        {
+          "name": "embers",
+          "at": [48, 48],
+          "ring": { "radius": 16, "outward": true },
+          "burst": 18,
+          "start": 2,
+          "speed": [2.2, 3.8],
+          "gravity": [0, 0.14],
+          "drag": 0.12,
+          "life": [7, 12],
+          "shapes": ["ember-big", "ember", "ember-dim", "ember-end"],
+          "trail": { "color": "r", "length": 1 }
+        }
+      ]
+    }
+  }
+}

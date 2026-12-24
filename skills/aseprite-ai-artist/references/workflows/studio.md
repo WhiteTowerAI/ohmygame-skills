@@ -17,9 +17,10 @@ workflow it names and follow that — do not do the step from memory.
    the request says nothing either way, call `preflight` without `mode` and
    keep the mode the server started in.
 
-   If not ready, stop and tell the user what to fix. Nothing below works
-   without Aseprite, and editing files on disk instead is never an acceptable
-   recovery. In headless there is no window: show previews as you go and save
+   If not ready:
+   - When the user explicitly named Aseprite, requested `--live`, or passed an `.aseprite` / `.ase` document, **stop and tell the user what to fix** (editing an open `.aseprite` file on disk behind the editor's back is never acceptable).
+   - When Aseprite is not installed on the machine at all AND the request targets plain `.png` / `.gif` assets (or new pixel art) without naming Aseprite, **do not dead-end the user**: note once that Aseprite is not installed (delivering `.png` / `.gif` + JSON instead of `.aseprite`), keep every craft rule, pre-edit snapshot, `<25%` localized patch discipline, and cold-read critique below, and execute the pixel changes via non-Aseprite project skills or a non-destructive Python/Node pixel script.
+   In headless there is no window: show previews as you go and save
    (`sprite_manage` op `save_as`) before reporting.
 
 2. **Read the room.** `sprite_info` on whatever is open. An open sprite changes

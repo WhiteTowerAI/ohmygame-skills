@@ -13,7 +13,7 @@ metadata:
 
 > **OhMyGame Integration Note**:
 > - Complements `pixel-art-style` (general engine Nearest-Neighbor filtering and 9-slice UI rules) with **10 art-directed, grid-verified pixel presets** and a single deterministic post-processor ([`scripts/pixelize_preset.py`](scripts/pixelize_preset.py)).
-> - Diffusion models rarely emit exact native lattices or hard color caps on their own. Always pair `omg gen image` with `scripts/pixelize_preset.py quantize --preset <id>` (`Pillow` + `numpy`, runnable via `python3` or `uv run --with pillow --with numpy python3`) so the delivered PNG passes integer lattice alignment and exact color-count checks.
+> - Diffusion models rarely emit exact native lattices or hard color caps on their own. Always pair `omg gen image` with `scripts/pixelize_preset.py quantize --preset <id>` (`Pillow` + `numpy`: use `python3` if `import numpy, PIL` succeeds, `uv run --with pillow --with numpy python3` if `uv` is installed, or auto-bootstrap `/tmp/omg-py-venv` once via `python3 -m venv /tmp/omg-py-venv && /tmp/omg-py-venv/bin/pip install -q numpy pillow`) so the delivered PNG passes integer lattice alignment and exact color-count checks.
 > - Never write generated or intermediate files into `<SKILL_DIR>`; save raw and quantized assets inside the user's game workspace (such as `assets/raw/` and `assets/sprites/` or `public/assets/`).
 
 Provides 10 production-tested pixel-art visual styles spanning `16:9` game backdrops, inventory prop sheets, `16x16` retro HUD icons, chibi character sheets, creature stickers, and 2-color woodblock prints.

@@ -15,6 +15,13 @@
       }
     },
     {
+      "id": "pixel-art",
+      "name": {
+        "en": "Pixel art",
+        "zh-CN": "像素风"
+      }
+    },
+    {
       "id": "assets",
       "name": {
         "en": "Assets",
@@ -105,9 +112,11 @@
       "testing"
     ],
     "pixel-art-style": [
+      "pixel-art",
       "art-style"
     ],
     "pixelcore": [
+      "pixel-art",
       "art-style",
       "engines"
     ],
@@ -129,10 +138,12 @@
       "assets"
     ],
     "nb3-pixel-character-craft": [
+      "pixel-art",
       "assets",
       "art-style"
     ],
     "sprite-stacking": [
+      "pixel-art",
       "assets",
       "art-style"
     ],
@@ -218,18 +229,22 @@
       "assets"
     ],
     "ark-pixel-font": [
+      "pixel-art",
       "art-style",
       "assets"
     ],
     "pixel-liquid-gif": [
+      "pixel-art",
       "assets",
       "art-style"
     ],
     "pixel-style-presets": [
+      "pixel-art",
       "art-style",
       "assets"
     ],
     "aseprite-ai-artist": [
+      "pixel-art",
       "assets",
       "art-style"
     ],
@@ -239,10 +254,12 @@
       "feel"
     ],
     "animated-pixel-backgrounds": [
+      "pixel-art",
       "art-style",
       "feel"
     ],
     "pixel-game-shaders": [
+      "pixel-art",
       "art-style",
       "feel"
     ],
@@ -274,6 +291,50 @@
     "implement-fog-of-war": [
       "feel",
       "engines"
+    ],
+    "pixelbolt": [
+      "pixel-art",
+      "assets",
+      "feel"
+    ],
+    "proper-pixel-art": [
+      "pixel-art",
+      "assets",
+      "art-style"
+    ],
+    "generate2dsprite": [
+      "pixel-art",
+      "assets"
+    ],
+    "video2dsprite": [
+      "pixel-art",
+      "assets"
+    ],
+    "generate2dmap": [
+      "pixel-art",
+      "assets",
+      "levels"
+    ],
+    "generate2dmedia": [
+      "pixel-art",
+      "assets"
+    ],
+    "codeart2d": [
+      "pixel-art",
+      "assets"
+    ],
+    "image-to-pixel": [
+      "pixel-art",
+      "art-style",
+      "assets"
+    ],
+    "pixel-art-studio": [
+      "pixel-art",
+      "assets"
+    ],
+    "codixel": [
+      "pixel-art",
+      "assets"
     ]
   }
 }

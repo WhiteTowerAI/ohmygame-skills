@@ -12,9 +12,17 @@ metadata:
 
 Raw 3D meshes from `omg gen 3d` (Tripo, Meshy, Hyper3D) often arrive with `100,000–300,000` triangles, arbitrary center-of-belly origins (sinking half-underground in Three.js), unnormalized scale, and bloated 4K uncompressed textures. Run every generated `.glb` through `scripts/cleanup_glb.py` before loading it in a browser game.
 
-## Find Local Blender
+## Find Local Blender (or Zero-Blender Fallback)
 
-Locate Blender on `PATH`, `/Applications/Blender.app/Contents/MacOS/Blender` (macOS), or `C:\Program Files\Blender Foundation\Blender <VER>\blender.exe` (Windows). If unavailable, ask the user for their Blender executable path rather than leaving raw 200k-tri meshes in production.
+1. **Blender Installed (Preferred)**: Locate Blender on `PATH`, `/Applications/Blender.app/Contents/MacOS/Blender` (macOS), or `C:\Program Files\Blender Foundation\Blender <VER>\blender.exe` (Windows), and run `scripts/cleanup_glb.py` below.
+2. **No-Blender Graceful Fallback (Never Block the User)**: If Blender is not installed locally and the user did not explicitly demand Blender, **do not halt or ask for a Blender path**. Note once that Blender is unavailable and apply this two-step Web-ready fallback instead:
+   - **Decimate & downsize textures via zero-install glTF-Transform**:
+     ```bash
+     npx -y @gltf-transform/cli optimize assets/raw/hero.glb public/models/hero.glb \
+       --simplify --simplify-error 0.01 --compress false --texture-compress webp --texture-size 1024
+     ```
+   - **Normalize meter height & snap bottom-center feet origin (`minY = 0`) on load in Three.js**:
+     Wrap loaded meshes in a `THREE.Group` helper that computes `new THREE.Box3().setFromObject(model)`, scales uniformly by `targetHeight / Math.max(size.y, 1e-4)` (`1.8` humanoids, `4.5` vehicles, `1.0` pickups), recomputes bounds, and offsets `model.position.set(-center.x, -box.min.y, -center.z)` so models never spawn oversized or half-underground.
 
 ## Run Headless Cleanup (`scripts/cleanup_glb.py`)
 
