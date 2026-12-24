@@ -228,6 +228,52 @@
     "pixel-style-presets": [
       "art-style",
       "assets"
+    ],
+    "aseprite-ai-artist": [
+      "assets",
+      "art-style"
+    ],
+    "realtime-world-vfx": [
+      "art-style",
+      "engines",
+      "feel"
+    ],
+    "animated-pixel-backgrounds": [
+      "art-style",
+      "feel"
+    ],
+    "pixel-game-shaders": [
+      "art-style",
+      "feel"
+    ],
+    "relight-painted-surfaces": [
+      "art-style",
+      "assets"
+    ],
+    "threejs-weather": [
+      "art-style",
+      "engines",
+      "feel"
+    ],
+    "threejs-landscape": [
+      "art-style",
+      "engines"
+    ],
+    "threejs-water-optics": [
+      "art-style",
+      "engines"
+    ],
+    "threejs-elemental-vfx": [
+      "feel",
+      "art-style"
+    ],
+    "threejs-procedural-materials": [
+      "art-style",
+      "assets"
+    ],
+    "implement-fog-of-war": [
+      "feel",
+      "engines"
     ]
   }
 }

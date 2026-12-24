@@ -16,8 +16,10 @@ also be added from its folder with **Add** on the Skills page.
 | --- | --- |
 | [Web Game Studio](collections/web-game-studio) | Ten Skills for browser games, from idea to playtest |
 | [Game Studio](collections/game-studio) | Three Skills for games in any engine |
+| [Realtime World & VFX Studio](collections/realtime-world-vfx) | Ten Skills for dynamic 2D/3D game weather, water optics, landscapes, WebGL2 shaders, procedural PBR materials and elemental combat VFX |
+| [Aseprite AI Artist](skills/aseprite-ai-artist) | Refine, shade, re-palette, rig, animate and critique existing or new pixel-art assets in live or headless Aseprite with 62 craft rulebooks |
 | [Pixel Art Style](skills/pixel-art-style) | Lock authentic sprite-sheet pixel-art palettes, snap grids with quantize_pixel_art.py, and enforce Nearest filtering and 9-slice HUDs |
-| [Pixelcore](skills/pixelcore) | Procedurally lit, layered pixel-art games, scenes and seamless loops on a zero-dependency WebGL2 2D deferred lighting engine |
+| [Pixelcore](skills/pixelcore) | Procedurally lit, layered pixel-art games, scenes and seamless loops on a zero-dependency WebGL2 2D deferred lighting engine (`v0.3.0`) |
 | [Papercraft](skills/papercraft) | Handcrafted pop-up book papercraft games and interactive 3D/2D cardstock dioramas with springy hinges, slotted crosses and tilt-shift shadows |
 | [Isometric 2.5D Style](skills/isometric-25d-style) | 2.5D isometric worlds with exact 2:1 diamond grid math, screen-to-tile picking, viewport culling and topological multi-tile depth sorting |
 | [Anime 2D Character Style](skills/anime-2d-character-style) | Consistent 2D anime character turnarounds, dynamic Canvas rim-relighting and breathing portraits, and locomotion foot-slide gating |
