@@ -14,8 +14,12 @@ workflows and zero-dependency runtimes under permissive open-source licenses:
      `procedural-game-audio`, and `game-prototyping`.
 
 2. MIT & CC0-1.0 License Attribution:
-   - `xikhar/pixelcore` & `xikhar/papercraft` — Copyright (c) 2026 Shikhar (MIT).
+   - `xikhar/pixelcore` (`v0.3.0`) & `xikhar/papercraft` — Copyright (c) 2026 Shikhar (MIT).
      Included in `skills/pixelcore` and `skills/papercraft` with their MIT LICENSE files preserved.
+   - `with-pebbly/aseprite-ai-artist` (`v0.9.0`) — Copyright (c) 2026 with-pebbly (MIT).
+     Pixel-art craft rulebooks (`references/rules/`), workflows (`references/workflows/`), specialist briefs, and palette/font knowledge base included in `skills/aseprite-ai-artist` with its MIT LICENSE file preserved.
+   - `MengTo/Skills` — Copyright (c) 2026 Meng To (MIT).
+     Dynamic 2D/3D environment, WebGL2 post-processing, normal-mapped relighting, weather, landscape, water optics, elemental combat VFX, procedural PBR material, and line-of-sight fog-of-war modules adapted into `collections/realtime-world-vfx` with MIT LICENSE files preserved across every member Skill.
    - `danielwh2/sprite-stacking` — Copyright (c) 2026 Daniel White (MIT).
      Included in `skills/sprite-stacking` with its MIT LICENSE file preserved.
    - `cayden970207/nb3-pixel-character-craft` — Copyright (c) 2026 nb3-pixel-character-craft contributors (MIT tools/docs + CC0-1.0 clean-room mannequins & starters).
@@ -28,7 +32,7 @@ workflows and zero-dependency runtimes under permissive open-source licenses:
    - `TakWolf/ark-pixel-font` — Copyright (c) 2022–2026 TakWolf and contributors (SIL Open Font License 1.1 for prebuilt `10px`/`12px` WOFF2 fonts; MIT License for build tooling and integration scripts).
      Included in `skills/ark-pixel-font` with both `LICENSE-OFL` and `LICENSE-MIT` preserved.
    - High-star workflow pattern references (no third-party code bundled): `Donchitos/Claude-Code-Game-Studios` (MIT),
-     `MengTo/Skills` (MIT), `majidmanzarpour/threejs-game-skills` (MIT), and `zenstory-ai/novel-to-game` (MIT).
+     `majidmanzarpour/threejs-game-skills` (MIT), and `zenstory-ai/novel-to-game` (MIT).
 
 3. External CLI / Engine Integrations (Clean-Room Skills, No GPL Code Bundled):
    - `wrong-nebula/sculta` (npm: `sculta-3d`, GPL-3.0-or-later) — `skills/sculta` is an original Apache-2.0/MIT
