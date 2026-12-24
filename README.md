@@ -17,6 +17,7 @@ also be added from its folder with **Add** on the Skills page.
 | [Web Game Studio](collections/web-game-studio) | Ten Skills for browser games, from idea to playtest |
 | [Game Studio](collections/game-studio) | Three Skills for games in any engine |
 | [Realtime World & VFX Studio](collections/realtime-world-vfx) | Ten Skills for dynamic 2D/3D game weather, water optics, landscapes, WebGL2 shaders, procedural PBR materials and elemental combat VFX |
+| [Agent Sprite & Map Forge](collections/agent-sprite-forge) | Five Skills for 2D characters, multi-part bosses, image-to-video sprite loops, and walkable layered pixel maps or HD-2D stages exported to Tiled, Godot 4, LDtk, Phaser and Aseprite |
 | [Aseprite AI Artist](skills/aseprite-ai-artist) | Refine, shade, re-palette, rig, animate and critique existing or new pixel-art assets in live or headless Aseprite with 62 craft rulebooks |
 | [Pixel Art Style](skills/pixel-art-style) | Lock authentic sprite-sheet pixel-art palettes, snap grids with quantize_pixel_art.py, and enforce Nearest filtering and 9-slice HUDs |
 | [Pixelcore](skills/pixelcore) | Procedurally lit, layered pixel-art games, scenes and seamless loops on a zero-dependency WebGL2 2D deferred lighting engine (`v0.3.0`) |
@@ -57,7 +58,6 @@ also be added from its folder with **Add** on the Skills page.
 | [Pixel Style Presets](skills/pixel-style-presets) | Generate and grid-snap 10 curated true-pixel art presets (320x180 landscapes, jewel prop sheets, 16x16 micro icons, chibi vignettes, animal stickers and 2-color prints) |
 | [Pixelbolt](skills/pixelbolt) | Simulate and bake deterministic 2D pixel-art VFX (fire, explosions, water splashes, smoke, lightning, crystals, 6-phase ultimates) and sprites from JSON recipes via zero-dependency Node CLI (`v0.26.0`) |
 | [Proper Pixel Art](skills/proper-pixel-art) | Restore noisy or blurry AI pseudo-pixel outputs to crisp 1x pixel grids with majority-vote cell snapping, or lock exact `N×N` target dimensions via checkerboard reference canvases |
-| [Sprite Sheet Forge](skills/sprite-sheet-forge) | Turn master character stills, action-row sheets or animation clips into chroma-cleaned (`1px` outline-safe), foot-aligned, palette-locked Phaser, PixiJS, Aseprite and Godot 4 atlases |
 | [Image & Video to Pixel Art](skills/image-to-pixel) | Convert photos, 3D renders, animated GIFs and video frame folders into retro pixel art with 16 dithering algorithms (Bayer, Floyd-Steinberg, Atkinson, Blue Noise) and 24 classic/Lospec palettes |
 | [Pixel Art Code Studio](skills/pixel-art-studio) | Author deterministic pixel-art sprites, 4-direction LPC character sheets, tilesets and frame animations directly via Python/Pillow scripts without Aseprite or diffusion models |
 | [Codixel](skills/codixel) | Reference-driven pixelate-to-rig-to-animate toolkit (`core/pixel.js`) for turning concept images into articulated pixel parts, layered VFX and looping frame strips |

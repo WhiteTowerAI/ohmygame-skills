@@ -302,7 +302,24 @@
       "assets",
       "art-style"
     ],
-    "sprite-sheet-forge": [
+    "generate2dsprite": [
+      "pixel-art",
+      "assets"
+    ],
+    "video2dsprite": [
+      "pixel-art",
+      "assets"
+    ],
+    "generate2dmap": [
+      "pixel-art",
+      "assets",
+      "levels"
+    ],
+    "generate2dmedia": [
+      "pixel-art",
+      "assets"
+    ],
+    "codeart2d": [
       "pixel-art",
       "assets"
     ],

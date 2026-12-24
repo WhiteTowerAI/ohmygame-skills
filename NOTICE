@@ -13,7 +13,7 @@ workflows and zero-dependency runtimes under permissive open-source licenses:
      `create-game-assets`, `pixijs-game`, `phaser-game`, `threejs-game`, `camera-and-controls`,
      `procedural-game-audio`, and `game-prototyping`.
    - `aldegad/sprite-gen` (`v4.7.0`) — Copyright 2026 aldegad and contributors (Apache-2.0).
-     Chroma-clean outline-safe background extraction, bottom-center foot registration, and multi-engine atlas export patterns adapted into `skills/sprite-sheet-forge` alongside `0x0funky/agent-sprite-forge` (MIT), with both `LICENSE-APACHE` and `LICENSE-MIT` preserved.
+     Chroma-clean outline-safe background extraction, bottom-center foot registration, and multi-engine atlas export patterns adapted into `collections/agent-sprite-forge/generate2dsprite` (`scripts/sprite_forge.py`) alongside `0x0funky/agent-sprite-forge` (MIT), with both `LICENSE-APACHE` and `LICENSE` preserved.
 
 2. MIT & CC0-1.0 License Attribution:
    - `xikhar/pixelcore` (`v0.3.0`) & `xikhar/papercraft` — Copyright (c) 2026 Shikhar (MIT).
@@ -26,8 +26,8 @@ workflows and zero-dependency runtimes under permissive open-source licenses:
      Zero-dependency deterministic 2D pixel VFX & sprite baker (`bin/pixelbolt.js`) combined with 6-phase spell choreography and 2.5D camera projection guides (`references/vfx-choreography-and-cameras.md`) in `skills/pixelbolt` with MIT LICENSE attribution preserved.
    - `KennethJAllen/proper-pixel-art` (`v2.0.0`), `Astropulse/pixeldetector`, & `pkid9212/pixelbanana-skills` — Copyright (c) Kenneth J. Allen, Astropulse, and pkid9212 (MIT).
      Hough/autocorrelation pixel-grid recovery, majority-vote cell snapping, and checkerboard `N×N` reference canvas tools unified in `skills/proper-pixel-art` with MIT LICENSE attribution preserved.
-   - `0x0funky/agent-sprite-forge` — Copyright (c) 2026 0x0funky (MIT).
-     Sprite sheet planning, action-row choreography, and QA workflow references included in `skills/sprite-sheet-forge` with `LICENSE-MIT` preserved.
+   - `0x0funky/agent-sprite-forge` (`v1.0.0`) — Copyright (c) 2026 0x0funky (MIT).
+     2D sprite, multi-part boss, image-to-video sprite animation, walkable layered pixel map / HD-2D stage (Tiled, Godot 4, LDtk), unified media router, and deterministic code-drawn 2D art modules adapted into the 5-skill collection `collections/agent-sprite-forge` (`generate2dsprite`, `video2dsprite`, `generate2dmap`, `generate2dmedia`, `codeart2d`) with MIT `LICENSE` files preserved across every member Skill.
    - `Tezumie/Image-to-Pixel` — Copyright (c) Tezumie (MIT).
      16 dithering algorithms and 24 retro/Lospec palette quantizer adapted for headless CLI image, batch, and GIF/frame-folder conversion in `skills/image-to-pixel` with its MIT LICENSE file preserved.
    - `Gamezxz/pixel-art-studio` — Copyright (c) 2026 Gamezxz (MIT).
