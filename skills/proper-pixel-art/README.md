@@ -4,7 +4,6 @@
 
 Restore noisy, anti-aliased or misaligned AI pseudo-pixel images and GIFs back to crisp `1x` true-resolution pixel assets, or generate exact `N×N` (`8`–`512`) pixel sprites using checkerboard reference canvases.
 
-![Pixel walk cycle](preview/walk.gif)
 
 ## What it needs
 

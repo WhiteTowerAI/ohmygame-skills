@@ -4,7 +4,6 @@
 
 Design and place every pixel deterministically through Python/Pillow build scripts (`scripts/pixelstudio.py` and `scripts/lpc.py`) with hue-shifted ramps, selective outlines, self-study extraction and spritesheet + JSON export — no Aseprite or image model required.
 
-![Knight walk cycle](preview/knight_walk.gif)
 
 ## What it needs
 
