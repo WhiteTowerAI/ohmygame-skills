@@ -28,16 +28,14 @@ workflows and zero-dependency runtimes under permissive open-source licenses:
      Hough/autocorrelation pixel-grid recovery, majority-vote cell snapping, and checkerboard `N×N` reference canvas tools unified in `skills/proper-pixel-art` with MIT LICENSE attribution preserved.
    - `0x0funky/agent-sprite-forge` — Copyright (c) 2026 0x0funky (MIT).
      Sprite sheet planning, action-row choreography, and QA workflow references included in `skills/sprite-sheet-forge` with `LICENSE-MIT` preserved.
-   - `nativejie/pixel-stack-skill` (`v1.3`) — Copyright (c) 2026 nativejie (MIT).
-     Zero-dependency JSON voxel recipe & `.obj`/`.glb` to sprite-stack / 16-direction sheet baker and Canvas2D/Godot 4 runtimes included in `skills/pixel-stack-3d` with its MIT LICENSE file preserved.
    - `Tezumie/Image-to-Pixel` — Copyright (c) Tezumie (MIT).
      16 dithering algorithms and 24 retro/Lospec palette quantizer adapted for headless CLI image, batch, and GIF/frame-folder conversion in `skills/image-to-pixel` with its MIT LICENSE file preserved.
    - `Gamezxz/pixel-art-studio` — Copyright (c) 2026 Gamezxz (MIT).
      Python/Pillow code-drawn pixel sprite, LPC character sheet, tileset, and animation studio included in `skills/pixel-art-studio` with its MIT LICENSE file preserved.
    - `mankidev/codixel` — Copyright (c) 2026 mankidev (MIT).
      Zero-dependency Node reference-to-rigged-pixel toolkit (`core/pixel.js`) included in `skills/codixel` with its MIT LICENSE file preserved.
-   - `danielwh2/sprite-stacking` — Copyright (c) 2026 Daniel White (MIT).
-     Included in `skills/sprite-stacking` with its MIT LICENSE file preserved.
+   - `danielwh2/sprite-stacking` & `nativejie/pixel-stack-skill` (`v1.3`) — Copyright (c) 2026 Daniel White and Copyright (c) 2026 nativejie (MIT).
+     4-view orthographic pixel carving (`views_to_slices.py`, `articulate.py`) combined with zero-dependency `.glb`/`.obj` 3D mesh & JSON voxel recipe baking (`bake_stack.mjs`) and Canvas2D/Godot 4 runtimes in `skills/sprite-stacking` with dual MIT LICENSE attribution preserved.
    - `cayden970207/nb3-pixel-character-craft` — Copyright (c) 2026 nb3-pixel-character-craft contributors (MIT tools/docs + CC0-1.0 clean-room mannequins & starters).
      Included in `skills/nb3-pixel-character-craft` with its dual MIT / CC0-1.0 LICENSE file preserved.
    - `StarKnightt/world-taste` — Copyright (c) 2026 Prasenjit Nayak (MIT).
