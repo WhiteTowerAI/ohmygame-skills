@@ -4,7 +4,6 @@
 
 Refine, re-palette, shade, rig, animate and critique existing or new pixel-art assets in your open Aseprite window or headless batch mode, backed by 62 pixel-craft rulebooks, 2,006 palettes and ASCII grid diffs.
 
-![Animated sprite sample](preview/hero2.gif)
 
 ## What it needs
 

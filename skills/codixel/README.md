@@ -4,7 +4,6 @@
 
 Start from a real reference image instead of blind code guessing: pixelate cleanly, split limbs onto an articulated rig, animate secondary motion and glowing VFX with `core/pixel.js`, and verify each step visually.
 
-![Astral prison pixel animation](preview/astral_prison.gif)
 
 ## What it needs
 

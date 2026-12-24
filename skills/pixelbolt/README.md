@@ -4,7 +4,7 @@
 
 Simulate and bake deterministic 2D pixel-art effects (fire, explosions, water splashes, smoke, lightning, crystals) and sprites from compact JSON recipes into transparent PNG sprite sheets, GIFs, APNGs and Godot/Aseprite atlases.
 
-![Fireball explosion preview](preview/fireball-explosion.gif)
+![Pixelbolt VFX showcase](preview/vfx-showcase.gif)
 
 ## What it needs
 
