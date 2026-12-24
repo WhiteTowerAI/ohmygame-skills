@@ -14,7 +14,8 @@ metadata:
 # Generate 2D Map
 
 > **OhMyGame Native Host Routing**:
-> - Inside OhMyGame projects, generate terrain, prop packs, depth/light plates, and parallax art directly via **`omg gen image`** (and localized ambient motion via **`omg gen video`**) as your native host tools (`art_source: "host_image"`), then assemble, validate navigation/collision, and export to Tiled/Godot 4/LDtk with `uv run --with numpy --with pillow python3 "<skill-dir>/scripts/<tool>.py" ...`.
+> - Inside OhMyGame projects, generate terrain, prop packs, depth/light plates, and parallax art directly via **`omg gen image`** (and localized ambient motion via **`omg gen video`**) as your native host tools (`art_source: "host_image"`), then assemble, validate navigation/collision, and export to Tiled/Godot 4/LDtk using `python3` (if `numpy`+`Pillow` are present), `uv run --with numpy --with pillow python3` (if `uv` is on `PATH`), or auto-bootstrapped `/tmp/omg-py-venv` (`python3 -m venv /tmp/omg-py-venv && /tmp/omg-py-venv/bin/pip install -q numpy pillow`).
+> - **No-Blender Fallback for Stages**: Only the optional 3D-baked `hd2d_stage.py` / `side_view_bake.py` paths call Blender; if local Blender is not installed, automatically use the zero-Blender routes ([`hd2d-plates.md`](references/hd2d-plates.md), [`top-down.md`](references/top-down.md), [`side-scroll-scenes.md`](references/side-scroll-scenes.md), and `map_bundle.v2` Tiled/Godot/LDtk exporters) without halting.
 
 Build the smallest scene bundle the request needs, in the game's art, camera, renderer and data conventions.
 A background picture needs no game system; a playable map needs explicit geometry and data beyond a painting.

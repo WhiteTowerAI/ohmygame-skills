@@ -12,7 +12,7 @@ metadata:
 # Pixel Liquid GIF & Sprite-Strip Generator (`pixel-liquid-gif`)
 
 > **OhMyGame Integration Note**:
-> - Pure procedural local generator (`numpy` + `Pillow`) requiring zero AI image-generation credits. Run via `python3 "<SKILL_DIR>/scripts/liquid_engine.py"` (or `uv run --with numpy --with pillow python3 "<SKILL_DIR>/scripts/liquid_engine.py"` when packages are not in system Python).
+> - Pure procedural local generator (`numpy` + `Pillow`) requiring zero AI image-generation credits. Resolve Python without halting: use `python3` if `python3 -c "import numpy, PIL"` succeeds, `uv run --with numpy --with pillow python3` if `uv` is installed, or auto-bootstrap `/tmp/omg-py-venv` once (`[ -x /tmp/omg-py-venv/bin/python ] || (python3 -m venv /tmp/omg-py-venv && /tmp/omg-py-venv/bin/pip install -q numpy pillow)`).
 > - Never write generated files into `<SKILL_DIR>`. Always target a directory inside the user's game project (such as `assets/sprites/liquids/` or `public/assets/potions/`).
 > - For Phaser, PixiJS, HTML5 Canvas 2D, or Godot games, pass `--transparent --spritesheet --scale 1` (native `64x64` frames) or `--scale 2` (`128x128` frames) to export lossless RGBA horizontal PNG sprite strips ready for direct engine playback.
 

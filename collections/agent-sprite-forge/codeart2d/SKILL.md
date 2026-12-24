@@ -13,7 +13,7 @@ metadata:
 
 # Code Art 2D
 
-> **OhMyGame Note**: Keep this skill explicit-only (use when the user asks for code-drawn autotiles/layouts/icons or when no image generator is configured). Run Python tools via `uv run --with numpy --with pillow python3 "<skill-dir>/scripts/<tool>.py" ...`.
+> **OhMyGame Note**: Keep this skill explicit-only (use when the user asks for code-drawn autotiles/layouts/icons or when no image generator is configured). Run Python tools via `python3` (if `numpy`+`Pillow` exist), `uv run --with numpy --with pillow python3` (if `uv` is on `PATH`), or auto-bootstrapped `/tmp/omg-py-venv` (`python3 -m venv /tmp/omg-py-venv && /tmp/omg-py-venv/bin/pip install -q numpy pillow`); for SVG rasterization without `resvg-py`, fall back to local Chrome/Edge (`CHROME_PATH`) or `PixelSpec` JSON.
 
 You write the art as text (PixelSpec JSON, portable SVG, rig, FX, material, layout or parallax
 specs); the scripts render, check and package it. No image model is involved. It is a declared art

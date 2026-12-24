@@ -13,8 +13,8 @@ metadata:
 # Sprite stacking
 
 > **OhMyGame Integration Note**:
-> - **Have or want a 4-view 2D pixel sheet (`TOP | SIDE | FRONT | BACK`)?** Generate with `omg gen image`, then carve and verify slices with `python3 "<THIS_SKILL_DIR>/scripts/views_to_slices.py"`.
-> - **Have a `.glb` / `.obj` 3D model (e.g. from `omg gen 3d` or `sculta`) or want zero-credit procedural voxel props/vehicles/buildings?** Bake directly with zero-dependency Node via `node "<THIS_SKILL_DIR>/scripts/bake_stack.mjs" <model.glb | recipe.stack.json> --out <project_dir>/assets/stacks/<name> --dirs 16` (see Section 2B and [`references/voxel-recipe-spec.md`](references/voxel-recipe-spec.md)).
+> - **Have or want a 4-view 2D pixel sheet (`TOP | SIDE | FRONT | BACK`)?** Generate with `omg gen image`, then carve and verify slices with `scripts/views_to_slices.py` (`Pillow` + `numpy`: use `python3` if installed, `uv run --with pillow --with numpy python3` if `uv` is on `PATH`, or auto-bootstrap `/tmp/omg-py-venv` once via `python3 -m venv /tmp/omg-py-venv && /tmp/omg-py-venv/bin/pip install -q numpy pillow`).
+> - **Have a `.glb` / `.obj` 3D model (e.g. from `omg gen 3d` or `sculta`) or want zero-credit procedural voxel props/vehicles/buildings (or zero-Python execution)?** Bake directly with zero-dependency Node via `node "<THIS_SKILL_DIR>/scripts/bake_stack.mjs" <model.glb | recipe.stack.json> --out <project_dir>/assets/stacks/<name> --dirs 16` (see Section 2B and [`references/voxel-recipe-spec.md`](references/voxel-recipe-spec.md)).
 
 An object is a horizontal strip of flat top-down slices, ground slice on the left, roof on the right. Draw them bottom to top, each rotated by the same angle, squashed vertically for camera pitch, and lifted 1 px per slice. One small sheet gives every angle in crisp pixels.
 

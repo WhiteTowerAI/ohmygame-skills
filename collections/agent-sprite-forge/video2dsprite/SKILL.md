@@ -14,7 +14,8 @@ metadata:
 # Video to 2D Animation
 
 > **OhMyGame Native Host Routing**:
-> - Inside OhMyGame projects, generate motion clips from the approved master still directly via **`omg gen video`** (or MCP `gen_video`), then process the resulting clip with this skill's Python tools (`uv run --with numpy --with pillow python3 "<skill-dir>/scripts/<tool>.py" ...`) — never ask the user for external xAI/fal API keys.
+> - Inside OhMyGame projects, generate motion clips from the approved master still directly via **`omg gen video`** (or MCP `gen_video`), then process the resulting clip with this skill's Python tools (`python3` if `numpy`+`Pillow` are present, `uv run --with numpy --with pillow python3` if `uv` is on `PATH`, or auto-bootstrap `/tmp/omg-py-venv` via `python3 -m venv /tmp/omg-py-venv && /tmp/omg-py-venv/bin/pip install -q numpy pillow`) — never ask the user for external xAI/fal API keys.
+> - If `ffmpeg` is unavailable on the host machine when decoding/encoding video clips, fall back cleanly to sequence PNG strips / animated GIFs rather than blocking delivery.
 
 An approved still sets identity and geometry, a video model supplies motion, and deterministic
 tools prepare it for the engine. Video is not promised to be smaller, seamless or cheaper than sheets.

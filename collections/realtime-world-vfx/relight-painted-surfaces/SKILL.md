@@ -29,14 +29,18 @@ Use matching crops, orientation and aspect ratios for all four textures. Their r
 | Normal | Linear tangent-space RGB, +Y up, neutral around (128,128,255) | Round the raised plates. Fine seams perturb the reflection without carving deep trenches. |
 | Roughness | Linear grayscale, white matte | Separate glass, polished metal, tarnish, skin and cloth. Bright paint alone cannot distinguish these materials. |
 
-Use existing authored maps when available. To bake a set from a painting, install Pillow, NumPy and OpenCV in the working Python environment. Give the helper an aligned relative-depth image and, when available, a painted roughness mask.
+Use existing authored maps when available. To bake a set from a painting, run `scripts/bake_maps.py` using a Python environment with Pillow, NumPy, and headless OpenCV (`uv run --with pillow --with numpy --with opencv-python-headless python3`, or auto-bootstrap `/tmp/omg-py-venv` via `python3 -m venv /tmp/omg-py-venv && /tmp/omg-py-venv/bin/pip install -q pillow numpy opencv-python-headless`). Give the helper an aligned relative-depth image and, when available, a painted roughness mask.
 
 ```sh
 python scripts/bake_maps.py palm.webp --depth palm-depth.png \
   --roughness palm-roughness.png --material metal --out maps/
 ```
 
-For a painting without depth, install ONNX Runtime and pass `--model path/to/model.onnx` in place of `--depth`. The helper accepts the dynamic-input [Depth Anything V2 Small ONNX model](https://huggingface.co/onnx-community/depth-anything-v2-small). Its output is an estimate from the image. Inspect fingers, overlapping parts and holes before using it. The helper writes three lossless WebPs with separate 8-bit channels and leaves the painting intact. Use a distinct output directory when the inputs share those filenames.
+For a painting without depth:
+- **Zero-ONNX Fallback (Default in OhMyGame when `onnxruntime` / model weights are absent)**: Do not block on downloading heavy ONNX weights. Either generate an aligned grayscale relative-depth pass (white = nearer, black = recessed background) via `omg gen image` passing the original painting in `--images`, or derive a clean silhouette-distance + luminance bevel depth map in Python, then pass `--depth <generated-depth.png>` to `bake_maps.py`.
+- **Optional Local ONNX Depth**: If `onnxruntime` and the dynamic-input [Depth Anything V2 Small ONNX model](https://huggingface.co/onnx-community/depth-anything-v2-small) are already present, pass `--model path/to/model.onnx` in place of `--depth` and inspect fingers, overlapping parts and holes before using it.
+
+The helper writes three lossless WebPs with separate 8-bit channels and leaves the painting intact. Use a distinct output directory when the inputs share those filenames.
 
 ## Wire the light
 

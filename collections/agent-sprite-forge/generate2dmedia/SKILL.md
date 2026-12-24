@@ -15,6 +15,7 @@ metadata:
 
 > **OhMyGame Native Host Routing**:
 > - When running inside OhMyGame, **`omg gen image`** and **`omg gen video`** (MCP `gen_image` / `gen_video`) act as the built-in host media tools (`--host-tools image_gen,image_edit,image_to_video`). Prefer native `omg gen` directly over external provider API keys unless the user explicitly requests a specific external provider.
+> - **Python Environment Bootstrap (No `uv` or PEP 668 Friction)**: Resolve Python once across all Forge skills — use `python3` if `python3 -c "import numpy, PIL"` succeeds, `uv run --with numpy --with pillow python3` if `uv` is on `PATH`, or auto-bootstrap `/tmp/omg-py-venv` (`[ -x /tmp/omg-py-venv/bin/python ] || (python3 -m venv /tmp/omg-py-venv && /tmp/omg-py-venv/bin/pip install -q numpy pillow)`, then `/tmp/omg-py-venv/bin/python`) without halting or asking the user to install packages manually.
 
 The route layer. It makes raw media; the owning skill plans the asset before and checks it after.
 

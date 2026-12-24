@@ -15,7 +15,7 @@ metadata:
 
 > **OhMyGame Native Host Routing**:
 > - Inside OhMyGame projects, use **`omg gen image`** (or MCP `gen_image`) directly as your primary host image generator (`art_source: "host_image"`, passing `--host-tools image_gen,image_edit,image_to_video` to `forge_doctor.py`) — never ask the user for raw OpenAI/xAI/fal API keys.
-> - Run Forge Python scripts via `uv run --with numpy --with pillow python3 "<skill-dir>/scripts/<tool>.py" ...` (or `python3` when `numpy` and `Pillow` are installed). For zero-dependency bare-Python slicing, `1px`-outline-safe chroma cleanup, foot-baseline alignment, and Phaser/PixiJS/Aseprite/Godot 4 atlas export, you can also run `python3 "<skill-dir>/scripts/sprite_forge.py" slice-and-pack --help`.
+> - Run Forge Python scripts via `python3` (when `numpy` and `Pillow` are installed), `uv run --with numpy --with pillow python3` (when `uv` is on `PATH`), or auto-bootstrap `/tmp/omg-py-venv` once (`[ -x /tmp/omg-py-venv/bin/python ] || (python3 -m venv /tmp/omg-py-venv && /tmp/omg-py-venv/bin/pip install -q numpy pillow)`). For zero-dependency bare-Python slicing, `1px`-outline-safe chroma cleanup, foot-baseline alignment, and Phaser/PixiJS/Aseprite/Godot 4 atlas export, `python3 "<skill-dir>/scripts/sprite_forge.py" slice-and-pack --help` runs directly without `numpy`/`Pillow`.
 > - Always dress human/female characters in modest full-length trousers, robes, or opaque leggings meeting boots (never bare legs or short skirts).
 
 Make the smallest asset bundle the game needs, at its real display size, camera and style.
