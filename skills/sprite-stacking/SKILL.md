@@ -1,17 +1,20 @@
 ---
 name: sprite-stacking
-description: "Turn 4 orthographic pixel-art views (top, side, front, back) into rotatable fake-3D stacked-slice sprites: visual-hull voxel carving (scripts/views_to_slices.py), normal/emissive strips, articulated sub-stacks, Web Canvas runtime, and 16-angle sheet export."
+description: "Build 360-degree rotatable fake-3D stacked-slice pixel sprites, articulated rigs, and 16-direction sheets from three entry points: (1) 4 orthographic 2D pixel views via visual-hull carving (scripts/views_to_slices.py), (2) existing 3D .glb/.obj models, or (3) declarative 9-material JSON voxel recipes (.stack.json) via zero-dependency Node (scripts/bake_stack.mjs), with Canvas 2D and Godot 4 runtimes."
 license: MIT
 metadata:
+  ohmygame-categories: pixel-art assets art-style
   ohmygame-title: "Sprite Stacking"
   ohmygame-title-zh-CN: "像素切片伪 3D"
-  ohmygame-description: "Carve 4 orthographic pixel views into rotatable stacked-slice fake-3D sprites, articulated rigs, and 16-angle sheets."
-  ohmygame-description-zh-CN: "将四视图像素画雕刻为可自由旋转的堆叠切片伪 3D 精灵，支持关节部件与 16 方向图集导出。"
+  ohmygame-description: "Turn 4 orthographic 2D pixel views, 3D .glb/.obj models, or JSON voxel recipes into rotatable fake-3D stacked sprites, articulated rigs, and 16-direction sheets."
+  ohmygame-description-zh-CN: "支持从四视图像素画、.glb/.obj 3D 模型或 JSON 体素配方一键切片烘焙可 360° 旋转的伪 3D 堆叠精灵、关节部件与 16 方向图集（含网页 Canvas 与 Godot 4 运行时）。"
 ---
 
 # Sprite stacking
 
-> **OhMyGame Integration Note**: In OhMyGame projects, generate the 1x4 orthographic model sheet (`TOP | SIDE | FRONT | BACK`) in Step 1 directly with `omg gen image`, then carve and verify slices with `python3 <THIS_SKILL_DIR>/scripts/views_to_slices.py`.
+> **OhMyGame Integration Note**:
+> - **Have or want a 4-view 2D pixel sheet (`TOP | SIDE | FRONT | BACK`)?** Generate with `omg gen image`, then carve and verify slices with `python3 "<THIS_SKILL_DIR>/scripts/views_to_slices.py"`.
+> - **Have a `.glb` / `.obj` 3D model (e.g. from `omg gen 3d` or `sculta`) or want zero-credit procedural voxel props/vehicles/buildings?** Bake directly with zero-dependency Node via `node "<THIS_SKILL_DIR>/scripts/bake_stack.mjs" <model.glb | recipe.stack.json> --out <project_dir>/assets/stacks/<name> --dirs 16` (see Section 2B and [`references/voxel-recipe-spec.md`](references/voxel-recipe-spec.md)).
 
 An object is a horizontal strip of flat top-down slices, ground slice on the left, roof on the right. Draw them bottom to top, each rotated by the same angle, squashed vertically for camera pitch, and lifted 1 px per slice. One small sheet gives every angle in crisp pixels.
 
@@ -21,12 +24,33 @@ Never ship a stack you have not rendered and looked at. Paths below are relative
 
 ```
 What do you have?
+├── Existing .glb / .obj 3D mesh ─────────────────▶ Section 2B (bake_stack.mjs --dirs 16)
+├── Zero-credit procedural prop / JSON recipe ────▶ Section 2B (.stack.json + bake_stack.mjs)
 ├── Slice strip PNG or MagicaVoxel layer export ──▶ Step 3 (Render)
-├── 4-view sheet (top, side, front, back) ────────▶ Step 1 gate ─▶ Step 2 (Carve)
-└── A prompt or an idea ──────────────────────────▶ Step 1 ─▶ Step 2 ─▶ Step 3
+├── 4-view sheet (top, side, front, back) ────────▶ Step 1 gate ─▶ Step 2 (views_to_slices.py)
+└── Painted 2D pixel aesthetic from prompt ───────▶ Step 1 ─▶ Step 2 ─▶ Step 3
 ```
 
 In an existing project, read the renderer first: engine, pixel scale, how sprites are drawn and sorted, which objects turn. Fit the stack into that renderer. Never add a second canvas or render pipeline.
+
+## 2B. Direct 3D Mesh (`.glb` / `.obj`) or JSON Voxel Recipe (`.stack.json`) Path (Zero-Dependency Node)
+
+When converting an existing `.glb` / `.obj` 3D model or authoring a zero-dependency procedural voxel asset with 9 built-in surface textures (`planks`, `bricks`, `tiles`, `stone`, `grass`, `foliage`, `metal`, `cloth`, `rough`), run `scripts/bake_stack.mjs` (Node.js 20+, zero npm or Python dependencies):
+
+```bash
+# 1) Bake an existing .glb or .obj 3D model directly into a 32-light-angle slice strip + 16-direction pixel sprite sheet
+node "<THIS_SKILL_DIR>/scripts/bake_stack.mjs" model.glb --out assets/stacks/model --size 48 --layers 48 --dirs 16
+
+# 2) Bake a declarative .stack.json voxel recipe (18 starter recipes in examples/*.stack.json; full spec in references/voxel-recipe-spec.md)
+node "<THIS_SKILL_DIR>/scripts/bake_stack.mjs" prop.stack.json --out assets/stacks/prop --dirs 16
+
+# 3) Dry-run structural QA check (floating voxels, out-of-bounds parts, overly dark albedo)
+node "<THIS_SKILL_DIR>/scripts/bake_stack.mjs" prop.stack.json --check
+```
+
+- **Outputs**: `*_strip.png` (32 fixed-world-light directional rows for smooth 360° runtime stacking without spinning shadows), `*_dirs16.png` + `*_dirs16_shadow.png` (drop-in 16-direction 1px-outlined sprite sheet & ground shadows requiring zero custom shader/stack code), `*_emissive.png`, `*_meta.json`, and `*_preview.png` (6-angle + exploded QA sheet — always inspect before delivery).
+- **Useful 3D mesh flags**: `--yaw 90` (rotate forward axis), `--z-up` (Z-up meshes), `--colors 16` (`0` = keep all colors), `--color "#c97b4b"` (fallback tint for untextured meshes), `--snow` (winter snow-cap variant), `--no-outline`, `--no-cast`. Note: uncompressed `.glb` / `.obj` only (export Draco/meshopt-compressed GLBs uncompressed first).
+- **Bundled runtimes for `bake_stack.mjs` outputs**: [`runtime/stack2d-engine.js`](runtime/stack2d-engine.js) (`loadSpriteStack`, `drawSpriteStack` with `roll`/`pitch`/`layerStep`, `drawRiggedStack` for independent rotors/turrets, `drawDirection`) and [`templates/GodotSpriteStack.gd`](templates/GodotSpriteStack.gd) for Godot 4 `Node2D`.
 
 ## 1. Get a 4-view sheet
 

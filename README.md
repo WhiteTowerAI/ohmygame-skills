@@ -26,7 +26,7 @@ also be added from its folder with **Add** on the Skills page.
 | [Stylized UI and VFX](skills/stylized-ui-and-vfx) | World-grounded tactile game HUDs with 0ms interruptible feedback and procedural GLSL lightning, frost and fire VFX shaders |
 | [Create Game Assets](skills/create-game-assets) | Batch-generate cohesive 2D game sprite families, strip backgrounds cleanly, and plant uniform bottom-center feet anchors |
 | [NB3 Pixel Character Craft](skills/nb3-pixel-character-craft) | Animated 2D true-pixel character sprite sheets (8-dir Isometric, 4-dir Top-Down, 64x64 Side-Scroller and 14 NPC actions) from CC0 2-Bone IK mannequins |
-| [Sprite Stacking](skills/sprite-stacking) | Carve 4 orthographic pixel-art views (top, side, front, back) into rotatable fake-3D stacked-slice sprites, articulated rigs and 16-angle sheets |
+| [Sprite Stacking](skills/sprite-stacking) | Build 360-degree rotatable fake-3D stacked-slice sprites, articulated rigs and 16-direction sheets from 4 orthographic 2D pixel views, `.glb`/`.obj` 3D models or JSON voxel recipes (Canvas2D & Godot 4) |
 | [Sculta Parametric 3D](skills/sculta) | Model watertight hard-surface 3D props, modular architecture and mechanical parts in milliseconds via declarative Sculta-Pipe to meter-scaled GLB |
 | [3D Model Cleanup](skills/model-cleanup-3d) | Clean raw AI-generated 3D meshes via headless Blender: polygon decimation, bottom-center feet origin snapping, meter scaling and texture clamping |
 | [PixiJS v8 Game](skills/pixijs-game) | PixiJS v8 async Application.init() bootstrap, Assets bundle loading, leak-free scene teardown and OhMyGame playtest state hooks |
@@ -58,7 +58,6 @@ also be added from its folder with **Add** on the Skills page.
 | [Pixelbolt](skills/pixelbolt) | Simulate and bake deterministic 2D pixel-art VFX (fire, explosions, water splashes, smoke, lightning, crystals, 6-phase ultimates) and sprites from JSON recipes via zero-dependency Node CLI (`v0.26.0`) |
 | [Proper Pixel Art](skills/proper-pixel-art) | Restore noisy or blurry AI pseudo-pixel outputs to crisp 1x pixel grids with majority-vote cell snapping, or lock exact `N×N` target dimensions via checkerboard reference canvases |
 | [Sprite Sheet Forge](skills/sprite-sheet-forge) | Turn master character stills, action-row sheets or animation clips into chroma-cleaned (`1px` outline-safe), foot-aligned, palette-locked Phaser, PixiJS, Aseprite and Godot 4 atlases |
-| [3D-to-Pixel Voxel Sprite Stacker](skills/pixel-stack-3d) | Bake declarative JSON voxel recipes or `.obj`/`.glb` 3D models into rotatable sprite-stack strips and 16-direction pixel sprite sheets with Canvas2D and Godot 4 runtimes (`v1.3.0`) |
 | [Image & Video to Pixel Art](skills/image-to-pixel) | Convert photos, 3D renders, animated GIFs and video frame folders into retro pixel art with 16 dithering algorithms (Bayer, Floyd-Steinberg, Atkinson, Blue Noise) and 24 classic/Lospec palettes |
 | [Pixel Art Code Studio](skills/pixel-art-studio) | Author deterministic pixel-art sprites, 4-direction LPC character sheets, tilesets and frame animations directly via Python/Pillow scripts without Aseprite or diffusion models |
 | [Codixel](skills/codixel) | Reference-driven pixelate-to-rig-to-animate toolkit (`core/pixel.js`) for turning concept images into articulated pixel parts, layered VFX and looping frame strips |
