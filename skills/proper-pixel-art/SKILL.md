@@ -13,7 +13,7 @@ metadata:
 
 # Proper Pixel Art — AI Pseudo-Pixel Cleanup & Exact `N×N` Checkerboard Grid (`proper-pixel-art`)
 
- Generative image models almost never output true `1x` pixel lattices on their own: asking for `"64x64 pixel art"` usually produces a `1024x1024` image with ~97 uneven cells (mixels), anti-aliased grey edge halos, and 15,000+ drifting RGB colors. This skill solves the problem at **both ends** using [`scripts/proper_pixel_tool.py`](scripts/proper_pixel_tool.py) (`Pillow + NumPy` only — zero Rust/OpenCV compile required; full upstream `vendor/proper_pixel_art/` Hough-mesh pipeline and `vendor/pixeldetector.py` are also bundled when `opencv-python-headless` / `scipy` are available).
+ Generative image models almost never output true `1x` pixel lattices on their own: asking for `"64x64 pixel art"` usually produces a `1024x1024` image with ~97 uneven cells (mixels), anti-aliased grey edge halos, and 15,000+ drifting RGB colors. This skill solves the problem at **both ends** using [`scripts/proper_pixel_tool.py`](scripts/proper_pixel_tool.py) (`Zero-dependency Python 3 stdlib (optional Pillow fast-path)` only — zero Rust/OpenCV compile required; full upstream `vendor/proper_pixel_art/` Hough-mesh pipeline and `vendor/pixeldetector.py` are also bundled when `opencv-python-headless` / `scipy` are available).
 
 ## Two Core Workflows
 

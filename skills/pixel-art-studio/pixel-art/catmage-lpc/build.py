@@ -5,10 +5,10 @@ Chibi (~34px) from the anime cast, drawn per-view with pose tables, assembled
 by scripts/lpc.py. Staff swings with a sparkle arc on the slash contact frames.
 """
 import sys, os, math
-sys.path.insert(0, "/Users/game/.claude/skills/pixel-art-studio/scripts")
+sys.path.insert(0, __import__('os').path.normpath(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', '..', 'scripts')))
 from pixelstudio import Sprite, ramp
-from lpc import LPCSheet
 from PIL import Image
+from lpc import LPCSheet
 
 # All body/pose coordinates below are unchanged (same character size). We just
 # draw them onto a bigger scratch canvas, translated by OFFX/OFFY, so a staff

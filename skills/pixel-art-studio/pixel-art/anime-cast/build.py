@@ -5,7 +5,7 @@ One script, one shared discipline: selout outline, 3-step hue-shifted ramps,
 no dither, silhouette-first. Every character is a draw(s, f) function.
 """
 import sys, os
-sys.path.insert(0, "/Users/game/.claude/skills/pixel-art-studio/scripts")
+sys.path.insert(0, __import__('os').path.normpath(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', '..', 'scripts')))
 from pixelstudio import Sprite, ramp
 from PIL import Image
 

@@ -18,7 +18,22 @@ import os
 import random as _random
 from collections import Counter
 
-from PIL import Image, ImageChops, ImageDraw, ImageFont
+try:
+    from PIL import Image, ImageChops, ImageDraw, ImageFont
+except ImportError:
+    import sys as _sys, types as _types
+    _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from _pxcore import ShimImage as Image, ShimImageChops as ImageChops, ShimImageDraw as ImageDraw, ShimImageFont as ImageFont
+    _pil_mod = _types.ModuleType("PIL")
+    _pil_mod.Image = Image
+    _pil_mod.ImageChops = ImageChops
+    _pil_mod.ImageDraw = ImageDraw
+    _pil_mod.ImageFont = ImageFont
+    _sys.modules["PIL"] = _pil_mod
+    _sys.modules["PIL.Image"] = Image
+    _sys.modules["PIL.ImageChops"] = ImageChops
+    _sys.modules["PIL.ImageDraw"] = ImageDraw
+    _sys.modules["PIL.ImageFont"] = ImageFont
 
 __version__ = "1.0.0"
 

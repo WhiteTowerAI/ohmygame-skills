@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """codex slime bounce sheet -> clean transparent GIF (+1x frames)."""
 import sys, os
-from PIL import Image
 
-sys.path.insert(0, '/Users/game/Projects/pixel-art-studio/scripts')
+sys.path.insert(0, __import__('os').path.normpath(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', 'scripts')))
 from pixelstudio import Sprite
+from PIL import Image
 
 SRC, OUT, TARGET_H = sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 64
 os.makedirs(OUT, exist_ok=True)

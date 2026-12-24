@@ -26,7 +26,12 @@ import sys
 from collections import Counter, OrderedDict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from PIL import Image, ImageDraw, ImageFont  # noqa: E402
+try:
+    from PIL import Image, ImageDraw, ImageFont
+except ImportError:
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+    from _pxcore import ShimImage as Image, ShimImageDraw as ImageDraw, ShimImageFont as ImageFont  # noqa: E402
 
 from pixelstudio import (NEAREST, detect_scale, rgba2hex,  # noqa: E402
                          estimate_scale, block_downscale, strip_checker)

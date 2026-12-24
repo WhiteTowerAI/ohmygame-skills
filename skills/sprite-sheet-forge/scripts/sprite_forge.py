@@ -1,134 +1,131 @@
 #!/usr/bin/env python3
 """
-Sprite Sheet Forge CLI (`sprite_forge.py`) — Pillow + NumPy only.
-Deterministic post-generation sprite pipeline pairing with `omg gen image` / `omg gen video`:
+Sprite Sheet Forge CLI (`sprite_forge.py`) — Zero external Python dependencies!
+Runs on any standard Python 3.9+ out of the box (auto-accelerates with Pillow if installed).
 1. `chroma-clean`: Removes green/magenta/solid-border chroma backgrounds with spill suppression
    while preserving 1px dark pixel outlines.
-2. `slice`: Extracts frames from multi-row action sprite sheets (`--rows --cols`) or frame folders,
+2. `slice-and-pack`: Slices multi-row action sprite sheets (`--rows --cols`) or frame folders,
    registers every frame onto a uniform `(cell_w, cell_h)` canvas with pinned `bottom-center` foot
-   baseline (zero foot-sliding / vertical bobbing jitter), and locks a shared palette.
-3. `pack`: Packs frames/actions into a clean engine sprite sheet + Aseprite JSON (`frameTags`),
-   Phaser/PixiJS Atlas JSON, Godot 4 `SpriteFrames` (`.tres`), animated `.gif`, and QA contact sheet.
+   baseline, locks a shared palette, and exports Engine Sheet PNG + Aseprite JSON (`frameTags`) +
+   Phaser/PixiJS Atlas JSON + Godot 4 `.tres` + animated `.gif` + baseline `_qa.png`.
 """
-
 from __future__ import annotations
 import argparse
 import json
+import sys
 from pathlib import Path
-import numpy as np
-from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _pxcore as px
 
 
-def chroma_clean_rgba(img: Image.Image, key_mode: str = "auto", tol: float = 36.0) -> Image.Image:
-    arr = np.asarray(img.convert("RGBA"), dtype=np.uint8).copy()
-    h, w, _ = arr.shape
+def _median(vals: list[int | float]) -> float:
+    s = sorted(vals)
+    n = len(s)
+    return float(s[n // 2]) if (n % 2 == 1) else 0.5 * (s[n // 2 - 1] + s[n // 2])
+
+
+def chroma_clean_buf(w: int, h: int, rgba: bytearray, key_mode: str = "auto", tol: float = 36.0) -> bytearray:
+    out = bytearray(rgba)
     if key_mode == "green":
-        bg = np.array([0.0, 255.0, 0.0], dtype=np.float32)
+        bgr, bgg, bgb = 0.0, 255.0, 0.0
     elif key_mode == "magenta":
-        bg = np.array([255.0, 0.0, 255.0], dtype=np.float32)
+        bgr, bgg, bgb = 255.0, 0.0, 255.0
     else:
-        border = np.concatenate([arr[0, :, :3], arr[h - 1, :, :3], arr[:, 0, :3], arr[:, w - 1, :3]], axis=0)
-        bg = np.median(border.astype(np.float32), axis=0)
+        rs, gs, bs = [], [], []
+        for x in range(w):
+            for y in (0, h - 1):
+                o = (y * w + x) * 4
+                rs.append(out[o]); gs.append(out[o + 1]); bs.append(out[o + 2])
+        for y in range(h):
+            for x in (0, w - 1):
+                o = (y * w + x) * 4
+                rs.append(out[o]); gs.append(out[o + 1]); bs.append(out[o + 2])
+        bgr, bgg, bgb = _median(rs), _median(gs), _median(bs)
 
-    rgb = arr[:, :, :3].astype(np.float32)
-    lum = 0.299 * rgb[:, :, 0] + 0.587 * rgb[:, :, 1] + 0.114 * rgb[:, :, 2]
-    dist = np.linalg.norm(rgb - bg, axis=2)
+    tol2 = tol * tol
+    is_bg = bytearray(w * h)
+    for idx in range(w * h):
+        o = idx * 4
+        r, g, b = out[o], out[o + 1], out[o + 2]
+        lum = 0.299 * r + 0.587 * g + 0.114 * b
+        if lum >= 45.0:
+            d2 = (r - bgr) ** 2 + (g - bgg) ** 2 + (b - bgb) ** 2
+            if d2 <= tol2:
+                is_bg[idx] = 1
 
-    # Protect 1px dark outlines (luminance < 48) even near green/magenta backgrounds
-    is_bg = (dist <= tol) & (lum >= 45.0)
-
-    # Border-connected flood fill first; for green/magenta chroma also clear interior holes (between legs/arms)
-    if key_mode in ("green", "magenta") or (bg[1] > bg[0] + 70 and bg[1] > bg[2] + 70) or (bg[0] > bg[1] + 70 and bg[2] > bg[1] + 70):
+    is_chroma = key_mode in ("green", "magenta") or (bgg > bgr + 70 and bgg > bgb + 70) or (bgr > bgg + 70 and bgb > bgg + 70)
+    if is_chroma:
         clear_mask = is_bg
     else:
-        visited = np.zeros((h, w), dtype=bool)
+        clear_mask = bytearray(w * h)
         stack = []
         for x in range(w):
-            if is_bg[0, x]:
-                stack.append((0, x))
-            if is_bg[h - 1, x]:
-                stack.append((h - 1, x))
+            if is_bg[x]: stack.append((x, 0))
+            if is_bg[(h - 1) * w + x]: stack.append((x, h - 1))
         for y in range(h):
-            if is_bg[y, 0]:
-                stack.append((y, 0))
-            if is_bg[y, w - 1]:
-                stack.append((y, w - 1))
+            if is_bg[y * w]: stack.append((0, y))
+            if is_bg[y * w + w - 1]: stack.append((w - 1, y))
         while stack:
-            cy, cx = stack.pop()
-            if visited[cy, cx]:
+            cx, cy = stack.pop()
+            idx = cy * w + cx
+            if clear_mask[idx]:
                 continue
-            visited[cy, cx] = True
-            for ny, nx in ((cy - 1, cx), (cy + 1, cx), (cy, cx - 1), (cy, cx + 1)):
-                if 0 <= ny < h and 0 <= nx < w and not visited[ny, nx] and is_bg[ny, nx]:
-                    stack.append((ny, nx))
-        clear_mask = visited
+            clear_mask[idx] = 1
+            if cx > 0 and not clear_mask[idx - 1] and is_bg[idx - 1]: stack.append((cx - 1, cy))
+            if cx + 1 < w and not clear_mask[idx + 1] and is_bg[idx + 1]: stack.append((cx + 1, cy))
+            if cy > 0 and not clear_mask[idx - w] and is_bg[idx - w]: stack.append((cx, cy - 1))
+            if cy + 1 < h and not clear_mask[idx + w] and is_bg[idx + w]: stack.append((cx, cy + 1))
 
-    arr[clear_mask] = (0, 0, 0, 0)
-    # Clamp semi-transparent pixels cleanly for pixel-art crispness
-    arr[:, :, 3] = np.where(arr[:, :, 3] >= 128, 255, 0)
-    arr[arr[:, :, 3] == 0, :3] = 0
-    return Image.fromarray(arr, mode="RGBA")
+    for idx in range(w * h):
+        o = idx * 4
+        if clear_mask[idx] or out[o + 3] < 128:
+            out[o : o + 4] = b"\x00\x00\x00\x00"
+        else:
+            out[o + 3] = 255
+    return out
 
 
-def register_frame(frame: Image.Image, cell_w: int, cell_h: int, anchor: str = "bottom-center", pad_bottom: int = 2) -> Image.Image:
-    rgba = frame.convert("RGBA")
-    bbox = rgba.getbbox()
-    canvas = Image.new("RGBA", (cell_w, cell_h), (0, 0, 0, 0))
+def register_frame(im: px.ShimImage, cell_w: int, cell_h: int, anchor: str = "bottom-center", pad_bottom: int = 2) -> px.ShimImage:
+    bbox = im.getbbox()
+    canvas = px.ShimImage.new("RGBA", (cell_w, cell_h), (0, 0, 0, 0))
     if not bbox:
         return canvas
-    crop = rgba.crop(bbox)
+    crop = im.crop(bbox)
     if crop.width > cell_w or crop.height > cell_h - pad_bottom:
         scale = min(cell_w / crop.width, (cell_h - pad_bottom) / crop.height)
         nw = max(1, int(round(crop.width * scale)))
         nh = max(1, int(round(crop.height * scale)))
-        crop = crop.resize((nw, nh), Image.Resampling.NEAREST)
-    if anchor == "center":
-        ox = (cell_w - crop.width) // 2
-        oy = (cell_h - crop.height) // 2
-    else:  # bottom-center feet baseline
-        ox = (cell_w - crop.width) // 2
-        oy = cell_h - pad_bottom - crop.height
+        crop = crop.resize((nw, nh), px.ShimImage.NEAREST)
+    ox = (cell_w - crop.width) // 2
+    oy = (cell_h - crop.height) // 2 if anchor == "center" else (cell_h - pad_bottom - crop.height)
     canvas.paste(crop, (ox, oy), crop)
     return canvas
 
 
-def unify_palette_frames(frames: list[Image.Image], max_colors: int) -> list[Image.Image]:
+def unify_palette_frames(frames: list[px.ShimImage], max_colors: int) -> list[px.ShimImage]:
     if not frames:
         return frames
     w, h = frames[0].size
-    strip = Image.new("RGBA", (w * len(frames), h), (0, 0, 0, 0))
+    strip = px.ShimImage.new("RGBA", (w * len(frames), h), (0, 0, 0, 0))
     for i, f in enumerate(frames):
         strip.paste(f, (i * w, 0))
-    arr = np.asarray(strip, dtype=np.uint8)
-    alpha = arr[:, :, 3] >= 128
-    if not np.any(alpha):
-        return frames
-    q = Image.fromarray(arr[:, :, :3], "RGB").quantize(colors=max_colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
-    q_arr = np.zeros_like(arr)
-    q_arr[:, :, :3] = np.asarray(q, dtype=np.uint8)
-    q_arr[:, :, 3] = np.where(alpha, 255, 0)
-    q_arr[~alpha, :3] = 0
-    full = Image.fromarray(q_arr, "RGBA")
-    return [full.crop((i * w, 0, (i + 1) * w, h)) for i in range(len(frames))]
+    q = strip.quantize(colors=max_colors)
+    return [q.crop((i * w, 0, (i + 1) * w, h)) for i in range(len(frames))]
 
 
-def export_bundle(
-    rows_frames: list[tuple[str, list[Image.Image]]],
-    out_dir: Path,
-    name: str,
-    fps: int = 10,
-):
+def export_bundle(rows_frames: list[tuple[str, list[px.ShimImage]]], out_dir: Path, name: str, fps: int = 10) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     cell_w, cell_h = rows_frames[0][1][0].size
     max_cols = max(len(fs) for _, fs in rows_frames)
     n_rows = len(rows_frames)
 
-    sheet = Image.new("RGBA", (max_cols * cell_w, n_rows * cell_h), (0, 0, 0, 0))
+    sheet = px.ShimImage.new("RGBA", (max_cols * cell_w, n_rows * cell_h), (0, 0, 0, 0))
     duration_ms = int(round(1000 / max(1, fps)))
     ase_frames = []
     ase_tags = []
     phaser_frames = {}
-    all_anim_frames = []
+    all_anim_frames: list[px.ShimImage] = []
 
     frame_counter = 0
     for r_idx, (tag_name, fs) in enumerate(rows_frames):
@@ -157,17 +154,11 @@ def export_bundle(
             }
             all_anim_frames.append(f)
             frame_counter += 1
-        ase_tags.append({
-            "name": tag_name,
-            "from": from_idx,
-            "to": frame_counter - 1,
-            "direction": "forward",
-        })
+        ase_tags.append({"name": tag_name, "from": from_idx, "to": frame_counter - 1, "direction": "forward"})
 
     sheet_path = out_dir / f"{name}_sheet.png"
     sheet.save(sheet_path, "PNG")
 
-    # 1. Aseprite JSON-array with frameTags
     ase_json = {
         "frames": ase_frames,
         "meta": {
@@ -181,12 +172,8 @@ def export_bundle(
         },
     }
     (out_dir / f"{name}_aseprite.json").write_text(json.dumps(ase_json, indent=2), "utf-8")
+    (out_dir / f"{name}_atlas.json").write_text(json.dumps({"frames": phaser_frames, "meta": ase_json["meta"]}, indent=2), "utf-8")
 
-    # 2. Phaser 3/4 & PixiJS v8 hash atlas JSON
-    phaser_json = {"frames": phaser_frames, "meta": ase_json["meta"]}
-    (out_dir / f"{name}_atlas.json").write_text(json.dumps(phaser_json, indent=2), "utf-8")
-
-    # 3. Godot 4 SpriteFrames .tres snippet
     tres_lines = [
         '[gd_resource type="SpriteFrames" format=3]',
         "",
@@ -208,30 +195,23 @@ def export_bundle(
                 "",
             ]
             sub_refs.append(f'{{"duration": 1.0, "texture": SubResource("{sid}")}}')
-        anim_defs.append(
-            f'{{"frames": [{", ".join(sub_refs)}], "loop": true, "name": &"{tag_name}", "speed": {float(fps):.1f}}}'
-        )
+        anim_defs.append(f'{{"frames": [{", ".join(sub_refs)}], "loop": true, "name": &"{tag_name}", "speed": {float(fps):.1f}}}')
     tres_lines += ["[resource]", f"animations = [{', '.join(anim_defs)}]", ""]
     (out_dir / f"{name}_godot.tres").write_text("\n".join(tres_lines), "utf-8")
 
-    # 4. Preview GIF & QA Contact Sheet (with baseline ruler)
-    gif_frames = [f.resize((cell_w * 2, cell_h * 2), Image.Resampling.NEAREST) for f in all_anim_frames]
-    gif_frames[0].save(
-        out_dir / f"{name}_preview.gif",
-        save_all=True,
-        append_images=gif_frames[1:],
-        duration=duration_ms,
-        loop=0,
-        disposal=2,
-    )
+    gif_frames = []
+    for f in all_anim_frames:
+        f2 = f.resize((cell_w * 2, cell_h * 2), px.ShimImage.NEAREST)
+        gif_frames.append((f2.width, f2.height, f2._buf))
+    px.write_gif_rgba(out_dir / f"{name}_preview.gif", gif_frames, duration_ms)
 
-    qa = Image.new("RGBA", (sheet.width * 2, sheet.height * 2), (28, 32, 44, 255))
-    qa_draw = ImageDraw.Draw(qa)
-    sheet_2x = sheet.resize((sheet.width * 2, sheet.height * 2), Image.Resampling.NEAREST)
+    qa = px.ShimImage.new("RGBA", (sheet.width * 2, sheet.height * 2), (28, 32, 44, 255))
+    qa_draw = px.ShimImageDraw.Draw(qa)
+    sheet_2x = sheet.resize((sheet.width * 2, sheet.height * 2), px.ShimImage.NEAREST)
     qa.paste(sheet_2x, (0, 0), sheet_2x)
     for r_idx in range(n_rows):
         base_y = (r_idx + 1) * cell_h * 2 - 4
-        qa_draw.line([(0, base_y), (qa.width, base_y)], fill=(255, 96, 112, 180), width=1)
+        qa_draw.line([(0, base_y), (qa.width - 1, base_y)], fill=(255, 96, 112, 255), width=1)
         for c_idx in range(max_cols):
             qa_draw.rectangle(
                 [c_idx * cell_w * 2, r_idx * cell_h * 2, (c_idx + 1) * cell_w * 2 - 1, (r_idx + 1) * cell_h * 2 - 1],
@@ -251,17 +231,19 @@ def export_bundle(
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Sprite Sheet Forge — Slice, Chroma-Clean, Register & Pack Game Atlases")
+    ap = argparse.ArgumentParser(description="Sprite Sheet Forge — Slice, Chroma-Clean, Register & Pack Game Atlases (Zero-Dependency Python 3)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p_clean = sub.add_parser("chroma-clean", help="Remove chroma/solid background while preserving 1px dark outlines")
-    p_clean.add_argument("--in", dest="inp", required=True)
+    p_clean.add_argument("pos_inp", nargs="?", default=None)
+    p_clean.add_argument("--in", dest="inp", default=None)
     p_clean.add_argument("--out", required=True)
     p_clean.add_argument("--key", choices=["auto", "green", "magenta"], default="auto")
     p_clean.add_argument("--tol", type=float, default=36.0)
 
     p_pack = sub.add_parser("slice-and-pack", help="Slice grid/row sprite sheet, chroma-clean, register feet baseline, unify palette, and export engine atlases")
-    p_pack.add_argument("--in", dest="inp", required=True, help="Input multi-row sprite sheet PNG or folder of frame PNGs")
+    p_pack.add_argument("pos_inp", nargs="?", default=None)
+    p_pack.add_argument("--in", dest="inp", default=None, help="Input multi-row sprite sheet PNG or folder of frame PNGs")
     p_pack.add_argument("--out-dir", required=True)
     p_pack.add_argument("--name", default="hero")
     p_pack.add_argument("--rows", type=int, default=1)
@@ -275,28 +257,35 @@ def main():
     p_pack.add_argument("--fps", type=int, default=10)
 
     args = ap.parse_args()
+    inp_val = getattr(args, "inp", None) or getattr(args, "pos_inp", None)
+    if not inp_val:
+        ap.error("Provide input file/directory via positional argument or --in <path>")
+
     if args.cmd == "chroma-clean":
-        res = chroma_clean_rgba(Image.open(args.inp), args.key, args.tol)
-        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-        res.save(args.out, "PNG")
-        print(json.dumps({"status": "ok", "out": args.out, "size": list(res.size)}))
+        w, h, buf = px.load_rgba(inp_val)
+        cleaned = chroma_clean_buf(w, h, buf, args.key, args.tol)
+        px.write_png_rgba(args.out, w, h, cleaned)
+        print(json.dumps({"status": "ok", "out": args.out, "size": [w, h]}))
     elif args.cmd == "slice-and-pack":
-        inp = Path(args.inp)
+        inp = Path(inp_val)
         tag_list = [t.strip() for t in args.tags.split(",") if t.strip()]
-        raw_rows: list[tuple[str, list[Image.Image]]] = []
+        raw_rows: list[tuple[str, list[px.ShimImage]]] = []
         if inp.is_dir():
-            files = sorted([p for p in inp.iterdir() if p.suffix.lower() in (".png", ".webp")])
-            frames = [Image.open(p).convert("RGBA") for p in files]
-            if args.key != "none":
-                frames = [chroma_clean_rgba(f, args.key) for f in frames]
-            frames = [register_frame(f, args.cell_w, args.cell_h, args.anchor) for f in frames]
+            files = sorted([p for p in inp.iterdir() if p.suffix.lower() in (".png", ".webp", ".jpg", ".jpeg")])
+            frames = []
+            for p in files:
+                fw, fh, fbuf = px.load_rgba(p)
+                if args.key != "none":
+                    fbuf = chroma_clean_buf(fw, fh, fbuf, args.key)
+                frames.append(register_frame(px.ShimImage("RGBA", (fw, fh), fbuf), args.cell_w, args.cell_h, args.anchor))
             if args.colors > 0:
                 frames = unify_palette_frames(frames, args.colors)
             raw_rows.append((tag_list[0] if tag_list else "anim", frames))
         else:
-            sheet = Image.open(inp).convert("RGBA")
+            sw, sh, sbuf = px.load_rgba(inp)
             if args.key != "none":
-                sheet = chroma_clean_rgba(sheet, args.key)
+                sbuf = chroma_clean_buf(sw, sh, sbuf, args.key)
+            sheet = px.ShimImage("RGBA", (sw, sh), sbuf)
             cw = sheet.width // args.cols
             ch = sheet.height // args.rows
             flat_frames = []

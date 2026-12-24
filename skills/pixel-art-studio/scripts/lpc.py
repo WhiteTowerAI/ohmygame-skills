@@ -21,7 +21,12 @@ Usage:
 """
 import json
 from collections import OrderedDict
-from PIL import Image
+try:
+    from PIL import Image
+except ImportError:
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+    from _pxcore import ShimImage as Image
 
 CELL = 64                    # LPC cell is 64x64; smaller art is centered inside
 FEET = 58                    # baseline: bottom-most opaque row sits here

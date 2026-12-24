@@ -1,34 +1,23 @@
 #!/usr/bin/env python3
 """
-Image & Video/GIF to Pixel Art CLI (`image_to_pixel.py`) — Pillow + NumPy only.
+Image & Video/GIF to Pixel Art CLI (`image_to_pixel.py`) — Zero external Python dependencies!
+Runs on any standard Python 3.9+ out of the box (auto-accelerates with Pillow if installed).
 Inspired by `Tezumie/Image-to-Pixel` (MIT):
-- 16 dithering algorithms:
-  1. none
-  2. bayer2 (2x2 Bayer ordered)
-  3. bayer4 (4x4 Bayer ordered)
-  4. bayer8 (8x8 Bayer ordered)
-  5. clustered4 (4x4 printer halftone cluster)
-  6. halftone (angled circular halftone matrix)
-  7. ign (Interleaved Gradient Noise / pseudo-blue-noise)
-  8. floyd-steinberg
-  9. false-floyd-steinberg
-  10. atkinson (classic Macintosh crisp high-contrast dither)
-  11. sierra
-  12. sierra-two-row
-  13. sierra-lite
-  14. stucki
-  15. burkes
-  16. jjn (Jarvis-Judice-Ninke)
-- 24 built-in classic retro & Lospec game palettes + custom `.hex` / comma-hex input
-- Supports still images, batch directories, AND animated GIFs / frame folders!
+- 16 dithering algorithms (none, bayer2, bayer4, bayer8, clustered4, halftone, ign,
+  floyd-steinberg, false-floyd-steinberg, atkinson, sierra, sierra-two-row, sierra-lite,
+  stucki, burkes, jjn)
+- 24 built-in classic retro & Lospec game palettes + `auto` median-cut + `.hex` / comma-hex
+- Supports still images (PNG/WebP/JPEG), batch directories, AND animated GIFs / frame folders!
 """
-
 from __future__ import annotations
 import argparse
 import json
+import re
+import sys
 from pathlib import Path
-import numpy as np
-from PIL import Image, ImageSequence
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _pxcore as px
 
 PALETTES: dict[str, list[str]] = {
     "pico-8": ["000000","1d2b53","7e2553","008751","ab5236","5f574f","c2c3c7","fff1e8","ff004d","ffa300","ffec27","00e436","29adff","83769c","ff77a8","ffccaa"],
@@ -57,35 +46,20 @@ PALETTES: dict[str, list[str]] = {
     "nordic-12": ["161925","23395b","406e8e","8ea8c3","cbf7ed","e8eef2","b8926a","7d5a44","4a3525","5c7457","8fa989","d4e09b"],
 }
 
-BAYER2 = np.array([[0, 2], [3, 1]], dtype=np.float32) / 4.0 - 0.5
-BAYER4 = np.array([
-    [0, 8, 2, 10],
-    [12, 4, 14, 6],
-    [3, 11, 1, 9],
-    [15, 7, 13, 5],
-], dtype=np.float32) / 16.0 - 0.5
-BAYER8 = np.zeros((8, 8), dtype=np.float32)
-for _y in range(8):
-    for _x in range(8):
-        _b4 = int((BAYER4[_y % 4, _x % 4] + 0.5) * 16)
-        _b2 = int((BAYER2[_y // 4, _x // 4] + 0.5) * 4)
-        BAYER8[_y, _x] = (_b4 * 4 + _b2) / 64.0 - 0.5
-
-CLUSTERED4 = np.array([
-    [12, 5, 6, 13],
-    [4, 0, 1, 7],
-    [11, 3, 2, 8],
-    [15, 10, 9, 14],
-], dtype=np.float32) / 16.0 - 0.5
-
-HALFTONE6 = np.array([
+_B2_RAW = [[0, 2], [3, 1]]
+_B4_RAW = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+BAYER2 = [[v / 4.0 - 0.5 for v in row] for row in _B2_RAW]
+BAYER4 = [[v / 16.0 - 0.5 for v in row] for row in _B4_RAW]
+BAYER8 = [[(_B4_RAW[y % 4][x % 4] * 4 + _B2_RAW[y // 4][x // 4]) / 64.0 - 0.5 for x in range(8)] for y in range(8)]
+CLUSTERED4 = [[v / 16.0 - 0.5 for v in row] for row in [[12, 5, 6, 13], [4, 0, 1, 7], [11, 3, 2, 8], [15, 10, 9, 14]]]
+HALFTONE6 = [[v / 36.0 - 0.5 for v in row] for row in [
     [34, 25, 17, 21, 30, 35],
     [28, 13,  5,  9, 22, 31],
     [19,  7,  0,  2, 14, 24],
     [18,  6,  1,  3, 15, 23],
     [27, 12,  4,  8, 16, 29],
     [33, 26, 20, 11, 20, 32],
-], dtype=np.float32) / 36.0 - 0.5
+]]
 
 DIFFUSION_KERNELS: dict[str, tuple[int, list[tuple[int, int, int]]]] = {
     "floyd-steinberg": (16, [(1, 0, 7), (-1, 1, 3), (0, 1, 5), (1, 1, 1)]),
@@ -99,17 +73,13 @@ DIFFUSION_KERNELS: dict[str, tuple[int, list[tuple[int, int, int]]]] = {
     "jjn": (48, [(1, 0, 7), (2, 0, 5), (-2, 1, 3), (-1, 1, 5), (0, 1, 7), (1, 1, 5), (2, 1, 3), (-2, 2, 1), (-1, 2, 3), (0, 2, 5), (1, 2, 3), (2, 2, 1)]),
 }
 
-ALL_DITHERS = [
-    "none", "bayer2", "bayer4", "bayer8", "clustered4", "halftone", "ign",
-    *DIFFUSION_KERNELS.keys(),
-]
+ALL_DITHERS = ["none", "bayer2", "bayer4", "bayer8", "clustered4", "halftone", "ign", *DIFFUSION_KERNELS.keys()]
 
 
-def load_palette(spec: str | None, fallback_img: Image.Image, auto_colors: int = 16) -> np.ndarray:
+def load_palette(spec: str | None, w: int, h: int, rgba: bytes | bytearray, auto_colors: int = 16) -> list[tuple[int, int, int]]:
     if not spec or spec == "auto":
-        q = fallback_img.convert("RGB").quantize(colors=auto_colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
-        raw = q.getpalette()[: auto_colors * 3]
-        return np.array(raw, dtype=np.float32).reshape(-1, 3)
+        opaque = [(rgba[i], rgba[i + 1], rgba[i + 2]) for i in range(0, w * h * 4, 4) if rgba[i + 3] >= 128]
+        return px.median_cut_rgb(opaque, auto_colors)
     low = spec.lower()
     if low in PALETTES:
         hexes = PALETTES[low]
@@ -120,66 +90,102 @@ def load_palette(spec: str | None, fallback_img: Image.Image, auto_colors: int =
         hexes = [h.strip().lstrip("#") for h in spec.split(",") if len(h.strip().lstrip("#")) == 6]
     if not hexes:
         raise ValueError(f"Unknown or empty palette: {spec}")
-    return np.array([[int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)] for h in hexes], dtype=np.float32)
+    return [(int(hx[0:2], 16), int(hx[2:4], 16), int(hx[4:6], 16)) for hx in hexes]
 
 
-def nearest_palette_vec(rgb_arr: np.ndarray, pal: np.ndarray) -> np.ndarray:
-    h, w, _ = rgb_arr.shape
-    flat = rgb_arr.reshape(-1, 1, 3)
-    d2 = np.sum((flat - pal[None, :, :]) ** 2, axis=2)
-    idx = np.argmin(d2, axis=1)
-    return pal[idx].reshape(h, w, 3).astype(np.uint8)
-
-
-def convert_frame(img: Image.Image, width: int, dither: str, strength: float, pal: np.ndarray) -> Image.Image:
-    rgba = img.convert("RGBA")
-    height = max(1, int(round(width * rgba.height / rgba.width)))
-    small = rgba.resize((width, height), Image.Resampling.BILINEAR)
-    arr = np.asarray(small, dtype=np.float32).copy()
-    alpha = arr[:, :, 3] >= 128
-    rgb = arr[:, :, :3]
+def convert_frame(
+    sw: int, sh: int, rgba: bytes | bytearray,
+    width: int, dither: str, strength: float,
+    pal: list[tuple[int, int, int]],
+) -> tuple[int, int, bytearray]:
+    height = max(1, int(round(width * sh / max(1, sw))))
+    small = px.resize_bilinear(sw, sh, rgba, width, height)
+    out = bytearray(width * height * 4)
     amp = (strength / 100.0) * 64.0
+    cache: dict[int, tuple[int, int, int]] = {}
+
+    def nearest_rgb(r: int, g: int, b: int) -> tuple[int, int, int]:
+        key = (r << 16) | (g << 8) | b
+        hit = cache.get(key)
+        if hit is not None:
+            return hit
+        best = pal[0]
+        best_d = 1 << 30
+        for pr, pg, pb in pal:
+            d = (r - pr) ** 2 + (g - pg) ** 2 + (b - pb) ** 2
+            if d < best_d:
+                best_d = d
+                best = (pr, pg, pb)
+                if d == 0:
+                    break
+        cache[key] = best
+        return best
 
     if dither == "none" or strength <= 0:
-        out_rgb = nearest_palette_vec(rgb, pal)
+        for i in range(0, width * height * 4, 4):
+            if small[i + 3] < 128:
+                continue
+            cr, cg, cb = nearest_rgb(small[i], small[i + 1], small[i + 2])
+            out[i], out[i + 1], out[i + 2], out[i + 3] = cr, cg, cb, 255
     elif dither in ("bayer2", "bayer4", "bayer8", "clustered4", "halftone", "ign"):
-        if dither == "ign":
-            yy, xx = np.mgrid[0:height, 0:width]
-            mat = np.mod(52.9829189 * np.mod(0.06711056 * xx + 0.00583715 * yy, 1.0), 1.0) - 0.5
-        else:
-            base = {"bayer2": BAYER2, "bayer4": BAYER4, "bayer8": BAYER8, "clustered4": CLUSTERED4, "halftone": HALFTONE6}[dither]
-            mh, mw = base.shape
-            mat = np.tile(base, ((height + mh - 1) // mh, (width + mw - 1) // mw))[:height, :width]
-        perturbed = np.clip(rgb + mat[:, :, None] * amp, 0.0, 255.0)
-        out_rgb = nearest_palette_vec(perturbed, pal)
+        matrices = {"bayer2": BAYER2, "bayer4": BAYER4, "bayer8": BAYER8, "clustered4": CLUSTERED4, "halftone": HALFTONE6}
+        mat = matrices.get(dither)
+        mh = len(mat) if mat else 0
+        mw = len(mat[0]) if mat else 0
+        for y in range(height):
+            ro = y * width * 4
+            for x in range(width):
+                o = ro + x * 4
+                if small[o + 3] < 128:
+                    continue
+                if dither == "ign":
+                    frac = (0.06711056 * x + 0.00583715 * y) % 1.0
+                    m = ((52.9829189 * frac) % 1.0) - 0.5
+                else:
+                    m = mat[y % mh][x % mw]  # type: ignore[index]
+                delta = m * amp
+                r = max(0, min(255, int(small[o] + delta + 0.5)))
+                g = max(0, min(255, int(small[o + 1] + delta + 0.5)))
+                b = max(0, min(255, int(small[o + 2] + delta + 0.5)))
+                cr, cg, cb = nearest_rgb(r, g, b)
+                out[o], out[o + 1], out[o + 2], out[o + 3] = cr, cg, cb, 255
     else:
         denom, taps = DIFFUSION_KERNELS[dither]
-        scale_err = min(1.0, strength / 100.0)
-        work = rgb.copy()
-        out_rgb = np.zeros((height, width, 3), dtype=np.uint8)
+        scale_err = min(1.0, strength / 100.0) / denom
+        n_px = width * height
+        wr = [float(small[i * 4]) for i in range(n_px)]
+        wg = [float(small[i * 4 + 1]) for i in range(n_px)]
+        wb = [float(small[i * 4 + 2]) for i in range(n_px)]
+        alpha = [small[i * 4 + 3] >= 128 for i in range(n_px)]
         for y in range(height):
+            row_i = y * width
             for x in range(width):
-                if not alpha[y, x]:
+                idx = row_i + x
+                if not alpha[idx]:
                     continue
-                old = np.clip(work[y, x], 0.0, 255.0)
-                idx = int(np.argmin(np.sum((pal - old) ** 2, axis=1)))
-                chosen = pal[idx]
-                out_rgb[y, x] = chosen.astype(np.uint8)
-                err = (old - chosen) * scale_err / denom
+                or_v = max(0, min(255, int(wr[idx] + 0.5)))
+                og_v = max(0, min(255, int(wg[idx] + 0.5)))
+                ob_v = max(0, min(255, int(wb[idx] + 0.5)))
+                cr, cg, cb = nearest_rgb(or_v, og_v, ob_v)
+                o = idx * 4
+                out[o], out[o + 1], out[o + 2], out[o + 3] = cr, cg, cb, 255
+                er = (or_v - cr) * scale_err
+                eg = (og_v - cg) * scale_err
+                eb = (ob_v - cb) * scale_err
                 for dx, dy, wgt in taps:
                     nx, ny = x + dx, y + dy
-                    if 0 <= nx < width and 0 <= ny < height and alpha[ny, nx]:
-                        work[ny, nx] += err * wgt
-
-    out = np.zeros((height, width, 4), dtype=np.uint8)
-    out[:, :, :3] = out_rgb
-    out[:, :, 3] = np.where(alpha, 255, 0)
-    out[~alpha, :3] = 0
-    return Image.fromarray(out, mode="RGBA")
+                    if 0 <= nx < width and 0 <= ny < height:
+                        nidx = ny * width + nx
+                        if alpha[nidx]:
+                            wr[nidx] += er * wgt
+                            wg[nidx] += eg * wgt
+                            wb[nidx] += eb * wgt
+    return width, height, out
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Image & GIF to Pixel Art Converter (16 Dithers + 24 Retro Palettes)")
+    ap = argparse.ArgumentParser(description="Image & GIF to Pixel Art Converter (16 Dithers + 24 Retro Palettes, Zero-Dependency Python 3)")
+    ap.add_argument("pos_inp", nargs="?", default=None, help="Input image, animated GIF, or folder of PNG frames")
     ap.add_argument("--in", dest="inp", default=None, help="Input image, animated GIF, or folder of PNG frames")
     ap.add_argument("--out", default=None, help="Output PNG/GIF file or directory")
     ap.add_argument("--native-out", default=None, help="Optional 1x pixel output path when --scale > 1")
@@ -195,55 +201,59 @@ def main():
     if args.list:
         print(json.dumps({"dithers": ALL_DITHERS, "palettes": sorted(PALETTES.keys())}, indent=2))
         return
-    if not args.inp or not args.out:
-        ap.error("--in and --out are required unless --list is passed")
 
-    inp = Path(args.inp)
+    inp_val = args.inp or args.pos_inp
+    if not inp_val or not args.out:
+        ap.error("Provide input (positional or --in) and --out (or pass --list)")
+
+    inp = Path(inp_val)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
 
     if inp.is_dir():
         files = sorted([p for p in inp.iterdir() if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")])
-        first = Image.open(files[0])
-        pal = load_palette(args.palette, first, args.auto_colors)
+        w0, h0, b0 = px.load_rgba(files[0])
+        pal = load_palette(args.palette, w0, h0, b0, args.auto_colors)
         frames = []
         for p in files:
-            r = convert_frame(Image.open(p), args.width, args.dither, args.strength, pal)
+            fw, fh, fb = px.load_rgba(p)
+            rw, rh, rb = convert_frame(fw, fh, fb, args.width, args.dither, args.strength, pal)
             if args.scale > 1:
-                r = r.resize((r.width * args.scale, r.height * args.scale), Image.Resampling.NEAREST)
-            frames.append(r)
+                rb = px.resize_nearest(rw, rh, rb, rw * args.scale, rh * args.scale)
+                rw, rh = rw * args.scale, rh * args.scale
+            frames.append((rw, rh, rb))
         if out.suffix.lower() == ".gif":
-            frames[0].save(out, save_all=True, append_images=frames[1:], duration=83, loop=0, disposal=2)
+            px.write_gif_rgba(out, frames, 83)
         else:
             out.mkdir(parents=True, exist_ok=True)
-            for p, f in zip(files, frames):
-                f.save(out / f"{p.stem}.png", "PNG")
+            for p, (rw, rh, rb) in zip(files, frames):
+                px.write_png_rgba(out / f"{p.stem}.png", rw, rh, rb)
         print(json.dumps({"status": "ok", "frames": len(frames), "out": str(out)}))
         return
 
-    im = Image.open(inp)
-    pal = load_palette(args.palette, im, args.auto_colors)
-    is_anim = getattr(im, "is_animated", False) and inp.suffix.lower() == ".gif"
-    if is_anim:
-        frames, durs = [], []
-        for f in ImageSequence.Iterator(im):
-            durs.append(f.info.get("duration", 100))
-            r = convert_frame(f.convert("RGBA"), args.width, args.dither, args.strength, pal)
+    src_frames, durs = px.load_frames_rgba(inp)
+    w0, h0, b0 = src_frames[0]
+    pal = load_palette(args.palette, w0, h0, b0, args.auto_colors)
+    if len(src_frames) > 1 and out.suffix.lower() == ".gif":
+        out_frames = []
+        for fw, fh, fb in src_frames:
+            rw, rh, rb = convert_frame(fw, fh, fb, args.width, args.dither, args.strength, pal)
             if args.scale > 1:
-                r = r.resize((r.width * args.scale, r.height * args.scale), Image.Resampling.NEAREST)
-            frames.append(r)
-        frames[0].save(out, save_all=True, append_images=frames[1:], duration=durs, loop=0, disposal=2)
-        print(json.dumps({"status": "ok", "animated_frames": len(frames), "out": str(out)}))
+                rb = px.resize_nearest(rw, rh, rb, rw * args.scale, rh * args.scale)
+                rw, rh = rw * args.scale, rh * args.scale
+            out_frames.append((rw, rh, rb))
+        px.write_gif_rgba(out, out_frames, durs)
+        print(json.dumps({"status": "ok", "animated_frames": len(out_frames), "out": str(out)}))
     else:
-        r = convert_frame(im, args.width, args.dither, args.strength, pal)
-        native_sz = [r.width, r.height]
+        rw, rh, rb = convert_frame(w0, h0, b0, args.width, args.dither, args.strength, pal)
+        native_sz = [rw, rh]
         if args.native_out:
-            Path(args.native_out).parent.mkdir(parents=True, exist_ok=True)
-            r.save(args.native_out, "PNG")
+            px.write_png_rgba(args.native_out, rw, rh, rb)
         if args.scale > 1:
-            r = r.resize((r.width * args.scale, r.height * args.scale), Image.Resampling.NEAREST)
-        r.save(out, "PNG")
-        print(json.dumps({"status": "ok", "native_size": native_sz, "out_size": [r.width, r.height], "palette_colors": len(pal), "dither": args.dither, "out": str(out)}))
+            rb = px.resize_nearest(rw, rh, rb, rw * args.scale, rh * args.scale)
+            rw, rh = rw * args.scale, rh * args.scale
+        px.write_png_rgba(out, rw, rh, rb)
+        print(json.dumps({"status": "ok", "native_size": native_sz, "out_size": [rw, rh], "palette_colors": len(pal), "dither": args.dither, "out": str(out)}))
 
 
 if __name__ == "__main__":

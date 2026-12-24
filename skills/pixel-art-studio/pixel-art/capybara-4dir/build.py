@@ -5,7 +5,7 @@ Sprout on head, green swirl scarf, tan body with dark muzzle patch.
 32x32 per frame, 4 dirs (down/left/right/up) x 4-frame walk.
 """
 import sys, os
-sys.path.insert(0, "/Users/game/.claude/skills/pixel-art-studio/scripts")
+sys.path.insert(0, __import__('os').path.normpath(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', '..', 'scripts')))
 from pixelstudio import Sprite
 from PIL import Image
 

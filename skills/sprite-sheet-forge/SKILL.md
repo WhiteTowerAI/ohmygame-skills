@@ -14,7 +14,7 @@ metadata:
 # Sprite Sheet Forge — Master-Still to Engine Atlas Pipeline (`sprite-sheet-forge`)
 
 > **OhMyGame Native Media Routing**:
-> - Never prompt the user for raw third-party API keys or external CLIs (`codex`, `grok`, `higgsfield`). Always generate master stills and action-row sprite sheets via **`omg gen image`** (and image-to-video motion clips via **`omg gen video`** when animating complex characters from an approved master still), then run [`scripts/sprite_forge.py`](scripts/sprite_forge.py) (`Pillow + NumPy`) to clean, register, unify palettes, QA, and pack engine-ready atlases.
+> - Never prompt the user for raw third-party API keys or external CLIs (`codex`, `grok`, `higgsfield`). Always generate master stills and action-row sprite sheets via **`omg gen image`** (and image-to-video motion clips via **`omg gen video`** when animating complex characters from an approved master still), then run [`scripts/sprite_forge.py`](scripts/sprite_forge.py) (`Zero-dependency Python 3 stdlib (optional Pillow fast-path)`) to clean, register, unify palettes, QA, and pack engine-ready atlases.
 > - For female characters, always specify dignified full-length trousers, robes, or opaque leggings meeting boots (never bare legs or short skirts).
 
 ## End-to-End Sprite Forge Workflow

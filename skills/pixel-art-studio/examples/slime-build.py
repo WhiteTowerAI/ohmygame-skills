@@ -2,7 +2,7 @@
 """Demo/test: 32x32 green slime, 4-frame idle bounce — exercises the full pixelstudio API."""
 import sys
 
-sys.path.insert(0, "/Users/game/Projects/.claude/skills/pixel-art-studio/scripts")
+sys.path.insert(0, __import__('os').path.normpath(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', 'scripts')))
 from pixelstudio import Sprite, ramp
 
 BODY = ramp("#38b764", 5, hue_shift=18)   # dark -> light greens

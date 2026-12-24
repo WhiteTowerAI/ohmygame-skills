@@ -17,7 +17,7 @@ Turn high-resolution illustrations, 3D renders, photographs, animated GIFs, or e
 
 ## Bundled Files
 
-- [`scripts/image_to_pixel.py`](scripts/image_to_pixel.py) — Zero-extra-dependency `Pillow + NumPy` CLI implementing **16 dithering algorithms** and **24 built-in retro palettes** (plus custom `.hex` files, comma-separated hexes, or `--palette auto`).
+- [`scripts/image_to_pixel.py`](scripts/image_to_pixel.py) — Zero-extra-dependency `Zero-dependency Python 3 stdlib (optional Pillow fast-path)` CLI implementing **16 dithering algorithms** and **24 built-in retro palettes** (plus custom `.hex` files, comma-separated hexes, or `--palette auto`).
 - [`vendor_image_to_pixel.js`](vendor_image_to_pixel.js) & `vendor/lib/` — Upstream `Tezumie/Image-to-Pixel` JavaScript browser runtime for live in-game canvas pixelation filters.
 
 ## Dithering & Palette Selection Guide

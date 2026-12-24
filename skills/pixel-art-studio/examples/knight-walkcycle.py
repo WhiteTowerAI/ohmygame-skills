@@ -11,11 +11,11 @@ knight_walk.gif + spritesheet.
 import json
 import os
 import sys
-from PIL import Image
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "..", "scripts"))
 from pixelstudio import Sprite  # noqa: E402
+from PIL import Image
 
 SCALE = 4
 BG = (244, 241, 234)

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Unified True-Pixel Grid Tool (`proper_pixel_tool.py`) — Pillow + NumPy only.
+Unified True-Pixel Grid Tool (`proper_pixel_tool.py`) — Zero external Python dependencies!
+Runs on any standard Python 3.9+ out of the box (auto-accelerates with Pillow if installed).
 Combines:
 1. `prep-canvas`: Exact N×N (8..512) checkerboard reference canvas generator (inspired by pixelbanana, MIT)
    so `omg gen image --ref` draws onto a locked pixel lattice.
@@ -8,34 +9,52 @@ Combines:
 3. `restore`: Auto-detects latent pixel grid step & phase on noisy/anti-aliased AI pseudo-pixel images or GIFs
    (inspired by Proper Pixel Art & Pixel Detector, MIT), snaps cells via center-weighted medoid voting,
    strips background halos, quantizes palette, and writes crisp 1x + integer-scaled PNG/GIF outputs.
-4. `audit`: Verifies true pixel lattice alignment and exact unique color count.
+4. `audit`: Verifies true pixel lattice alignment, semi-transparent halo pixels, and exact unique color count.
 """
-
 from __future__ import annotations
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
-import numpy as np
-from PIL import Image, ImageSequence
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _pxcore as px
 
 CELL_A = (216, 220, 230)
 CELL_B = (186, 192, 206)
 BORDER_RGB = (42, 48, 64)
 
 
-def make_checkerboard(n_w: int, n_h: int, cell_px: int = 8, margin_cells: int = 2) -> tuple[Image.Image, dict]:
+def _median_list(vals: list[float]) -> float:
+    s = sorted(vals)
+    n = len(s)
+    if n == 0:
+        return 0.0
+    return s[n // 2] if (n % 2 == 1) else 0.5 * (s[n // 2 - 1] + s[n // 2])
+
+
+def make_checkerboard(n_w: int, n_h: int, cell_px: int = 8, margin_cells: int = 2) -> tuple[int, int, bytearray, dict]:
     total_w = (n_w + margin_cells * 2) * cell_px
     total_h = (n_h + margin_cells * 2) * cell_px
-    arr = np.zeros((total_h, total_w, 3), dtype=np.uint8)
-    arr[:, :] = BORDER_RGB
+    border_px = bytes((*BORDER_RGB, 255))
+    ca_px = bytes((*CELL_A, 255))
+    cb_px = bytes((*CELL_B, 255))
+
+    buf = bytearray(border_px * (total_w * total_h))
+    row_stride = total_w * 4
     for cy in range(n_h):
         y0 = (cy + margin_cells) * cell_px
-        y1 = y0 + cell_px
+        row_bytes = bytearray(cell_px * 4 * n_w)
         for cx in range(n_w):
-            x0 = (cx + margin_cells) * cell_px
-            x1 = x0 + cell_px
-            arr[y0:y1, x0:x1] = CELL_A if ((cx + cy) % 2 == 0) else CELL_B
+            c = ca_px if ((cx + cy) % 2 == 0) else cb_px
+            row_bytes[cx * cell_px * 4 : (cx + 1) * cell_px * 4] = c * cell_px
+        x_start = margin_cells * cell_px * 4
+        x_end = x_start + len(row_bytes)
+        for dy in range(cell_px):
+            ro = (y0 + dy) * row_stride
+            buf[ro + x_start : ro + x_end] = row_bytes
+
     meta = {
         "grid_w": n_w,
         "grid_h": n_h,
@@ -46,255 +65,287 @@ def make_checkerboard(n_w: int, n_h: int, cell_px: int = 8, margin_cells: int = 
         "cell_a": list(CELL_A),
         "cell_b": list(CELL_B),
     }
-    return Image.fromarray(arr, mode="RGB"), meta
+    return total_w, total_h, buf, meta
 
 
-def read_checkerboard(img: Image.Image, n_w: int, n_h: int, margin_cells: int = 2, bg_tol: float = 22.0) -> Image.Image:
-    rgb = img.convert("RGB")
-    total_cells_x = n_w + margin_cells * 2
-    total_cells_y = n_h + margin_cells * 2
-    # Resize cleanly to exact high-multiple lattice if model returned slightly different aspect dimensions
-    target_w = total_cells_x * 8
-    target_h = total_cells_y * 8
-    if rgb.size != (target_w, target_h):
-        rgb = rgb.resize((target_w, target_h), Image.Resampling.BILINEAR)
-    arr = np.asarray(rgb, dtype=np.float32)
+def read_checkerboard(w: int, h: int, rgba: bytearray, n_w: int, n_h: int, margin_cells: int = 2, bg_tol: float = 22.0) -> tuple[int, int, bytearray]:
+    target_w = (n_w + margin_cells * 2) * 8
+    target_h = (n_h + margin_cells * 2) * 8
+    if (w, h) != (target_w, target_h):
+        rgba = px.resize_bilinear(w, h, rgba, target_w, target_h)
+        w, h = target_w, target_h
 
-    # Measure actual checkerboard colors from the four corner margin cells inside the active border if needed
-    out = np.zeros((n_h, n_w, 4), dtype=np.uint8)
-    ca = np.array(CELL_A, dtype=np.float32)
-    cb = np.array(CELL_B, dtype=np.float32)
+    out = bytearray(n_w * n_h * 4)
+    tol2 = bg_tol * bg_tol
+    stride = w * 4
 
     for cy in range(n_h):
         y0 = (cy + margin_cells) * 8 + 2
-        y1 = y0 + 4  # inner 4x4 core avoids cell-boundary bleed
         for cx in range(n_w):
             x0 = (cx + margin_cells) * 8 + 2
-            x1 = x0 + 4
-            patch = arr[y0:y1, x0:x1].reshape(-1, 3)
-            med = np.median(patch, axis=0)
-            expected = ca if ((cx + cy) % 2 == 0) else cb
-            other = cb if ((cx + cy) % 2 == 0) else ca
-            dist_exp = float(np.linalg.norm(med - expected))
-            dist_oth = float(np.linalg.norm(med - other))
-            if min(dist_exp, dist_oth) <= bg_tol:
-                out[cy, cx] = (0, 0, 0, 0)
+            rs, gs, bs = [], [], []
+            samples = []
+            for py in range(y0, y0 + 4):
+                ro = py * stride
+                for p_x in range(x0, x0 + 4):
+                    o = ro + p_x * 4
+                    r, g, b = rgba[o], rgba[o + 1], rgba[o + 2]
+                    rs.append(r)
+                    gs.append(g)
+                    bs.append(b)
+                    samples.append((r, g, b))
+            mr, mg, mb = _median_list(rs), _median_list(gs), _median_list(bs)
+            da2 = (mr - CELL_A[0]) ** 2 + (mg - CELL_A[1]) ** 2 + (mb - CELL_A[2]) ** 2
+            db2 = (mr - CELL_B[0]) ** 2 + (mg - CELL_B[1]) ** 2 + (mb - CELL_B[2]) ** 2
+            do = (cy * n_w + cx) * 4
+            if min(da2, db2) <= tol2:
+                out[do : do + 4] = b"\x00\x00\x00\x00"
             else:
-                # Pick pixel in patch closest to median (sharp medoid, no averaging blur!)
-                d = np.linalg.norm(patch - med, axis=1)
-                best = patch[int(np.argmin(d))]
-                out[cy, cx] = (int(round(best[0])), int(round(best[1])), int(round(best[2])), 255)
-    return Image.fromarray(out, mode="RGBA")
+                best = min(samples, key=lambda c: (c[0] - mr) ** 2 + (c[1] - mg) ** 2 + (c[2] - mb) ** 2)
+                out[do : do + 4] = bytes((best[0], best[1], best[2], 255))
+    return n_w, n_h, out
 
 
-def detect_step_and_offset(arr_rgb: np.ndarray, min_step: int = 2, max_step: int = 32) -> tuple[int, int, int, int]:
-    """Autocorrelation / periodic peak detector on 1D horizontal & vertical color-difference profiles."""
-    f = arr_rgb.astype(np.float32)
-    gx = np.abs(np.diff(f, axis=1)).sum(axis=(0, 2))  # len W-1, boundary at x+1
-    gy = np.abs(np.diff(f, axis=0)).sum(axis=(1, 2))  # len H-1, boundary at y+1
+def detect_step_and_offset(w: int, h: int, rgba: bytes | bytearray, min_step: int = 2, max_step: int = 32) -> tuple[int, int, int, int]:
+    gx = [0.0] * max(1, w - 1)
+    gy = [0.0] * max(1, h - 1)
+    stride = w * 4
+    y_step = max(1, h // 256)
+    x_step = max(1, w // 256)
 
-    def best_period(profile: np.ndarray) -> tuple[int, int]:
+    for y in range(0, h, y_step):
+        ro = y * stride
+        for x in range(w - 1):
+            o = ro + x * 4
+            gx[x] += abs(rgba[o + 4] - rgba[o]) + abs(rgba[o + 5] - rgba[o + 1]) + abs(rgba[o + 6] - rgba[o + 2])
+
+    for y in range(h - 1):
+        ro = y * stride
+        rn = (y + 1) * stride
+        s = 0
+        for x in range(0, w, x_step):
+            o0 = ro + x * 4
+            o1 = rn + x * 4
+            s += abs(rgba[o1] - rgba[o0]) + abs(rgba[o1 + 1] - rgba[o0 + 1]) + abs(rgba[o1 + 2] - rgba[o0 + 2])
+        gy[y] = float(s)
+
+    def best_period(profile: list[float]) -> tuple[int, int]:
         n = len(profile)
-        p = profile - np.mean(profile)
-        best_s = 4
-        best_score = -1e18
-        best_off = 0
+        if n < 6:
+            return 1, 0
+        mean_p = sum(profile) / n
+        if mean_p <= 1e-6:
+            return 1, 0
+        p = [v - mean_p for v in profile]
+        denom_ac = sum(v * v for v in p) + 1e-5
+        scores: dict[int, tuple[float, int]] = {}
         upper = min(max_step, max(min_step + 1, n // 6))
         for s in range(min_step, upper + 1):
-            # Evaluate comb energy at period s across phases 0..s-1
-            phases = np.array([profile[ph::s].mean() for ph in range(s)], dtype=np.float64)
-            contrast = float(phases.max() - np.median(phases)) / (float(profile.mean()) + 1e-5)
-            # Autocorrelation at lag s
-            if n > 2 * s:
-                ac = float(np.dot(p[:-s], p[s:])) / (float(np.dot(p, p)) + 1e-5)
-            else:
-                ac = 0.0
-            score = contrast * 1.6 + ac
-            # Penalize sub-harmonics when fundamental s0 divides s with nearly identical contrast
-            if score > best_score:
-                best_score = score
-                best_s = s
-                best_off = int((np.argmax(phases) + 1) % s)
+            phases = []
+            for ph in range(s):
+                sl = profile[ph::s]
+                phases.append(sum(sl) / max(1, len(sl)))
+            max_ph = max(phases)
+            med_ph = _median_list(phases)
+            contrast = (max_ph - med_ph) / (mean_p + 1e-5)
+            ac = sum(p[i] * p[i + s] for i in range(n - s)) / denom_ac if n > 2 * s else 0.0
+            coverage = (max_ph * (len(profile[phases.index(max_ph)::s]))) / (sum(profile) + 1e-5)
+            score = contrast * (0.6 + 1.5 * coverage) + ac
+            scores[s] = (score, (phases.index(max_ph) + 1) % s)
+        best_s = max(scores, key=lambda k: scores[k][0])
+        best_score, best_off = scores[best_s]
+        # Prefer fundamental period s0 when best_s is a harmonic multiple (best_s % s0 == 0)
+        for s0 in range(min_step, best_s):
+            if best_s % s0 == 0 and scores[s0][0] >= best_score * 0.85:
+                best_s = s0
+                best_score, best_off = scores[s0]
+                break
+        if best_score < 0.35:
+            return 1, 0
         return best_s, best_off
 
     sx, ox = best_period(gx)
     sy, oy = best_period(gy)
-    # Pixel art almost always uses square pixels; reconcile if close
     if abs(sx - sy) <= 1:
         s = min(sx, sy)
         sx = sy = s
-        ox %= s
-        oy %= s
+        ox %= max(1, s)
+        oy %= max(1, s)
     return sx, sy, ox, oy
 
 
-def sample_lattice_medoid(rgba_img: Image.Image, sx: int, sy: int, ox: int, oy: int, target_w: int | None = None, target_h: int | None = None) -> Image.Image:
-    arr = np.asarray(rgba_img.convert("RGBA"), dtype=np.uint8)
-    h, w, _ = arr.shape
+def sample_lattice_medoid(
+    w: int, h: int, rgba: bytes | bytearray,
+    sx: int, sy: int, ox: int, oy: int,
+    target_w: int | None = None, target_h: int | None = None,
+) -> tuple[int, int, bytearray]:
     if target_w and target_h:
-        xs = np.linspace(0, w, target_w + 1, dtype=int)
-        ys = np.linspace(0, h, target_h + 1, dtype=int)
+        xs = [int(round(i * w / target_w)) for i in range(target_w + 1)]
+        ys = [int(round(i * h / target_h)) for i in range(target_h + 1)]
+    elif sx <= 1 and sy <= 1:
+        return w, h, bytearray(rgba)
     else:
-        xs = list(range(ox, w - sx // 2, sx))
+        xs = list(range(ox, w - sx // 2, max(1, sx)))
         if not xs or xs[0] > sx // 2:
             xs = [0] + xs
         xs.append(w)
-        ys = list(range(oy, h - sy // 2, sy))
+        ys = list(range(oy, h - sy // 2, max(1, sy)))
         if not ys or ys[0] > sy // 2:
             ys = [0] + ys
         ys.append(h)
 
-    out_h = len(ys) - 1
     out_w = len(xs) - 1
-    out = np.zeros((out_h, out_w, 4), dtype=np.uint8)
+    out_h = len(ys) - 1
+    out = bytearray(out_w * out_h * 4)
+    stride = w * 4
 
     for iy in range(out_h):
         y0, y1 = ys[iy], ys[iy + 1]
         if y1 <= y0:
             continue
-        # Trim 20% border of each cell when cell >= 4px to reject AA edge blur!
-        my = max(0, (y1 - y0) // 5) if (y1 - y0) >= 5 else 0
+        my = (y1 - y0) // 5 if (y1 - y0) >= 5 else 0
         cy0, cy1 = y0 + my, max(y0 + my + 1, y1 - my)
         for ix in range(out_w):
             x0, x1 = xs[ix], xs[ix + 1]
             if x1 <= x0:
                 continue
-            mx = max(0, (x1 - x0) // 5) if (x1 - x0) >= 5 else 0
+            mx = (x1 - x0) // 5 if (x1 - x0) >= 5 else 0
             cx0, cx1 = x0 + mx, max(x0 + mx + 1, x1 - mx)
-            patch = arr[cy0:cy1, cx0:cx1].reshape(-1, 4)
-            opaque = patch[patch[:, 3] >= 128]
-            if len(opaque) * 2 < len(patch):
-                out[iy, ix] = (0, 0, 0, 0)
+            opaque = []
+            total = (cy1 - cy0) * (cx1 - cx0)
+            for py in range(cy0, cy1):
+                ro = py * stride
+                for p_x in range(cx0, cx1):
+                    o = ro + p_x * 4
+                    if rgba[o + 3] >= 128:
+                        opaque.append((rgba[o], rgba[o + 1], rgba[o + 2]))
+            do = (iy * out_w + ix) * 4
+            if len(opaque) * 2 < total:
+                out[do : do + 4] = b"\x00\x00\x00\x00"
             else:
-                rgb_f = opaque[:, :3].astype(np.float32)
-                med = np.median(rgb_f, axis=0)
-                idx = int(np.argmin(np.sum((rgb_f - med) ** 2, axis=1)))
-                out[iy, ix, :3] = opaque[idx, :3]
-                out[iy, ix, 3] = 255
-    return Image.fromarray(out, mode="RGBA")
+                mr = _median_list([c[0] for c in opaque])
+                mg = _median_list([c[1] for c in opaque])
+                mb = _median_list([c[2] for c in opaque])
+                best = min(opaque, key=lambda c: (c[0] - mr) ** 2 + (c[1] - mg) ** 2 + (c[2] - mb) ** 2)
+                out[do : do + 4] = bytes((best[0], best[1], best[2], 255))
+    return out_w, out_h, out
 
 
-def quantize_rgba(img: Image.Image, max_colors: int) -> Image.Image:
-    rgba = np.asarray(img.convert("RGBA"), dtype=np.uint8)
-    alpha = rgba[:, :, 3] >= 128
-    if not np.any(alpha):
-        return img
-    rgb_img = Image.fromarray(rgba[:, :, :3], mode="RGB")
-    q = rgb_img.quantize(colors=max_colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
-    out = np.zeros_like(rgba)
-    out[:, :, :3] = np.asarray(q, dtype=np.uint8)
-    out[:, :, 3] = np.where(alpha, 255, 0)
-    out[~alpha, :3] = 0
-    return Image.fromarray(out, mode="RGBA")
+def strip_border_bg(w: int, h: int, rgba: bytearray, tol: float = 18.0) -> bytearray:
+    out = bytearray(rgba)
+    corners = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + (w - 1)) * 4]
+    op_c = [(out[o], out[o + 1], out[o + 2]) for o in corners if out[o + 3] >= 200]
+    if len(op_c) < 3:
+        return out
+    bgr = _median_list([c[0] for c in op_c])
+    bgg = _median_list([c[1] for c in op_c])
+    bgb = _median_list([c[2] for c in op_c])
+    tol2 = tol * tol
 
+    def matches(idx: int) -> bool:
+        o = idx * 4
+        if out[o + 3] < 128:
+            return False
+        return (out[o] - bgr) ** 2 + (out[o + 1] - bgg) ** 2 + (out[o + 2] - bgb) ** 2 <= tol2
 
-def strip_border_bg(img: Image.Image, tol: float = 18.0) -> Image.Image:
-    arr = np.asarray(img.convert("RGBA"), dtype=np.uint8).copy()
-    h, w, _ = arr.shape
-    corners = [arr[0, 0], arr[0, w - 1], arr[h - 1, 0], arr[h - 1, w - 1]]
-    opaque_corners = [c[:3].astype(np.float32) for c in corners if c[3] >= 200]
-    if len(opaque_corners) < 3:
-        return Image.fromarray(arr, mode="RGBA")
-    bg = np.median(np.stack(opaque_corners), axis=0)
-    # Flood-fill from border cells matching bg within tol
-    diff = np.linalg.norm(arr[:, :, :3].astype(np.float32) - bg, axis=2)
-    match = (arr[:, :, 3] >= 128) & (diff <= tol)
-    visited = np.zeros((h, w), dtype=bool)
+    visited = bytearray(w * h)
     stack = []
     for x in range(w):
-        if match[0, x]:
-            stack.append((0, x))
-        if match[h - 1, x]:
-            stack.append((h - 1, x))
+        if matches(x): stack.append((x, 0))
+        if matches((h - 1) * w + x): stack.append((x, h - 1))
     for y in range(h):
-        if match[y, 0]:
-            stack.append((y, 0))
-        if match[y, w - 1]:
-            stack.append((y, w - 1))
+        if matches(y * w): stack.append((0, y))
+        if matches(y * w + w - 1): stack.append((w - 1, y))
+
     while stack:
-        cy, cx = stack.pop()
-        if visited[cy, cx]:
+        cx, cy = stack.pop()
+        idx = cy * w + cx
+        if visited[idx]:
             continue
-        visited[cy, cx] = True
-        arr[cy, cx] = (0, 0, 0, 0)
-        for ny, nx in ((cy - 1, cx), (cy + 1, cx), (cy, cx - 1), (cy, cx + 1)):
-            if 0 <= ny < h and 0 <= nx < w and not visited[ny, nx] and match[ny, nx]:
-                stack.append((ny, nx))
-    return Image.fromarray(arr, mode="RGBA")
+        visited[idx] = 1
+        out[idx * 4 : idx * 4 + 4] = b"\x00\x00\x00\x00"
+        if cx > 0 and not visited[idx - 1] and matches(idx - 1): stack.append((cx - 1, cy))
+        if cx + 1 < w and not visited[idx + 1] and matches(idx + 1): stack.append((cx + 1, cy))
+        if cy > 0 and not visited[idx - w] and matches(idx - w): stack.append((cx, cy - 1))
+        if cy + 1 < h and not visited[idx + w] and matches(idx + w): stack.append((cx, cy + 1))
+    return out
+
+
+def _resolve_inp(args) -> str:
+    inp = getattr(args, "inp", None) or getattr(args, "pos_inp", None)
+    if not inp:
+        raise SystemExit("Error: provide an input file via positional argument or --in <file>")
+    return inp
 
 
 def cmd_prep(args):
-    canvas, meta = make_checkerboard(args.width, args.height or args.width, args.cell_px, args.margin)
+    cell_px = args.scale if getattr(args, "scale", None) else args.cell_px
+    cw, ch, buf, meta = make_checkerboard(args.width, args.height or args.width, cell_px, args.margin)
     out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    canvas.save(out, "PNG")
+    px.write_png_rgba(out, cw, ch, buf)
     if args.meta:
         Path(args.meta).write_text(json.dumps(meta, indent=2), "utf-8")
     print(json.dumps({"status": "ok", "canvas": str(out), **meta}))
 
 
 def cmd_read(args):
-    im = Image.open(args.inp)
-    res = read_checkerboard(im, args.width, args.height or args.width, args.margin, args.bg_tol)
+    inp = _resolve_inp(args)
+    w, h, buf = px.load_rgba(inp)
+    rw, rh, rbuf = read_checkerboard(w, h, buf, args.width, args.height or args.width, args.margin, args.bg_tol)
     if args.max_colors:
-        res = quantize_rgba(res, args.max_colors)
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    if args.scale > 1:
-        res_scaled = res.resize((res.width * args.scale, res.height * args.scale), Image.Resampling.NEAREST)
-        res_scaled.save(out, "PNG")
-    else:
-        res.save(out, "PNG")
+        rbuf = px.quantize_rgba_buf(rw, rh, rbuf, args.max_colors)
     if args.native_out:
-        Path(args.native_out).parent.mkdir(parents=True, exist_ok=True)
-        res.save(args.native_out, "PNG")
-    print(json.dumps({"status": "ok", "out": str(out), "native_size": [res.width, res.height]}))
+        px.write_png_rgba(args.native_out, rw, rh, rbuf)
+    if args.scale > 1:
+        sb = px.resize_nearest(rw, rh, rbuf, rw * args.scale, rh * args.scale)
+        px.write_png_rgba(args.out, rw * args.scale, rh * args.scale, sb)
+    else:
+        px.write_png_rgba(args.out, rw, rh, rbuf)
+    print(json.dumps({"status": "ok", "out": str(args.out), "native_size": [rw, rh]}))
 
 
 def cmd_restore(args):
-    inp = Path(args.inp)
-    im = Image.open(inp)
-    is_anim = getattr(im, "is_animated", False) and inp.suffix.lower() == ".gif"
-
-    first_rgba = im.convert("RGBA")
+    inp = Path(_resolve_inp(args))
+    frames, durs = px.load_frames_rgba(inp)
+    w0, h0, buf0 = frames[0]
     if args.target_width and args.target_height:
         sx = sy = ox = oy = 0
     elif args.step:
         sx = sy = args.step
         ox = oy = 0
     else:
-        sx, sy, ox, oy = detect_step_and_offset(np.asarray(first_rgba.convert("RGB")))
+        sx, sy, ox, oy = detect_step_and_offset(w0, h0, buf0)
 
-    def process_one(frame_img: Image.Image) -> Image.Image:
-        r = sample_lattice_medoid(frame_img, sx, sy, ox, oy, args.target_width, args.target_height)
+    def proc(fw: int, fh: int, fbuf: bytearray) -> tuple[int, int, bytearray]:
+        rw, rh, rbuf = sample_lattice_medoid(fw, fh, fbuf, sx, sy, ox, oy, args.target_width, args.target_height)
         if args.transparent_bg:
-            r = strip_border_bg(r, tol=args.bg_tol)
+            rbuf = strip_border_bg(rw, rh, rbuf, tol=args.bg_tol)
         if args.max_colors:
-            r = quantize_rgba(r, args.max_colors)
-        return r
+            rbuf = px.quantize_rgba_buf(rw, rh, rbuf, args.max_colors)
+        return rw, rh, rbuf
 
     out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    if is_anim:
-        frames = []
-        durations = []
-        for f in ImageSequence.Iterator(im):
-            durations.append(f.info.get("duration", 100))
-            r = process_one(f.convert("RGBA"))
+    if len(frames) > 1 and out.suffix.lower() == ".gif":
+        out_frames = []
+        native_sz = [0, 0]
+        for fw, fh, fbuf in frames:
+            rw, rh, rbuf = proc(fw, fh, fbuf)
+            native_sz = [rw, rh]
             if args.scale > 1:
-                r = r.resize((r.width * args.scale, r.height * args.scale), Image.Resampling.NEAREST)
-            frames.append(r)
-        frames[0].save(out, save_all=True, append_images=frames[1:], duration=durations, loop=0, disposal=2)
-        native_sz = [frames[0].width // args.scale, frames[0].height // args.scale]
+                rbuf = px.resize_nearest(rw, rh, rbuf, rw * args.scale, rh * args.scale)
+                rw, rh = rw * args.scale, rh * args.scale
+            out_frames.append((rw, rh, rbuf))
+        px.write_gif_rgba(out, out_frames, durs)
     else:
-        r = process_one(first_rgba)
-        native_sz = [r.width, r.height]
+        rw, rh, rbuf = proc(w0, h0, buf0)
+        native_sz = [rw, rh]
         if args.native_out:
-            Path(args.native_out).parent.mkdir(parents=True, exist_ok=True)
-            r.save(args.native_out, "PNG")
+            px.write_png_rgba(args.native_out, rw, rh, rbuf)
         if args.scale > 1:
-            r = r.resize((r.width * args.scale, r.height * args.scale), Image.Resampling.NEAREST)
-        r.save(out, "PNG")
+            sb = px.resize_nearest(rw, rh, rbuf, rw * args.scale, rh * args.scale)
+            px.write_png_rgba(out, rw * args.scale, rh * args.scale, sb)
+        else:
+            px.write_png_rgba(out, rw, rh, rbuf)
 
     print(json.dumps({
         "status": "ok",
@@ -307,36 +358,43 @@ def cmd_restore(args):
 
 
 def cmd_audit(args):
-    im = Image.open(args.inp).convert("RGBA")
-    arr = np.asarray(im, dtype=np.uint8)
-    opaque = arr[arr[:, :, 3] > 0]
-    unique_colors = int(len(np.unique(opaque.view(np.uint32)))) if len(opaque) else 0
-    semi = int(np.sum((arr[:, :, 3] > 0) & (arr[:, :, 3] < 255)))
-    sx, sy, ox, oy = detect_step_and_offset(arr[:, :, :3])
+    inp = _resolve_inp(args)
+    w, h, buf = px.load_rgba(inp)
+    colors: set[int] = set()
+    semi = 0
+    for i in range(0, w * h * 4, 4):
+        a = buf[i + 3]
+        if a > 0:
+            colors.add((buf[i] << 24) | (buf[i + 1] << 16) | (buf[i + 2] << 8) | a)
+            if a < 255:
+                semi += 1
+    sx, sy, ox, oy = detect_step_and_offset(w, h, buf)
     print(json.dumps({
-        "file": args.inp,
-        "size": [im.width, im.height],
-        "unique_opaque_colors": unique_colors,
+        "file": inp,
+        "size": [w, h],
+        "unique_opaque_colors": len(colors),
         "semi_transparent_pixels": semi,
         "estimated_cell_step": [sx, sy],
     }))
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Proper Pixel Art & Checkerboard Grid Tool")
+    ap = argparse.ArgumentParser(description="Proper Pixel Art & Checkerboard Grid Tool (Zero-Dependency Python 3)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p_prep = sub.add_parser("prep-canvas", help="Generate N×N checkerboard reference canvas for exact-size pixel generation")
     p_prep.add_argument("--width", type=int, required=True, help="Logical pixel width N (8..512)")
     p_prep.add_argument("--height", type=int, default=None, help="Logical pixel height M (defaults to width)")
-    p_prep.add_argument("--cell-px", type=int, default=8)
+    p_prep.add_argument("--cell-px", type=int, default=8, help="Pixels per logical cell (default 8)")
+    p_prep.add_argument("--scale", type=int, default=None, help="Alias for --cell-px")
     p_prep.add_argument("--margin", type=int, default=2)
     p_prep.add_argument("--out", required=True)
     p_prep.add_argument("--meta", default=None)
     p_prep.set_defaults(func=cmd_prep)
 
     p_read = sub.add_parser("read-canvas", help="Read redrawn checkerboard image back into exact 1x pixel PNG")
-    p_read.add_argument("--in", dest="inp", required=True)
+    p_read.add_argument("pos_inp", nargs="?", default=None)
+    p_read.add_argument("--in", dest="inp", default=None)
     p_read.add_argument("--out", required=True)
     p_read.add_argument("--native-out", default=None)
     p_read.add_argument("--width", type=int, required=True)
@@ -348,7 +406,8 @@ def main():
     p_read.set_defaults(func=cmd_read)
 
     p_res = sub.add_parser("restore", help="Restore noisy/anti-aliased AI pseudo-pixel image or GIF to true 1x pixel art")
-    p_res.add_argument("--in", dest="inp", required=True)
+    p_res.add_argument("pos_inp", nargs="?", default=None)
+    p_res.add_argument("--in", dest="inp", default=None)
     p_res.add_argument("--out", required=True)
     p_res.add_argument("--native-out", default=None)
     p_res.add_argument("--step", type=int, default=None, help="Known pixel step factor (auto-detected if omitted)")
@@ -361,7 +420,8 @@ def main():
     p_res.set_defaults(func=cmd_restore)
 
     p_aud = sub.add_parser("audit", help="Audit pixel lattice, semi-transparent halo pixels, and color count")
-    p_aud.add_argument("--in", dest="inp", required=True)
+    p_aud.add_argument("pos_inp", nargs="?", default=None)
+    p_aud.add_argument("--in", dest="inp", default=None)
     p_aud.set_defaults(func=cmd_audit)
 
     args = ap.parse_args()
