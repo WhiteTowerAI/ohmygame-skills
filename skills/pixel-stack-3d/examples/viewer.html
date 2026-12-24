@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>像素小镇 · pixel-stack-skill</title>
+<style>
+  :root { --paper: #faf8f4; --ink: #18181b; --soft: #6f6a62; --line: rgba(24, 24, 27, .1); --red: #e05232; --tint: #f1ece2; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; background: #3e86b0; color: var(--ink); font: 14px/1.5 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
+  #town { position: fixed; inset: 0; image-rendering: pixelated; touch-action: none; cursor: grab; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 6px 20px rgba(32, 26, 20, .16); }
+  h1, h2 { font-family: "Songti SC", "STSong", "SimSun", serif; font-weight: 900; line-height: 1.2; }
+  .hud { position: fixed; z-index: 2; }
+  #head { left: 20px; top: 20px; padding: 14px 18px 13px; max-width: 320px; }
+  #head h1 { font-size: 26px; } #head p { color: var(--soft); margin-top: 4px; }
+  #lang { right: 20px; top: 20px; padding: 8px 14px; font-weight: 600; }
+  #dock { left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; gap: 4px; padding: 8px; align-items: center; max-width: calc(100vw - 24px); overflow-x: auto; scrollbar-width: none; }
+  #dock::-webkit-scrollbar { display: none; }
+  #dock i { width: 1px; height: 38px; background: var(--line); margin: 0 6px; flex: none; }
+  #dock button { min-width: 44px; height: 44px; padding: 0 12px; border-radius: 9px; white-space: nowrap; flex: none; } #dock button:hover, #list button:hover { background: var(--tint); }
+  #dock button.on { background: var(--ink); color: #fff; }
+  #dock .ride { width: 62px; padding: 0; display: grid; place-items: center; } #dock .ride.on { background: var(--tint); box-shadow: inset 0 -3px 0 var(--red); } .ride canvas { image-rendering: pixelated; }
+  #tip { left: 50%; bottom: 98px; transform: translateX(-50%); padding: 8px 16px; background: var(--ink); color: #fff; border-radius: 99px; white-space: nowrap; transition: opacity .3s; pointer-events: none; }
+  #tip.off { opacity: 0; }
+  #sheet { position: fixed; inset: 0; z-index: 5; background: var(--paper); display: none; grid-template-rows: auto 1fr auto; } #sheet.open { display: grid; }
+  #sheet header { display: flex; align-items: center; gap: 16px; padding: 18px 26px 0; } #sheet header h2 { font-size: 34px; } #sheet header span { color: var(--soft); } #sheet header button { margin-left: auto; height: 44px; padding: 0 20px; border-radius: 10px; background: var(--ink); color: #fff; flex: none; }
+  #stage { display: grid; grid-template-columns: 1fr 330px; min-height: 0; }
+  #big { width: 100%; height: 100%; touch-action: none; cursor: grab; min-width: 0; }
+  #side { padding: 18px 26px 18px 0; display: flex; flex-direction: column; gap: 18px; justify-content: center; min-height: 0; overflow: auto; }
+  #side label { display: block; font-weight: 600; } #side label b { float: right; font-weight: 500; color: var(--soft); font-variant-numeric: tabular-nums; } #side input { width: 100%; accent-color: var(--red); height: 30px; }
+  #slice { width: 100%; max-width: 230px; aspect-ratio: 1; background: #fff; border: 1px solid var(--line); border-radius: 10px; image-rendering: pixelated; display: block; margin-top: 6px; }
+  #cmd { font: 12px/1.6 "SF Mono", Menlo, Consolas, monospace; background: var(--tint); border-radius: 10px; padding: 10px 12px; word-break: break-all; user-select: text; -webkit-user-select: text; }
+  #list { scrollbar-width: thin; display: flex; gap: 4px; overflow-x: auto; padding: 10px 22px 16px; border-top: 1px solid var(--line); } #list button { flex: none; width: 76px; padding: 6px 2px; border-radius: 10px; font-size: 12px; color: var(--soft); } #list button.on { background: #fff; box-shadow: inset 0 0 0 2px var(--red); color: var(--ink); } #list canvas { display: block; margin: 0 auto 4px; width: 56px; height: 50px; image-rendering: pixelated; }
+  #fail { position: fixed; inset: 0; display: none; place-items: center; background: var(--paper); z-index: 9; padding: 30px; text-align: center; line-height: 2; white-space: pre-line; user-select: text; -webkit-user-select: text; }
+  .bare .hud { display: none !important; }
+  @media (max-width: 760px) { #head { left: 10px; top: 10px; padding: 9px 13px; max-width: 60vw; } #head h1 { font-size: 20px; } #head p { font-size: 12px; } #lang { right: 10px; top: 10px; } #dock { bottom: 10px; left: 12px; right: 12px; transform: none; } #tip { bottom: 82px; font-size: 13px; } #stage { grid-template-columns: 1fr; grid-template-rows: 1fr auto; } #side { padding: 0 18px 10px; gap: 8px; } #slicebox, #cmd { display: none; } #sheet header { padding: 12px 16px 0; gap: 10px; } #sheet header h2 { font-size: 24px; } #sheet header span { font-size: 12px; } }
+</style>
+</head>
+<body>
+<canvas id="town"></canvas>
+<div class="hud card" id="head"><h1 data-t="title"></h1><p data-t="sub"></p></div>
+<button class="hud card" id="lang">English</button>
+<div class="hud off" id="tip"></div>
+<div class="hud card" id="dock"></div>
+<section id="sheet" aria-modal="true" role="dialog">
+  <header><h2 id="name"></h2><span id="spec"></span><button id="close" data-t="back"></button></header>
+  <div id="stage"><canvas id="big"></canvas>
+    <div id="side">
+      <label><span data-t="pull"></span><input id="pull" type="range" min="1" max="4" step="0.02" value="1"></label>
+      <label><span data-t="cut"></span><b id="cutv"></b><input id="cut" type="range" min="1" max="50" value="50"></label>
+      <div id="slicebox"><span data-t="slice"></span><canvas id="slice" width="64" height="64"></canvas></div>
+      <div id="cmd"></div>
+    </div>
+  </div>
+  <div id="list"></div>
+</section>
+<div id="fail"></div>
+<script type="module">
+import { loadSpriteStack, drawSpriteStack, drawRiggedStack } from "../runtime/stack2d-engine.js";
+import { createTown, load } from "./town/town.mjs";
+const $ = (s) => document.querySelector(s), Q = new URLSearchParams(location.search), TAU = Math.PI * 2;
+const TEXT = {
+  zh: { title: "像素小镇", sub: "看着立体，其实全是平面图叠的。点一下房子，拆开看。", back: "回到小镇", pull: "一层层拉开", cut: "从上往下切", slice: "正在看的这一层", day: "白天", dusk: "傍晚", night: "夜里", sun: "晴", rain: "雨", snow: "雪", left: "左转镜头", right: "右转镜头", auto: "车在自己开，按方向键或按住地面就归你开", touch: "车在自己开，按住地面就归你开", mine: "方向键开车，空格漂移，Q / E 转镜头，数字键换车", fly: "方向键飞，数字键换回车", spec: (m) => `${m.sliceWidth} × ${m.sliceHeight}，${m.layers} 张图叠起来${m.frames > 1 ? `，${m.frames} 帧动作` : ""}`, lang: "English", doc: "像素小镇" },
+  en: { title: "Pixel Town", sub: "Looks 3D, but it is all flat images in a pile. Tap a house to take it apart.", back: "Back to town", pull: "Pull the layers apart", cut: "Cut from the top", slice: "The layer you are looking at", day: "Day", dusk: "Dusk", night: "Night", sun: "Clear", rain: "Rain", snow: "Snow", left: "Turn view left", right: "Turn view right", auto: "The truck is driving itself. Use the arrow keys or hold the ground to take over", touch: "The truck is driving itself. Hold the ground to take over", mine: "Arrows to drive, Space to drift, Q / E to turn the view, number keys to switch", fly: "Arrows to fly, number keys to switch back", spec: (m) => `${m.sliceWidth} × ${m.sliceHeight}, ${m.layers} images stacked${m.frames > 1 ? `, ${m.frames} frames` : ""}`, lang: "中文", doc: "Pixel Town" },
+};
+const ITEMS = { cottage: ["小屋", "Cottage", 1], house_red: ["红瓦房", "Red house"], bakery: ["面包店", "Bakery"], townhouse: ["三层小楼", "Townhouse"], windmill: ["风车", "Windmill"], lighthouse: ["灯塔", "Lighthouse"], shrine: ["阁楼", "Shrine"], fountain: ["喷泉", "Fountain"], ice_cream_truck: ["冰淇淋车", "Ice cream truck", 1], cyber_car: ["赛车", "Race car", 1], icecream_van: ["冰淇淋小货车", "Ice cream van", 1], helicopter: ["直升机", "Helicopter", 1], gunship: ["战机", "Gunship", 1], steam_train: ["小火车", "Steam train", 1], train_car: ["车厢", "Train car", 1], pirate_ship: ["海盗船", "Pirate ship", 1], mech_legs: ["机甲", "Mech", 1], fox_walk: ["走路的小狐狸", "Walking fox", 1], chest_open: ["宝箱", "Chest", 1], magic_sword: ["石中剑", "Sword in stone", 1], potion: ["药水", "Potion", 1], campfire: ["篝火", "Campfire", 1], crystal_tower: ["水晶塔", "Crystal tower", 1], tree_oak: ["绿树", "Oak"], tree_cherry: ["樱花树", "Cherry tree"], tree_gold: ["黄叶树", "Golden tree"], tree_pine: ["松树", "Pine"], bush: ["花丛", "Bush"], lamp: ["路灯", "Street lamp"], bench: ["长椅", "Bench"], crates: ["木箱", "Crates"], fence: ["栅栏", "Fence"], hay: ["草垛", "Hay bale"], house_blue: ["蓝瓦房", "Blue house"], house_green: ["绿瓦房", "Green house"] };
+let lang = Q.get("lang") || (navigator.language?.toLowerCase().startsWith("zh") ? "zh" : "en"); const T = () => TEXT[lang], label = (n) => ITEMS[n]?.[lang === "zh" ? 0 : 1] || n, touch = matchMedia("(pointer: coarse)").matches;
+
+// ---------- 单件：转、拉开、从上往下切 ----------
+const cache = new Map(), asset = (n) => { if (!cache.has(n)) cache.set(n, loadSpriteStack(new URL(`${ITEMS[n]?.[2] ? "dist" : "dist/town"}/${n}/${n}_meta.json`, location.href.replace(/[?#].*/, "")).href)); return cache.get(n); };
+const one = { name: null, a: null, parts: [], ang: 0.7, pull: 1, to: 1, cut: 1, drag: null, hold: 0, t: 0 };
+const topLayer = (a) => { const m = a.meta, c = document.createElement("canvas"); c.width = a.stripImg.width; c.height = m.sliceHeight; const g = c.getContext("2d"); g.drawImage(a.stripImg, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; for (let z = m.layers; z > 1; z--) for (let y = 0; y < m.sliceHeight; y++) for (let x = 0; x < m.sliceWidth; x++) if (d[(y * c.width + (z - 1) * m.sliceWidth + x) * 4 + 3]) return z; return 1; }; // 最上面几张可能是空的，跳过
+async function open(n) {
+  if (!ITEMS[n]) return; $("#sheet").classList.add("open"); one.name = n; $("#name").textContent = label(n); markList(); const a = await asset(n), parts = n === "helicopter" ? [{ asset: await asset("heli_rotor"), dx: 0, dy: -10, z: 26, spin: 18 }] : n === "mech_legs" ? [{ asset: await asset("mech_torso"), z: 18 }] : [];
+  if (one.name !== n) return; const top = topLayer(a); Object.assign(one, { a, top, parts, ang: 0.7 + Math.PI / 2, pull: 1, to: 1, cut: top, hold: 0 }); $("#spec").textContent = T().spec(a.meta); $("#pull").value = 1; $("#cut").max = top; $("#cut").value = top; $("#cmd").textContent = n === "crystal_tower" ? "node scripts/bake_stack.mjs examples/crystal_tower.obj --dirs 16" : `node scripts/bake_stack.mjs examples/${ITEMS[n][2] ? "" : "town/"}${n}.stack.json --dirs 16`;
+}
+ITEMS.heli_rotor = ITEMS.mech_torso = ["", "", 1]; const hidden = new Set(["heli_rotor", "mech_torso"]);
+const close = () => { $("#sheet").classList.remove("open"); one.name = one.a = null; };
+function drawOne(dt) {
+  const c = $("#big"), d = window.devicePixelRatio || 1, w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d), x = c.getContext("2d"); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } x.clearRect(0, 0, w, h); if (!one.a) return; const m = one.a.meta;
+  one.t += dt; if (!one.drag && (one.hold -= dt) < 0) one.ang += dt * 0.35; one.pull += (one.to - one.pull) * Math.min(1, dt * 10); const size = Math.hypot(m.sliceWidth, m.sliceHeight), tall = one.parts.reduce((z, p) => Math.max(z, p.z + p.asset.meta.layers), m.layers), hi = (k) => size * 0.56 + tall * 0.83 * k, s = Math.max(1, Math.min((w * 0.9) / size, (h * 0.98) / hi(1))), fit = Math.min(1, (h * 0.92) / (hi(one.pull) * s)), k = s * fit;
+  const opt = { x: w / 2, y: h * 0.47 + (tall * 0.83 * one.pull * k) / 2, angle: one.ang, scale: k, layerStep: one.pull, frame: one.t * (m.fps || 8), hoverOffset: 0, zEnd: one.cut, shadowAlpha: 0.2, subSteps: 4 };
+  if (one.parts.length && one.cut === one.top) drawRiggedStack(x, one.a, one.parts.map((p) => (p.spin ? { ...p, worldAngle: one.t * p.spin } : p)), opt); else drawSpriteStack(x, one.a, opt);
+  const v = $("#slice"), g = v.getContext("2d"), q = Math.max(m.sliceWidth, m.sliceHeight) + 4; v.width = v.height = q; g.imageSmoothingEnabled = false; g.drawImage(one.a.stripImg, (one.cut - 1) * m.sliceWidth, 0, m.sliceWidth, m.sliceHeight, (q - m.sliceWidth) >> 1, (q - m.sliceHeight) >> 1, m.sliceWidth, m.sliceHeight); $("#cutv").textContent = `${one.cut} / ${one.top}`;
+}
+$("#pull").oninput = (e) => { one.to = +e.target.value; }; $("#cut").oninput = (e) => { one.cut = +e.target.value; }; $("#close").onclick = close;
+$("#big").onpointerdown = (e) => { one.drag = [e.clientX, one.ang]; e.target.setPointerCapture(e.pointerId); }; $("#big").onpointermove = (e) => { if (one.drag) one.ang = one.drag[1] - (e.clientX - one.drag[0]) * 0.011; }; $("#big").onpointerup = $("#big").onpointercancel = () => { one.drag = null; one.hold = 2; };
+const thumbs = new IntersectionObserver((list) => list.forEach(async (e) => { if (!e.isIntersecting) return; thumbs.unobserve(e.target); const n = e.target.dataset.n, a = await asset(n), c = e.target.querySelector("canvas"), m = a.meta, s = Math.min(54 / Math.hypot(m.sliceWidth, m.sliceHeight), 48 / (Math.hypot(m.sliceWidth, m.sliceHeight) * 0.56 + m.layers * 0.83)); c.width = 112; c.height = 100; drawSpriteStack(c.getContext("2d"), a, { x: 56, y: 50 + m.layers * 0.83 * s, angle: 2.2, scale: s * 2, drawShadow: false, hoverOffset: 0, showGlow: false }); }), { root: $("#list"), rootMargin: "200px" });
+for (const n in ITEMS) if (!hidden.has(n)) { const b = document.createElement("button"); b.dataset.n = n; b.append(document.createElement("canvas"), document.createElement("span")); b.onclick = () => open(n); $("#list").append(b); thumbs.observe(b); }
+const markList = () => document.querySelectorAll("#list button").forEach((b) => { b.classList.toggle("on", b.dataset.n === one.name); if (b.dataset.n === one.name) b.scrollIntoView({ inline: "center", block: "nearest" }); });
+
+// ---------- 小镇 ----------
+let town; try { const A = await load(new URL("dist/town/", location.href.replace(/[^/]*([?#].*)?$/, ""))); town = createTown($("#town"), A); dock(A); } catch (e) { $("#fail").style.display = "grid"; $("#fail").textContent = "没读到素材。先在这个文件夹里跑：node examples/town/build.mjs，再开一个静态服务器打开本页\nAssets not found. Run node examples/town/build.mjs, then open this page through a static file server\n" + e.message; throw e; }
+window.town = town;
+const keys = new Set(), steer = () => { const k = (...a) => a.some((v) => keys.has(v)), i = town.input; i.x = k("arrowright", "d") - k("arrowleft", "a"); i.y = k("arrowup", "w") - k("arrowdown", "s"); i.brake = keys.has(" "); if (i.x || i.y) town.take(); };
+addEventListener("keydown", (e) => { const k = e.key.toLowerCase(); if (k === "escape") return close(); if (one.name || e.metaKey || e.ctrlKey || e.target.matches?.("input")) return; if (/^arrow| /.test(k)) e.preventDefault(); if (!e.repeat) { if (k === "q") town.spin(2); if (k === "e") town.spin(-2); if (town.cars[k - 1]) ride(town.cars[k - 1]); } keys.add(k); steer(); });
+addEventListener("keyup", (e) => { keys.delete(e.key.toLowerCase()); steer(); }); addEventListener("blur", () => { keys.clear(); steer(); });
+const C = $("#town"); let press = null; C.onpointerdown = (e) => { press = { x: e.clientX, y: e.clientY, t: performance.now(), on: false }; C.setPointerCapture(e.pointerId); document.activeElement?.blur(); };
+C.onpointermove = (e) => { if (press) { press.x = e.clientX; press.y = e.clientY; } else C.style.cursor = ITEMS[town.pick(e.clientX, e.clientY)] ? "pointer" : "grab"; };
+C.onpointerup = () => { if (press && !press.on) { const n = town.pick(press.x, press.y); if (n) open(n); } press = null; town.input.aim = null; }; C.onpointercancel = () => { press = null; town.input.aim = null; }; C.addEventListener("wheel", (e) => { e.preventDefault(); if (performance.now() - (C.z || 0) > 180) { C.z = performance.now(); town.zoom(e.deltaY < 0 ? 1 : -1); } }, { passive: false });
+function ride(n) { town.swap(n); paintDock(); }
+function dock(A) {
+  const D = $("#dock"), btn = (o) => { const b = document.createElement("button"); Object.assign(b.dataset, o.data); if (o.cls) b.className = o.cls; if (o.el) b.append(o.el); b.onclick = () => { o.go(); b.blur(); paintDock(); }; D.append(b); return b; }, gap = () => D.append(document.createElement("i"));
+  for (const n of ["ice_cream_truck", "cyber_car", "icecream_van", "helicopter"]) { const a = A[n], d = a.meta.directions, c = document.createElement("canvas"); c.width = d.cellWidth; c.height = d.cellHeight; c.getContext("2d").drawImage(a.dirsImg, 11 * d.cellWidth, 0, d.cellWidth, d.cellHeight, 0, 0, d.cellWidth, d.cellHeight); btn({ cls: "ride", data: { ride: n }, el: c, go: () => ride(n) }); } gap();
+  for (const [k, h] of [["day", 13], ["dusk", 18.2], ["night", 22]]) btn({ data: { hour: k }, go: () => { town.sky.to = h; town.sky.flow = false; town.sky.pick = k; } }); gap();
+  for (const k of ["sun", "rain", "snow"]) btn({ data: { sky: k }, go: () => { town.sky.weather = k; } }); gap(); btn({ data: { turn: "left" }, go: () => town.spin(2) }); btn({ data: { turn: "right" }, go: () => town.spin(-2) });
+}
+function paintDock() { document.querySelectorAll("#dock button").forEach((b) => { const d = b.dataset, k = d.hour || d.sky || d.turn; if (k) b.textContent = T()[k]; if (d.ride) { b.title = label(d.ride); b.setAttribute("aria-label", label(d.ride)); } const on = d.ride ? town.me.kind === d.ride : d.sky ? town.sky.weather === d.sky : d.hour ? town.sky.pick === d.hour : false; b.classList.toggle("on", on); if (!d.turn) b.setAttribute("aria-pressed", on); }); }
+function speak() { document.documentElement.lang = lang === "zh" ? "zh-CN" : "en"; document.title = T().doc + " · pixel-stack-skill"; document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = T()[e.dataset.t]; }); $("#lang").textContent = T().lang; document.querySelectorAll("#list button").forEach((b) => { b.lastChild.textContent = label(b.dataset.n); }); if (one.a) { $("#name").textContent = label(one.name); $("#spec").textContent = T().spec(one.a.meta); } paintDock(); last = ""; }
+$("#lang").onclick = () => { lang = lang === "zh" ? "en" : "zh"; speak(); };
+let last = "", until = 0; function tip(now) { const k = town.state.auto ? (touch ? "touch" : "auto") : touch ? "" : town.me.kind === "helicopter" ? "fly" : "mine"; if (k !== last) { last = k; until = now + 7000; if (k) $("#tip").textContent = T()[k]; } $("#tip").classList.toggle("off", !k || now > until); }
+
+// 网址参数：?hour=21&weather=snow&car=cyber_car&x=0&y=120&view=2&item=cottage&run=3&bare=1
+if (Q.has("hour")) { town.sky.hour = +Q.get("hour"); town.sky.flow = false; } if (Q.has("weather")) { town.sky.weather = Q.get("weather"); if (Q.get("weather") === "snow") town.sky.cover = town.sky.snow = 1; if (Q.get("weather") === "rain") town.sky.wet = town.sky.rain = 1; } if (Q.has("car")) town.me.kind = Q.get("car"); if (Q.has("x")) { town.me.x = town.cam.x = +Q.get("x"); town.me.y = town.cam.y = +Q.get("y"); } if (Q.has("view")) town.cam.k = town.cam.to = +Q.get("view"); if (Q.has("bare")) document.body.classList.add("bare");
+if (Q.has("run")) { for (let i = 0; i < +Q.get("run") * 60; i++) town.step(1 / 60); town.cam.x = town.me.x; town.cam.y = town.me.y; } // 先空跑几秒，截图用
+speak(); if (Q.has("item")) open(Q.get("item"));
+let before = performance.now(); function tick(now) { const dt = Math.min(0.05, (now - before) / 1000); before = now; if (one.name) drawOne(dt); else if (!town.state.paused) { if (press && now - press.t > 200) { press.on = true; town.input.aim = town.ground(press.x, press.y); town.take(); } town.step(dt); town.draw(); tip(now); } requestAnimationFrame(tick); } requestAnimationFrame(tick);
+</script>
+</body>
+</html>

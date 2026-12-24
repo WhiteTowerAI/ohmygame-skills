@@ -12,6 +12,8 @@ workflows and zero-dependency runtimes under permissive open-source licenses:
      wiring and standalone Node.js verification scripts. Engine/discipline boundary patterns also informed
      `create-game-assets`, `pixijs-game`, `phaser-game`, `threejs-game`, `camera-and-controls`,
      `procedural-game-audio`, and `game-prototyping`.
+   - `aldegad/sprite-gen` (`v4.7.0`) — Copyright 2026 aldegad and contributors (Apache-2.0).
+     Chroma-clean outline-safe background extraction, bottom-center foot registration, and multi-engine atlas export patterns adapted into `skills/sprite-sheet-forge` alongside `0x0funky/agent-sprite-forge` (MIT), with both `LICENSE-APACHE` and `LICENSE-MIT` preserved.
 
 2. MIT & CC0-1.0 License Attribution:
    - `xikhar/pixelcore` (`v0.3.0`) & `xikhar/papercraft` — Copyright (c) 2026 Shikhar (MIT).
@@ -20,6 +22,20 @@ workflows and zero-dependency runtimes under permissive open-source licenses:
      Pixel-art craft rulebooks (`references/rules/`), workflows (`references/workflows/`), specialist briefs, and palette/font knowledge base included in `skills/aseprite-ai-artist` with its MIT LICENSE file preserved.
    - `MengTo/Skills` — Copyright (c) 2026 Meng To (MIT).
      Dynamic 2D/3D environment, WebGL2 post-processing, normal-mapped relighting, weather, landscape, water optics, elemental combat VFX, procedural PBR material, and line-of-sight fog-of-war modules adapted into `collections/realtime-world-vfx` with MIT LICENSE files preserved across every member Skill.
+   - `skulitom/pixelbolt` (`v0.26.0`), `888wing/pixel-vfx-codex`, & `selimagirel/OpenFX` — Copyright (c) 2026 skulitom, 888wing, and Selim Agirel (MIT).
+     Zero-dependency deterministic 2D pixel VFX & sprite baker (`bin/pixelbolt.js`) combined with 6-phase spell choreography and 2.5D camera projection guides (`references/vfx-choreography-and-cameras.md`) in `skills/pixelbolt` with MIT LICENSE attribution preserved.
+   - `KennethJAllen/proper-pixel-art` (`v2.0.0`), `Astropulse/pixeldetector`, & `pkid9212/pixelbanana-skills` — Copyright (c) Kenneth J. Allen, Astropulse, and pkid9212 (MIT).
+     Hough/autocorrelation pixel-grid recovery, majority-vote cell snapping, and checkerboard `N×N` reference canvas tools unified in `skills/proper-pixel-art` with MIT LICENSE attribution preserved.
+   - `0x0funky/agent-sprite-forge` — Copyright (c) 2026 0x0funky (MIT).
+     Sprite sheet planning, action-row choreography, and QA workflow references included in `skills/sprite-sheet-forge` with `LICENSE-MIT` preserved.
+   - `nativejie/pixel-stack-skill` (`v1.3`) — Copyright (c) 2026 nativejie (MIT).
+     Zero-dependency JSON voxel recipe & `.obj`/`.glb` to sprite-stack / 16-direction sheet baker and Canvas2D/Godot 4 runtimes included in `skills/pixel-stack-3d` with its MIT LICENSE file preserved.
+   - `Tezumie/Image-to-Pixel` — Copyright (c) Tezumie (MIT).
+     16 dithering algorithms and 24 retro/Lospec palette quantizer adapted for headless CLI image, batch, and GIF/frame-folder conversion in `skills/image-to-pixel` with its MIT LICENSE file preserved.
+   - `Gamezxz/pixel-art-studio` — Copyright (c) 2026 Gamezxz (MIT).
+     Python/Pillow code-drawn pixel sprite, LPC character sheet, tileset, and animation studio included in `skills/pixel-art-studio` with its MIT LICENSE file preserved.
+   - `mankidev/codixel` — Copyright (c) 2026 mankidev (MIT).
+     Zero-dependency Node reference-to-rigged-pixel toolkit (`core/pixel.js`) included in `skills/codixel` with its MIT LICENSE file preserved.
    - `danielwh2/sprite-stacking` — Copyright (c) 2026 Daniel White (MIT).
      Included in `skills/sprite-stacking` with its MIT LICENSE file preserved.
    - `cayden970207/nb3-pixel-character-craft` — Copyright (c) 2026 nb3-pixel-character-craft contributors (MIT tools/docs + CC0-1.0 clean-room mannequins & starters).
