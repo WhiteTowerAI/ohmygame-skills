@@ -282,74 +282,65 @@ export async function planGc(input: GcInput): Promise<GcPlan> {
     return out;
   };
 
-  for (const [key, parsed] of await loadConcurrently([...keptV1Indexes], 1)) {
-    const liveAssets = new Set<string>();
-    const livePkgs = new Set<string>();
-    collectAssets("v1", parsed, key, key === liveV1Key ? liveAssets : markedV1Assets);
-    collectPackages("v1", parsed, key, key === liveV1Key ? livePkgs : markedPackages);
-    if (key === liveV1Key) {
+  const markSchemaIndexes = async (
+    schema: 1 | 2,
+    keptKeys: ReadonlySet<string>,
+    liveKey: string | undefined,
+    markedAssets: Set<string>,
+    activeSkills: Set<string>,
+  ) => {
+    const version = schema === 1 ? "v1" : "v2";
+    const idField = schema === 1 ? "name" : "id";
+    for (const [key, parsed] of await loadConcurrently([...keptKeys], schema)) {
+      const liveAssets = new Set<string>();
+      const livePkgs = new Set<string>();
+      collectAssets(version, parsed, key, key === liveKey ? liveAssets : markedAssets);
+      collectPackages(version, parsed, key, key === liveKey ? livePkgs : markedPackages);
+      if (key !== liveKey) continue;
       for (const asset of liveAssets) {
-        if (!byKey.has(asset)) throw new Error(`Refusing to run GC: live v1 index references missing asset ${asset}`);
-        markedV1Assets.add(asset);
+        if (!byKey.has(asset)) throw new Error(`Refusing to run GC: live ${version} index references missing asset ${asset}`);
+        markedAssets.add(asset);
       }
       for (const pkg of livePkgs) {
-        if (!byKey.has(pkg)) throw new Error(`Refusing to run GC: live v1 index references missing package ${pkg}`);
+        if (!byKey.has(pkg)) throw new Error(`Refusing to run GC: live ${version} index references missing package ${pkg}`);
         markedPackages.add(pkg);
       }
       for (const skill of parsed.skills) {
-        if (typeof skill.name !== "string" || !skill.name) throw new Error(`${key}: v1 skill is missing name`);
-        activeV1Skills.add(skill.name);
+        const value = skill[idField];
+        if (typeof value !== "string" || !value) throw new Error(`${key}: ${version} skill is missing ${idField}`);
+        activeSkills.add(value);
       }
     }
-  }
-  for (const [key, parsed] of await loadConcurrently([...keptV2Indexes], 2)) {
-    const liveAssets = new Set<string>();
-    const livePkgs = new Set<string>();
-    collectAssets("v2", parsed, key, key === liveV2Key ? liveAssets : markedV2Assets);
-    collectPackages("v2", parsed, key, key === liveV2Key ? livePkgs : markedPackages);
-    if (key === liveV2Key) {
-      for (const asset of liveAssets) {
-        if (!byKey.has(asset)) throw new Error(`Refusing to run GC: live v2 index references missing asset ${asset}`);
-        markedV2Assets.add(asset);
-      }
-      for (const pkg of livePkgs) {
-        if (!byKey.has(pkg)) throw new Error(`Refusing to run GC: live v2 index references missing package ${pkg}`);
-        markedPackages.add(pkg);
-      }
-      for (const skill of parsed.skills) {
-        if (typeof skill.id !== "string" || !skill.id) throw new Error(`${key}: v2 skill is missing id`);
-        activeV2Skills.add(skill.id);
-      }
-    }
-  }
+  };
+
+  await markSchemaIndexes(1, keptV1Indexes, liveV1Key, markedV1Assets, activeV1Skills);
+  await markSchemaIndexes(2, keptV2Indexes, liveV2Key, markedV2Assets, activeV2Skills);
 
   // Group packages by Skill so each active Skill retains at least its newest `keepVersions` releases.
   const keptByVersionLimit = new Set<string>();
-  const groupV2 = new Map<string, R2Object[]>();
-  for (const obj of v2Packages) {
-    const match = V2_PACKAGE_RE.exec(obj.key)!;
-    const skillId = `${match[1]}/${match[2]}`;
-    const list = groupV2.get(skillId);
-    if (list) list.push(obj);
-    else groupV2.set(skillId, [obj]);
-  }
-  for (const [skillId, list] of groupV2) {
-    if (!activeV2Skills.has(skillId)) continue;
-    for (const obj of [...list].sort(newestFirst).slice(0, keepVersions)) keptByVersionLimit.add(obj.key);
-  }
+  const keepNewestPerGroup = (
+    packages: readonly R2Object[],
+    activeSkills: ReadonlySet<string>,
+    groupKey: (obj: R2Object) => string,
+  ) => {
+    const grouped = new Map<string, R2Object[]>();
+    for (const obj of packages) {
+      const id = groupKey(obj);
+      const list = grouped.get(id);
+      if (list) list.push(obj);
+      else grouped.set(id, [obj]);
+    }
+    for (const [id, list] of grouped) {
+      if (!activeSkills.has(id)) continue;
+      for (const obj of [...list].sort(newestFirst).slice(0, keepVersions)) keptByVersionLimit.add(obj.key);
+    }
+  };
 
-  const groupV1 = new Map<string, R2Object[]>();
-  for (const obj of v1Packages) {
-    const match = V1_PACKAGE_RE.exec(obj.key)!;
-    const skillName = match[1]!;
-    const list = groupV1.get(skillName);
-    if (list) list.push(obj);
-    else groupV1.set(skillName, [obj]);
-  }
-  for (const [skillName, list] of groupV1) {
-    if (!activeV1Skills.has(skillName)) continue;
-    for (const obj of [...list].sort(newestFirst).slice(0, keepVersions)) keptByVersionLimit.add(obj.key);
-  }
+  keepNewestPerGroup(v2Packages, activeV2Skills, (obj) => {
+    const match = V2_PACKAGE_RE.exec(obj.key)!;
+    return `${match[1]}/${match[2]}`;
+  });
+  keepNewestPerGroup(v1Packages, activeV1Skills, (obj) => V1_PACKAGE_RE.exec(obj.key)![1]!);
 
   const kept: R2Object[] = [];
   const toDelete: R2Object[] = [];

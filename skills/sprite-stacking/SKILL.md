@@ -3,7 +3,7 @@ name: sprite-stacking
 description: "Build 360-degree rotatable fake-3D stacked-slice pixel sprites, articulated rigs, and 16-direction sheets from three entry points: (1) 4 orthographic 2D pixel views via visual-hull carving (scripts/views_to_slices.py), (2) existing 3D .glb/.obj models, or (3) declarative 9-material JSON voxel recipes (.stack.json) via zero-dependency Node (scripts/bake_stack.mjs), with Canvas 2D and Godot 4 runtimes."
 license: MIT
 metadata:
-  ohmygame-categories: pixel-art assets art-style
+  ohmygame-categories: assets art-style
   ohmygame-title: "Sprite Stacking"
   ohmygame-title-zh-CN: "像素切片伪 3D"
   ohmygame-description: "Turn 4 orthographic 2D pixel views, 3D .glb/.obj models, or JSON voxel recipes into rotatable fake-3D stacked sprites, articulated rigs, and 16-direction sheets."

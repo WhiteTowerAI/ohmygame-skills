@@ -150,7 +150,6 @@ jobs:
           aws s3 sync archives/packages "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/packages" \
             "${sync_flags[@]}" --content-type application/zip \
             --cache-control "public, max-age=31536000, immutable"
-
           # compat: v1 below is built for apps before index v2 until beta.7 and 2027-03-01.
           if [ "$v1_changed" = "true" ]; then
             latest=$(node -p 'require("./out/index.json").latest')
@@ -170,7 +169,11 @@ jobs:
           if [ "$v2_changed" = "true" ]; then
             latest_v2=$(node -p 'require("./out-v2/index.json").latest')
             aws s3 sync out-v2/assets "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/v2/assets" \
-              "${sync_flags[@]}" \
+              "${sync_flags[@]}" --exclude "*.md" \
+              --cache-control "public, max-age=31536000, immutable"
+            aws s3 sync out-v2/assets "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/v2/assets" \
+              "${sync_flags[@]}" --exclude "*" --include "*.md" \
+              --content-type "text/markdown; charset=utf-8" \
               --cache-control "public, max-age=31536000, immutable"
             aws s3 cp "out-v2/$latest_v2" "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/v2/$latest_v2" \
               --endpoint-url "$endpoint" --content-type application/json \

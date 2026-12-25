@@ -26,7 +26,7 @@ import type { IndexPointer } from "./index-builder.ts";
 import { DownloadError, TooLarge } from "./network.ts";
 import { packSkill } from "./pack.ts";
 import { readRepository, type Category, type Skill } from "./repository.ts";
-import { MOTION_MAX_BYTES, mediaType } from "./rules.ts";
+import { MOTION_MAX_BYTES, README_MAX_BYTES, mediaType } from "./rules.ts";
 import { mirrorPathV2, signSkillReleaseV2, type SignedSkillReleaseV2, type SigningKey, type SkillReleaseV2 } from "./signing.ts";
 
 /** OhMyGame's own Skills: this repository's. No one else publishes as `ohmygame`. */
@@ -57,6 +57,8 @@ export interface IndexedSkillV2 {
   links?: string[];
   cover?: string;
   motion?: string;
+  readme?: string;
+  readmes?: Record<string, string>;
   scripts: boolean;
   size: number;
   release: SkillReleaseV2 | SignedSkillReleaseV2;
@@ -72,6 +74,8 @@ export interface IndexedCollectionV2 {
   description: string;
   summary?: Record<string, string>;
   cover?: string;
+  readme?: string;
+  readmes?: Record<string, string>;
   /** Its Skills' ids. */
   skills: string[];
 }
@@ -99,7 +103,7 @@ export interface CachedRepository {
   rejected?: string[];
   /** Why some of its Skills aren't listed, while the rest are. */
   leftOut?: string[];
-  collection?: { title: string; displayName?: Record<string, string>; description: string; summary?: Record<string, string>; cover?: string };
+  collection?: { title: string; displayName?: Record<string, string>; description: string; summary?: Record<string, string>; cover?: string; readme?: string; readmes?: Record<string, string> };
   skills?: CachedSkill[];
 }
 
@@ -114,6 +118,8 @@ interface CachedSkill {
   /** `assets/<sha256>.<ext>`, kept in `options.assets`. */
   cover?: string;
   motion?: string;
+  readme?: string;
+  readmes?: Record<string, string>;
   scripts: boolean;
   size: number;
   version: string;
@@ -223,11 +229,29 @@ export async function buildIndexV2(options: BuildOptionsV2): Promise<{ pointer: 
     await writeFile(path.join(options.out, "assets", name), bytes);
     return `assets/${name}`;
   };
+  const ownReadme = async (file: string): Promise<string | undefined> => {
+    const bytes = await readFile(path.join(options.root, ...file.split("/")));
+    if (!bytes.length || bytes.length > README_MAX_BYTES || bytes.includes(0)) return undefined;
+    const name = digestName(bytes, file);
+    await writeFile(path.join(options.out, "assets", name), bytes);
+    return `assets/${name}`;
+  };
+  const ownReadmes = async (folder: string, map: Record<string, string> | undefined): Promise<Record<string, string> | undefined> => {
+    if (!map) return undefined;
+    const out: Record<string, string> = {};
+    for (const [locale, file] of Object.entries(map)) {
+      const saved = await ownReadme(`${folder}/${file}`);
+      if (saved) out[locale] = saved;
+    }
+    return Object.keys(out).length ? out : undefined;
+  };
   for (const skill of repository.skills) {
     const id = official(skill.name);
     const packed = await packSkill(options.root, skill);
     await saveArchive(id, packed.archive, packed.version, packed.sha256);
     const motion = motionOf(skill);
+    const readme = skill.readme ? await ownReadme(`${skill.folder}/${skill.readme}`) : undefined;
+    const readmes = await ownReadmes(skill.folder, skill.readmes);
     skills.push({
       id,
       name: skill.name,
@@ -242,12 +266,16 @@ export async function buildIndexV2(options: BuildOptionsV2): Promise<{ pointer: 
       ...(skill.links.length ? { links: skill.links.map(official) } : {}),
       ...(skill.cover ? { cover: await ownAsset(`${skill.folder}/${skill.cover}`) } : {}),
       ...(motion ? { motion: await ownAsset(`${skill.folder}/${motion}`) } : {}),
+      ...(readme ? { readme } : {}),
+      ...(readmes ? { readmes } : {}),
       scripts: skill.files.some((file) => file.path.startsWith("scripts/")),
       size: skill.files.reduce((sum, file) => sum + file.size, 0),
       release: release(id, packed.version, packed.sha256, packed.archive.length),
     });
   }
   for (const collection of repository.collections) {
+    const readme = collection.readme ? await ownReadme(`${collection.folder}/${collection.readme}`) : undefined;
+    const readmes = await ownReadmes(collection.folder, collection.readmes);
     collections.push({
       id: official(collection.id),
       publisher: OFFICIAL_PUBLISHER,
@@ -257,6 +285,8 @@ export async function buildIndexV2(options: BuildOptionsV2): Promise<{ pointer: 
       description: collection.description,
       ...(collection.summary ? { summary: collection.summary } : {}),
       ...(collection.cover ? { cover: await ownAsset(`${collection.folder}/${collection.cover}`) } : {}),
+      ...(readme ? { readme } : {}),
+      ...(readmes ? { readmes } : {}),
       skills: collection.skills.map(official),
     });
   }
@@ -279,11 +309,22 @@ export async function buildIndexV2(options: BuildOptionsV2): Promise<{ pointer: 
         await copyFile(path.join(options.community!.assets, path.basename(asset)), path.join(options.out, "assets", path.basename(asset)));
         return asset;
       };
+      const copyAssetMap = async (assets: Record<string, string> | undefined): Promise<Record<string, string> | undefined> => {
+        if (!assets) return undefined;
+        const out: Record<string, string> = {};
+        for (const [locale, asset] of Object.entries(assets)) {
+          const copied = await copyAsset(asset);
+          if (copied) out[locale] = copied;
+        }
+        return Object.keys(out).length ? out : undefined;
+      };
       const listed: string[] = [];
       for (const skill of item.cached.skills ?? []) {
         if (item.blocked.has(skill.name) || item.blocked.has(`${skill.name}@${skill.version}`)) continue;
         const cover = await copyAsset(skill.cover);
         const motion = await copyAsset(skill.motion);
+        const readme = await copyAsset(skill.readme);
+        const readmes = await copyAssetMap(skill.readmes);
         const categories = (skill.declaredCategories ?? []).filter((category) => categoryIds.has(category));
         skills.push({
           id: id(skill.name),
@@ -299,6 +340,8 @@ export async function buildIndexV2(options: BuildOptionsV2): Promise<{ pointer: 
           ...(skill.links.length ? { links: skill.links.map(id) } : {}),
           ...(cover ? { cover } : {}),
           ...(motion ? { motion } : {}),
+          ...(readme ? { readme } : {}),
+          ...(readmes ? { readmes } : {}),
           scripts: skill.scripts,
           size: skill.size,
           release: release(id(skill.name), skill.version, skill.sha256, skill.archiveSize),
@@ -307,6 +350,8 @@ export async function buildIndexV2(options: BuildOptionsV2): Promise<{ pointer: 
       }
       if (collection && listed.length) {
         const cover = await copyAsset(item.cached.collection!.cover);
+        const readme = await copyAsset(item.cached.collection!.readme);
+        const readmes = await copyAssetMap(item.cached.collection!.readmes);
         collections.push({
           id: collection,
           publisher,
@@ -316,6 +361,8 @@ export async function buildIndexV2(options: BuildOptionsV2): Promise<{ pointer: 
           description: item.cached.collection!.description,
           ...(item.cached.collection!.summary ? { summary: item.cached.collection!.summary } : {}),
           ...(cover ? { cover } : {}),
+          ...(readme ? { readme } : {}),
+          ...(readmes ? { readmes } : {}),
           skills: listed,
         });
       }
@@ -473,14 +520,16 @@ async function readCommunity(
 
 const noCache = (): CachedRepository => ({ release: 0, tag: "", commit: "", checks: "" });
 
-/** Whether every archive and picture a cached verdict names is still kept. */
+/** Whether every archive, picture, and README a cached verdict names is still kept. */
 async function allKept(cached: CachedRepository, publisher: string, archives: string, assets: string): Promise<boolean> {
   for (const skill of cached.skills ?? []) {
     if (!await exists(path.join(archives, mirrorPathV2(`${publisher}/${skill.name}`, skill.version, skill.sha256)))) return false;
-    for (const asset of [skill.cover, skill.motion]) if (asset && !await exists(path.join(assets, path.basename(asset)))) return false;
+    for (const asset of [skill.cover, skill.motion, skill.readme, ...Object.values(skill.readmes ?? {})])
+      if (asset && !await exists(path.join(assets, path.basename(asset)))) return false;
   }
-  const cover = cached.collection?.cover;
-  return !cover || exists(path.join(assets, path.basename(cover)));
+  for (const asset of [cached.collection?.cover, cached.collection?.readme, ...Object.values(cached.collection?.readmes ?? {})])
+    if (asset && !await exists(path.join(assets, path.basename(asset)))) return false;
+  return true;
 }
 
 /** Reads one release: downloads its source, checks it, and packs each Skill. */
@@ -526,11 +575,29 @@ async function judge(
       await writeFile(path.join(community.assets, name), bytes);
       return `assets/${name}`;
     };
+    const readmeAsset = async (file: string): Promise<string | undefined> => {
+      const bytes = await readFile(path.join(root, ...file.split("/")));
+      if (!bytes.length || bytes.length > README_MAX_BYTES || bytes.includes(0)) return undefined;
+      const name = digestName(bytes, file);
+      await writeFile(path.join(community.assets, name), bytes);
+      return `assets/${name}`;
+    };
+    const readmeAssetMap = async (map: Record<string, string> | undefined, prefix = ""): Promise<Record<string, string> | undefined> => {
+      if (!map) return undefined;
+      const out: Record<string, string> = {};
+      for (const [locale, file] of Object.entries(map)) {
+        const saved = await readmeAsset(prefix ? `${prefix}/${file}` : file);
+        if (saved) out[locale] = saved;
+      }
+      return Object.keys(out).length ? out : undefined;
+    };
     const skills: CachedSkill[] = [];
     for (const skill of read.skills) {
       const packed = await packSkill(root, skill);
       await saveArchive(`${publisher}/${skill.name}`, packed.archive, packed.version, packed.sha256);
       const motion = motionOf(skill);
+      const readme = skill.readme ? await readmeAsset(`${skill.folder}/${skill.readme}`) : undefined;
+      const readmes = await readmeAssetMap(skill.readmes, skill.folder);
       skills.push({
         name: skill.name,
         ...(skill.displayName ? { displayName: skill.displayName } : {}),
@@ -541,6 +608,8 @@ async function judge(
         links: skill.links,
         ...(skill.cover ? { cover: await asset(`${skill.folder}/${skill.cover}`) } : {}),
         ...(motion ? { motion: await asset(`${skill.folder}/${motion}`) } : {}),
+        ...(readme ? { readme } : {}),
+        ...(readmes ? { readmes } : {}),
         scripts: skill.files.some((item) => item.path.startsWith("scripts/")),
         size: skill.files.reduce((sum, item) => sum + item.size, 0),
         version: packed.version,
@@ -548,6 +617,8 @@ async function judge(
         archiveSize: packed.archive.length,
       });
     }
+    const collectionReadme = read.collection?.readme ? await readmeAsset(read.collection.readme) : undefined;
+    const collectionReadmes = await readmeAssetMap(read.collection?.readmes);
     const collection = read.collection
       ? {
           title: read.collection.title,
@@ -555,6 +626,8 @@ async function judge(
           description: read.collection.description,
           ...(read.collection.summary ? { summary: read.collection.summary } : {}),
           ...(read.collection.cover ? { cover: await asset(read.collection.cover) } : {}),
+          ...(collectionReadme ? { readme: collectionReadme } : {}),
+          ...(collectionReadmes ? { readmes: collectionReadmes } : {}),
         }
       : undefined;
     return { ...base, commit, ...(read.leftOut.length ? { leftOut: read.leftOut } : {}), ...(collection ? { collection } : {}), skills };

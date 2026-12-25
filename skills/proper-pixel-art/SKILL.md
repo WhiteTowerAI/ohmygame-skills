@@ -4,7 +4,7 @@ description: "Fix messy AI-generated pseudo-pixel images/GIFs (uneven mixel grid
 license: MIT
 metadata:
   version: "2.0.0"
-  ohmygame-categories: pixel-art assets art-style
+  ohmygame-categories: assets art-style
   ohmygame-title: "Proper Pixel Art & Exact Grid Snapper"
   ohmygame-title-zh-CN: "AI 伪像素网格修复与精确控格"
   ohmygame-description: "Restore noisy/blurry AI pseudo-pixel art to crisp 1x pixel grids, or lock exact N×N dimensions via checkerboard reference canvases."

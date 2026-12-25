@@ -50,6 +50,9 @@ export const PROJECT_TYPES = ["general", "web-game", "asset-canvas", "godot-game
 /** A preview that moves, played on the Discover page when a card is hovered: kept small. */
 export const MOTION_MAX_BYTES = 4 * 1024 * 1024;
 
+/** Maximum size of a top-level README published to the market index's `assets/` folder. */
+export const README_MAX_BYTES = 256 * 1024;
+
 /** The file macOS leaves in folders; never part of a Skill. */
 export const IGNORED_FILES = new Set([".DS_Store"]);
 

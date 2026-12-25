@@ -97,8 +97,13 @@ if (options.v2Out) {
     const named = (url: string) => url.slice(options.mirror.length + 1);
     await prune(options.archives, new Set([...index.skills, ...v2.index.skills].map(({ release }) => named(release.url))));
     if (options.keep) {
-      const pictures = Object.values(cache).flatMap((item) => [item.collection?.cover, ...(item.skills ?? []).flatMap((skill) => [skill.cover, skill.motion])]);
-      await prune(options.keep, new Set(pictures.filter((file): file is string => Boolean(file)).map((file) => path.basename(file))));
+      const keptAssets = Object.values(cache).flatMap((item) => [
+        item.collection?.cover,
+        item.collection?.readme,
+        ...Object.values(item.collection?.readmes ?? {}),
+        ...(item.skills ?? []).flatMap((skill) => [skill.cover, skill.motion, skill.readme, ...Object.values(skill.readmes ?? {})]),
+      ]);
+      await prune(options.keep, new Set(keptAssets.filter((file): file is string => Boolean(file)).map((file) => path.basename(file))));
     }
   }
 }
