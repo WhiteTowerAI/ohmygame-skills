@@ -4,7 +4,7 @@ description: "Convert photographs, 3D renders, paintings, animated GIFs, or vide
 license: MIT
 metadata:
   version: "1.0.0"
-  ohmygame-categories: pixel-art art-style assets
+  ohmygame-categories: art-style assets
   ohmygame-title: "Image & Video to Pixel Art"
   ohmygame-title-zh-CN: "图片与视频抖动转像素风"
   ohmygame-description: "Turn images, 3D renders, GIFs, or video frame folders into retro pixel art with 16 dithering algorithms and 24 classic/Lospec palettes."

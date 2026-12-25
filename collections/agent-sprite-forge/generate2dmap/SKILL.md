@@ -4,7 +4,7 @@ description: Plan and build 2D game maps and scenes - top-down and side-scrollin
 license: MIT
 metadata:
   version: 1.0.0
-  ohmygame-categories: pixel-art assets levels
+  ohmygame-categories: assets levels
   ohmygame-title: Forge 2D Walkable Maps & HD-2D Stages
   ohmygame-title-zh-CN: 2D 可行走分层地图与 HD-2D 舞台
   ohmygame-description: Plan and build walkable 2D layered pixel maps, side-scrolling depth levels, and lit HD-2D battle stages with collision checks and Tiled, Godot 4, or LDtk export.

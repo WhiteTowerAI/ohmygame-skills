@@ -4,7 +4,7 @@ description: Make game-ready 2D characters, creatures, bosses with parts that br
 license: MIT AND Apache-2.0
 metadata:
   version: 1.0.0
-  ohmygame-categories: pixel-art assets
+  ohmygame-categories: assets
   ohmygame-title: Forge 2D Sprites, Bosses & Atlases
   ohmygame-title-zh-CN: 2D 角色、Boss 与道具图集生成
   ohmygame-description: Generate, chroma-key, slice, baseline-register, and package 2D characters, multi-part bosses, props, icons, and FX for Godot, Aseprite, Phaser, and PixiJS.

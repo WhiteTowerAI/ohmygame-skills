@@ -60,6 +60,8 @@ describe("readCommunityRepository", () => {
       description: "Hit feel and combos.",
       summary: { en: "Hit feel and combos.", "zh-CN": "打击感与连段。" },
       cover: "kit-abc/cover.png",
+      readme: "kit-abc/README.md",
+      readmes: { "zh-CN": "kit-abc/README.zh-CN.md" },
     });
     assert.deepEqual(read.skills.map(({ name, folder, links, displayName, summary }) => ({ name, folder, links, displayName, summary })), [
       { name: "combos", folder: "kit-abc/skills/combos", links: [], displayName: undefined, summary: undefined },
@@ -118,6 +120,8 @@ const release = (id: number, publishedAt: string, extra: Partial<FoundRelease> =
 async function official(): Promise<string> {
   return folder({
     "skills/pixel-art/SKILL.md": skillFile("pixel-art"),
+    "skills/pixel-art/README.md": "# Pixel Art\n\nOfficial guide.\n",
+    "skills/pixel-art/README.zh-CN.md": "# 像素美术\n\n官方中文指南。\n",
     "categories.json": JSON.stringify({ categories: [{ id: "assets", name: { en: "Assets", "zh-CN": "资产制作" } }], skills: { "pixel-art": ["assets"] } }),
   });
 }
@@ -153,6 +157,17 @@ describe("buildIndexV2", () => {
     assert.deepEqual(index.collections.map(({ id, title, displayName, summary, skills }) => ({ id, title, displayName, summary, skills })), [
       { id: "bob/fight-kit", title: "Fight kit", displayName: { en: "Fight kit", "zh-CN": "格斗套件" }, summary: { en: "Hits.", "zh-CN": "命中反馈。" }, skills: ["bob/hit", "bob/pixel-art"] },
     ]);
+    // Official Skill and community collection READMEs (default + localized) are emitted to `assets/<sha256>.md`.
+    const officialSkill = index.skills.find(({ id }) => id === "ohmygame/pixel-art")!;
+    assert.match(officialSkill.readme ?? "", /^assets\/[0-9a-f]{64}\.md$/);
+    assert.match(officialSkill.readmes?.["zh-CN"] ?? "", /^assets\/[0-9a-f]{64}\.md$/);
+    assert.equal(await readFile(path.join(work, "out", officialSkill.readme!), "utf8"), "# Pixel Art\n\nOfficial guide.\n");
+    assert.equal(await readFile(path.join(work, "out", officialSkill.readmes!["zh-CN"]!), "utf8"), "# 像素美术\n\n官方中文指南。\n");
+    const fightKit = index.collections.find(({ id }) => id === "bob/fight-kit")!;
+    assert.match(fightKit.readme ?? "", /^assets\/[0-9a-f]{64}\.md$/);
+    assert.match(fightKit.readmes?.["zh-CN"] ?? "", /^assets\/[0-9a-f]{64}\.md$/);
+    assert.equal(await readFile(path.join(work, "out", fightKit.readme!), "utf8"), "# Fight kit\n\nHits.\n");
+    assert.equal(await readFile(path.join(work, "out", fightKit.readmes!["zh-CN"]!), "utf8"), "# 格斗套件\n\n命中反馈。\n");
     assert.deepEqual(index.publishers, { ohmygame: {}, alice: { avatar: "https://avatars.githubusercontent.com/u/1?v=4" }, bob: {} });
     for (const skill of index.skills) {
       const signed = skill.release as SignedSkillReleaseV2;
@@ -204,6 +219,38 @@ describe("buildIndexV2", () => {
     assert.equal(fake.downloads.length, 1);
     assert.deepEqual(index.skills.filter(({ publisher }) => publisher === "gus").map(({ id }) => id), ["gus/c"]);
     assert.deepEqual((index as SkillIndexV2).collections.find(({ id }) => id === "gus/kit")?.skills, ["gus/c"]);
+
+    // Deleting a cached README from `keep/` invalidates `allKept` and triggers a clean re-judge.
+    const kitReadme = cache["gus/kit"]?.collection?.readme;
+    assert.ok(kitReadme);
+    await rm(path.join(keep, path.basename(kitReadme)));
+    await buildIndexV2({
+      root, out: path.join(first.work, "out3"), archives, mirror: "https://mirror.example/skills", key,
+      community: { github: fake.github, download: fake.download, unpack, cache, assets: keep, blocked: [] },
+    });
+    assert.equal(fake.downloads.length, 2);
+  });
+
+  it("emits community single-skill READMEs and skips oversized or binary READMEs", async () => {
+    const fake = fakeGitHub([
+      {
+        owner: "ida",
+        repo: "guide",
+        releases: [release(10, "2026-12-04T00:00:00Z")],
+        files: {
+          "SKILL.md": skillFile("guide"),
+          "README.md": "# Guide\n\nCommunity single-skill guide.\n",
+          "README.zh-CN.md": "# 指南\n\n社区单技能指南。\n",
+          "README.fr.md": "x".repeat(300 * 1024),
+        },
+      },
+    ]);
+    const { index, work } = await build(fake);
+    const guide = index.skills.find(({ id }) => id === "ida/guide")!;
+    assert.match(guide.readme ?? "", /^assets\/[0-9a-f]{64}\.md$/);
+    assert.match(guide.readmes?.["zh-CN"] ?? "", /^assets\/[0-9a-f]{64}\.md$/);
+    assert.equal(guide.readmes?.fr, undefined);
+    assert.equal(await readFile(path.join(work, "out", guide.readme!), "utf8"), "# Guide\n\nCommunity single-skill guide.\n");
   });
 });
 

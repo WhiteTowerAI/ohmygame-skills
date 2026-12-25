@@ -4,7 +4,7 @@ description: "Turn a reference image into rigged, animated pixel art step by ste
 license: MIT
 metadata:
   version: "1.0.0"
-  ohmygame-categories: pixel-art assets
+  ohmygame-categories: assets
   ohmygame-title: "Codixel Reference-to-Rigged Pixel Art"
   ohmygame-title-zh-CN: "Codixel 参考图转骨骼像素动画"
   ohmygame-description: "Turn a reference image into clean pixel art, rig articulated parts, and animate sprites or effects step by step with core/pixel.js."

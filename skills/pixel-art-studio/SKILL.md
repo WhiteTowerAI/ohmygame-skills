@@ -4,7 +4,7 @@ description: "Author pixel-art sprites, characters, 4-direction LPC sheets, tile
 license: MIT
 metadata:
   version: "1.0.0"
-  ohmygame-categories: pixel-art assets
+  ohmygame-categories: assets
   ohmygame-title: "Pixel Art Code Studio"
   ohmygame-title-zh-CN: "纯代码逐像素手绘工作室"
   ohmygame-description: "Author pixel-art sprites, 4-direction LPC sheets, tilesets, and animations directly via Python/Pillow scripts without Aseprite or diffusion models."

@@ -4,7 +4,7 @@ description: Explicit-only last resort. Draws game art from code, with no image 
 license: MIT
 metadata:
   version: 1.0.0
-  ohmygame-categories: pixel-art assets
+  ohmygame-categories: assets
   ohmygame-title: Forge Code-Drawn 2D & Autotiles
   ohmygame-title-zh-CN: 纯代码绘 2D 图标与自动拼接瓦片
   ohmygame-description: Explicit-only zero-model code renderer for PixelSpec sprites, portable SVG icons, seam-proven autotiles, and top-down collision layouts.
