@@ -7,6 +7,11 @@ on:
     # Driven every 15m via workflow_dispatch by ohmygame-index-scheduler; daily fallback only.
     - cron: "0 4 * * *"
   workflow_dispatch:
+    inputs:
+      force_upload:
+        description: "Upload to R2 even when index v1 and v2 content is unchanged"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -69,9 +74,12 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
           R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
           R2_BUCKET: ${{ vars.R2_BUCKET }}
           R2_SKILL_INDEX_PREFIX: ${{ vars.R2_SKILL_INDEX_PREFIX }}
+          FORCE_UPLOAD: ${{ inputs.force_upload == true }}
         run: |
           if node -e 'process.exit(require("./out/index.json").unsigned ? 0 : 1)'; then
             echo "::warning::The index is unsigned; it stays a workflow artifact"
@@ -87,37 +95,92 @@ jobs:
             /*|*/) echo "::error::R2_SKILL_INDEX_PREFIX must not start or end with a slash"; exit 1 ;;
           esac
           endpoint="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
-          latest=$(node -p 'require("./out/index.json").latest')
-          # Archives and pictures first, cached for good (their names carry their hashes),
+
+          index_changed() {
+            local version="$1"
+            local local_dir="$2"
+            if [ "$FORCE_UPLOAD" = "true" ]; then
+              return 0
+            fi
+            local tmp_ptr="/tmp/live-${version}-pointer.json"
+            local tmp_idx="/tmp/live-${version}-index.json"
+            local err_file="/tmp/live-${version}-err.log"
+            rm -f "$tmp_ptr" "$tmp_idx" "$err_file"
+            if ! aws s3 cp "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/$version/index.json" "$tmp_ptr" --endpoint-url "$endpoint" --only-show-errors 2>"$err_file"; then
+              echo "::notice::Could not read live $version/index.json ($(tr '\n' ' ' < "$err_file")); uploading $version"
+              return 0
+            fi
+            local remote_latest
+            remote_latest=$(node -e 'const p = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); if (typeof p.latest === "string" && /^index\.[0-9a-f]{64}\.json$/.test(p.latest)) process.stdout.write(p.latest); else process.exit(1);' "$tmp_ptr" 2>"$err_file") || {
+              echo "::notice::Live $version/index.json pointer invalid; uploading $version"
+              return 0
+            }
+            if ! aws s3 cp "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/$version/$remote_latest" "$tmp_idx" --endpoint-url "$endpoint" --only-show-errors 2>"$err_file"; then
+              echo "::notice::Could not read live $version/$remote_latest ($(tr '\n' ' ' < "$err_file")); uploading $version"
+              return 0
+            fi
+            local rc=0
+            ./node_modules/.bin/tsx src/publish-diff.ts "$local_dir" "$tmp_ptr" "$tmp_idx" || rc=$?
+            if [ "$rc" -eq 0 ]; then
+              return 1
+            elif [ "$rc" -ne 1 ]; then
+              echo "::warning::publish-diff for $version exited with $rc; uploading to be safe"
+            fi
+            return 0
+          }
+
+          v1_changed=false
+          v2_changed=false
+          if index_changed v1 out; then v1_changed=true; fi
+          if index_changed v2 out-v2; then v2_changed=true; fi
+
+          if [ "$v1_changed" = "false" ] && [ "$v2_changed" = "false" ]; then
+            echo "Index v1 and v2 content unchanged; skipping R2 upload."
+            exit 0
+          fi
+
+          sync_flags=(--endpoint-url "$endpoint")
+          if [ "$FORCE_UPLOAD" != "true" ]; then
+            sync_flags+=(--size-only)
+          fi
+
+          # Archives and assets first, cached for good (their names carry their hashes),
           # then the index, then the pointer, so no index names a file that isn't there.
-          # Nothing is deleted: an app may still hold an older index.
-          # With no Skills left there are no archives, and the empty index still replaces the old one.
-          mkdir -p archives/packages out/assets
+          mkdir -p archives/packages out/assets out-v2/assets
           aws s3 sync archives/packages "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/packages" \
-            --endpoint-url "$endpoint" --size-only --content-type application/zip \
+            "${sync_flags[@]}" --content-type application/zip \
             --cache-control "public, max-age=31536000, immutable"
-          aws s3 sync out/assets "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/v1/assets" \
-            --endpoint-url "$endpoint" --size-only \
-            --cache-control "public, max-age=31536000, immutable"
-          aws s3 cp "out/$latest" "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/v1/$latest" \
-            --endpoint-url "$endpoint" --content-type application/json \
-            --cache-control "public, max-age=31536000, immutable"
-          aws s3 cp out/index.json "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/v1/index.json" \
-            --endpoint-url "$endpoint" --content-type application/json \
-            --cache-control "public, max-age=60"
-          # Index v2, the same way. compat: v1 above is built for apps before index v2 until beta.7 and 2027-03-01.
-          latest_v2=$(node -p 'require("./out-v2/index.json").latest')
-          mkdir -p out-v2/assets
-          aws s3 sync out-v2/assets "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/v2/assets" \
-            --endpoint-url "$endpoint" --size-only --exclude "*.md" \
-            --cache-control "public, max-age=31536000, immutable"
-          aws s3 sync out-v2/assets "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/v2/assets" \
-            --endpoint-url "$endpoint" --size-only --exclude "*" --include "*.md" \
-            --content-type "text/markdown; charset=utf-8" \
-            --cache-control "public, max-age=31536000, immutable"
-          aws s3 cp "out-v2/$latest_v2" "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/v2/$latest_v2" \
-            --endpoint-url "$endpoint" --content-type application/json \
-            --cache-control "public, max-age=31536000, immutable"
-          aws s3 cp out-v2/index.json "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/v2/index.json" \
-            --endpoint-url "$endpoint" --content-type application/json \
-            --cache-control "public, max-age=60"
+          # compat: v1 below is built for apps before index v2 until beta.7 and 2027-03-01.
+          if [ "$v1_changed" = "true" ]; then
+            latest=$(node -p 'require("./out/index.json").latest')
+            aws s3 sync out/assets "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/v1/assets" \
+              "${sync_flags[@]}" \
+              --cache-control "public, max-age=31536000, immutable"
+            aws s3 cp "out/$latest" "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/v1/$latest" \
+              --endpoint-url "$endpoint" --content-type application/json \
+              --cache-control "public, max-age=31536000, immutable"
+            aws s3 cp out/index.json "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/v1/index.json" \
+              --endpoint-url "$endpoint" --content-type application/json \
+              --cache-control "public, max-age=60"
+          else
+            echo "Index v1 unchanged; skipping v1 upload."
+          fi
+
+          if [ "$v2_changed" = "true" ]; then
+            latest_v2=$(node -p 'require("./out-v2/index.json").latest')
+            aws s3 sync out-v2/assets "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/v2/assets" \
+              "${sync_flags[@]}" --exclude "*.md" \
+              --cache-control "public, max-age=31536000, immutable"
+            aws s3 sync out-v2/assets "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/v2/assets" \
+              "${sync_flags[@]}" --exclude "*" --include "*.md" \
+              --content-type "text/markdown; charset=utf-8" \
+              --cache-control "public, max-age=31536000, immutable"
+            aws s3 cp "out-v2/$latest_v2" "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/v2/$latest_v2" \
+              --endpoint-url "$endpoint" --content-type application/json \
+              --cache-control "public, max-age=31536000, immutable"
+            aws s3 cp out-v2/index.json "s3://$R2_BUCKET/$R2_SKILL_INDEX_PREFIX/v2/index.json" \
+              --endpoint-url "$endpoint" --content-type application/json \
+              --cache-control "public, max-age=60"
+          else
+            echo "Index v2 unchanged; skipping v2 upload."
+          fi

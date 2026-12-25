@@ -1,0 +1,68 @@
+name: R2 GC
+
+on:
+  schedule:
+    # Weekly Sunday 05:17 UTC — safe retention cleanup with 14d grace & 3 versions per Skill.
+    - cron: "17 5 * * 0"
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Actually delete expired objects (leave unchecked for dry-run preview)"
+        type: boolean
+        default: false
+      max_delete:
+        description: "Safety cap on objects deleted in one run (positive integer, default 500)"
+        type: string
+        default: "500"
+
+permissions:
+  contents: read
+
+# Share the concurrency group with Index so GC and index publishing never overlap on R2.
+concurrency:
+  group: index
+  cancel-in-progress: false
+
+jobs:
+  gc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Run R2 garbage collection
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          R2_SKILL_INDEX_PREFIX: ${{ vars.R2_SKILL_INDEX_PREFIX }}
+          APPLY_INPUT: ${{ github.event_name == 'schedule' || inputs.apply == true }}
+          MAX_DELETE: ${{ github.event_name == 'schedule' && '500' || inputs.max_delete }}
+        run: |
+          for name in R2_ACCOUNT_ID R2_BUCKET R2_SKILL_INDEX_PREFIX AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::warning::$name is not configured; skipping R2 GC"
+              exit 0
+            fi
+          done
+          if [ -z "$MAX_DELETE" ]; then
+            MAX_DELETE="500"
+          fi
+          case "$MAX_DELETE" in
+            *[!0-9]*|0) echo "::error::max_delete must be a positive integer (got '$MAX_DELETE')"; exit 1 ;;
+          esac
+          flags=(--max-delete "$MAX_DELETE")
+          if [ "$APPLY_INPUT" = "true" ]; then
+            flags+=(--apply)
+          else
+            flags+=(--dry-run)
+          fi
+          npm run gc -- "${flags[@]}"

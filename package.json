@@ -10,6 +10,7 @@
   "scripts": {
     "check": "tsx src/check.ts",
     "build": "tsx src/build-index.ts",
+    "gc": "tsx src/gc-r2.ts",
     "test": "tsx --test test/*.test.ts",
     "typecheck": "tsc --noEmit"
   },

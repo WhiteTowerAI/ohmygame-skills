@@ -22,6 +22,8 @@ export const SKILL_MAX_FILES = 5_000;
 
 /** `src/shared/skills.ts` `SKILL_COVER_FILE`. */
 export const COVER_FILE = /^cover\.(?:png|jpe?g|gif|webp|avif|svg)$/i;
+/** `packages/engine/src/skills/publish.ts` `COVER_MAX_BYTES`. */
+export const COVER_MAX_BYTES = 5 * 1024 * 1024;
 
 /** `src/shared/media-files.ts` `MEDIA_FILE_TYPES`: what the Skill page shows. */
 export const MEDIA_TYPES: Record<string, "image" | "audio" | "video" | "model"> = {

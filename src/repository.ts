@@ -15,6 +15,7 @@ import path from "node:path";
 import { parse as parseYaml } from "yaml";
 import {
   COVER_FILE,
+  COVER_MAX_BYTES,
   DESCRIPTION_MAX_LENGTH,
   DISPLAY_NAME_MAX_LENGTH,
   DROPPED_FOLDERS,
@@ -255,7 +256,8 @@ export async function readSkill(root: string, folder: string, collection: string
 async function listFiles(root: string, folder: string, problems: string[], leaveOut = false): Promise<SkillFile[]> {
   const files: SkillFile[] = [];
   const walk = async (relative: string) => {
-    for (const entry of await readdir(path.join(root, folder, relative), { withFileTypes: true })) {
+    const entries = (await readdir(path.join(root, folder, relative), { withFileTypes: true })).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    for (const entry of entries) {
       if (IGNORED_FILES.has(entry.name)) continue;
       const file = relative ? `${relative}/${entry.name}` : entry.name;
       if (leaveOut && (entry.name.startsWith(".") || DROPPED_FOLDERS.has(entry.name))) continue;
@@ -543,7 +545,13 @@ function readmeImage(text: string, files: SkillFile[]): string | undefined {
 }
 
 export async function checkPicture(root: string, file: string, problems: string[]): Promise<void> {
-  if (!isPicture(file, await readFile(path.join(root, ...file.split("/")))))
+  const full = path.join(root, ...file.split("/"));
+  const { size } = await lstat(full);
+  if (size > COVER_MAX_BYTES) {
+    problems.push(`${file}: cover is ${megabytesUp(size)}; a cover is at most ${megabytes(COVER_MAX_BYTES)}`);
+    return;
+  }
+  if (!isPicture(file, await readFile(full)))
     problems.push(`${file}: it isn't the picture its name says; save it as that format`);
 }
 
@@ -566,4 +574,9 @@ async function folders(at: string): Promise<string[]> {
 
 function megabytes(bytes: number): string {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+/** Rounds up to 0.1 MB so an over-limit file never displays as equal to the limit (e.g. 5.0 MB > 5.0 MB). */
+function megabytesUp(bytes: number): string {
+  return `${(Math.ceil((bytes / 1024 / 1024) * 10) / 10).toFixed(1)} MB`;
 }
