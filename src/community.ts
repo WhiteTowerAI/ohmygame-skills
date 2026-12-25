@@ -25,6 +25,10 @@ export interface CommunityCollection {
   summary?: Record<string, string>;
   /** Beside its README at the top, from the repository's root. */
   cover?: string;
+  /** Top-level `README.md`, from the repository's root. */
+  readme?: string;
+  /** Top-level localized `README.<locale>.md` files, from the repository's root. */
+  readmes?: Record<string, string>;
 }
 
 export interface CommunityRepository {
@@ -97,12 +101,17 @@ export async function readCommunityRepository(root: string, top: string, { repo,
     const localized = await readLocalizedReadmes(root, top, entries, { title, description: summaryText });
     const cover = entries.find((entry) => entry.isFile() && COVER_FILE.test(entry.name))?.name;
     if (cover) await checkPicture(root, `${top}/${cover}`, problems);
+    const localizedFiles = localized.files
+      ? Object.fromEntries(Object.entries(localized.files).map(([locale, file]) => [locale, `${top}/${file}`]))
+      : undefined;
     collection = {
       title,
       ...(localized.displayName ? { displayName: localized.displayName } : {}),
       description: summaryText,
       ...(localized.summary ? { summary: localized.summary } : {}),
       ...(cover ? { cover: `${top}/${cover}` } : {}),
+      ...(readme ? { readme: `${top}/${readme.name}` } : {}),
+      ...(localizedFiles ? { readmes: localizedFiles } : {}),
     };
   }
   if (folders.length && !skills.length && !problems.length) problems.push(`${top}: none of its Skills can be listed`);

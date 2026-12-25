@@ -62,7 +62,7 @@ describe("readRepository", () => {
       { name: "pixel-16", folder: "skills/pixel-16", collection: undefined, categories: ["assets"], cover: "cover.webp", readme: "README.md", links: [], projectTypes: ["web-game", "general"], displayName: { en: "Pixel 16", "zh-CN": "16 像素" }, summary: { "zh-CN": "用 16x16 网格绘制精灵。" } },
       { name: "third", folder: "collections/kit/third", collection: "kit", categories: ["assets"], cover: undefined, readme: undefined, links: [], projectTypes: undefined, displayName: undefined, summary: undefined },
     ]);
-    assert.deepEqual(collections, [{ id: "kit", title: "Kit", displayName: { en: "Kit", "zh-CN": "套件" }, description: "Two Skills that work together.", summary: { en: "Two Skills that work together.", "zh-CN": "互相配合的技能包。" }, folder: "collections/kit", cover: "cover.png", skills: ["helper", "lead", "third"] }]);
+    assert.deepEqual(collections, [{ id: "kit", title: "Kit", displayName: { en: "Kit", "zh-CN": "套件" }, description: "Two Skills that work together.", summary: { en: "Two Skills that work together.", "zh-CN": "互相配合的技能包。" }, folder: "collections/kit", cover: "cover.png", readme: "README.md", readmes: { "zh-CN": "README.zh-CN.md" }, skills: ["helper", "lead", "third"] }]);
   });
 
   it("names every problem the app would trip on, with its file", async () => {

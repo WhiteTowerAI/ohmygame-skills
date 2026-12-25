@@ -4,7 +4,7 @@ description: Turn one approved master still into a character's whole animated sp
 license: MIT
 metadata:
   version: 1.0.0
-  ohmygame-categories: pixel-art assets
+  ohmygame-categories: assets
   ohmygame-title: Forge Video to 2D Sprite Loops
   ohmygame-title-zh-CN: 视频转 2D 无缝循环序列帧
   ohmygame-description: Turn one approved master still and image-to-video clips into soft-matte keyed, registered, seamless looping 2D game sprite animations.

@@ -4,7 +4,7 @@ description: "Simulate and bake deterministic 2D pixel-art VFX (fire, explosions
 license: MIT
 metadata:
   version: "0.26.0"
-  ohmygame-categories: pixel-art assets feel
+  ohmygame-categories: assets feel
   ohmygame-title: "Pixelbolt JSON VFX & Sprite Baker"
   ohmygame-title-zh-CN: "Pixelbolt 像素特效与精灵烘焙引擎"
   ohmygame-description: "Simulate and bake 2D pixel-art fire, explosions, splashes, smoke, crystals, and sprites from JSON recipes via zero-dependency Node CLI."

@@ -54,6 +54,8 @@ export interface Skill {
   categories: string[];
   files: SkillFile[];
   readme?: string;
+  /** Optional localized top-level `README.<locale>.md` files inside the Skill's folder. */
+  readmes?: Record<string, string>;
   cover?: string;
   /** Other Skills in its collection that it links to, which must be installed with it. */
   links: string[];
@@ -79,6 +81,8 @@ export interface Collection {
   summary?: Record<string, string>;
   folder: string;
   cover?: string;
+  readme?: string;
+  readmes?: Record<string, string>;
   skills: string[];
 }
 
@@ -148,6 +152,8 @@ export async function readRepository(root: string, limits: Limits = DEFAULT_LIMI
       ...(localized.summary ? { summary: localized.summary } : {}),
       folder,
       ...(cover ? { cover } : {}),
+      ...(readme ? { readme: readme.name } : {}),
+      ...(localized.files ? { readmes: localized.files } : {}),
       skills: inside,
     });
   }
@@ -201,6 +207,12 @@ export async function readSkill(root: string, folder: string, collection: string
       problems.push(`${folder}/${file.path}: preview/ holds pictures, video, sound or .glb models the Skill page can show`);
   }
   const readme = files.find((file) => file.path === "README.md")?.path;
+  const localizedReadmes: Record<string, string> = {};
+  for (const file of files) {
+    if (file.path.includes("/")) continue;
+    const match = LOCALIZED_README.exec(file.path);
+    if (match) localizedReadmes[match[1]!] = file.path;
+  }
   // As the app picks it: cover.*, or else the first picture the README shows from the Skill's folder.
   const cover = files.find((file) => !file.path.includes("/") && COVER_FILE.test(file.path))?.path
     ?? (readme ? readmeImage(await readFile(at(readme), "utf8"), files) : undefined);
@@ -208,7 +220,7 @@ export async function readSkill(root: string, folder: string, collection: string
 
   const linkRoot = reading.linkRoot ?? (collection ? `collections/${collection}` : folder);
   const links = new Set<string>();
-  for (const file of ["SKILL.md", readme].filter((item): item is string => Boolean(item))) {
+  for (const file of ["SKILL.md", readme, ...Object.values(localizedReadmes)].filter((item): item is string => Boolean(item))) {
     const content = file === "SKILL.md" ? text : await readFile(at(file), "utf8");
     for (const target of await checkLinks(root, folder, linkRoot, file, content, problems)) {
       // A link out of the Skill's folder, which only a collection's Skill may have, is to a sibling:
@@ -232,6 +244,7 @@ export async function readSkill(root: string, folder: string, collection: string
     categories: [],
     files,
     ...(readme ? { readme } : {}),
+    ...(Object.keys(localizedReadmes).length ? { readmes: localizedReadmes } : {}),
     ...(cover ? { cover } : {}),
     links: [...links].sort(),
     ...(declaredCategories.length ? { declaredCategories } : {}),
@@ -332,21 +345,31 @@ function readLocalizedMetadata(
   return Object.keys(out).length ? out : undefined;
 }
 
-/** Reads optional `README.<locale>.md` siblings for a collection's localized title and summary. */
+/** Reads optional `README.<locale>.md` siblings for a collection's localized title, summary, and filenames. */
 export async function readLocalizedReadmes(
   root: string,
   folder: string,
   entries: readonly Dirent[],
   base: { title: string; description: string },
   strict?: { problems: string[]; checkLinksWithin: string },
-): Promise<{ displayName?: Record<string, string>; summary?: Record<string, string> }> {
+): Promise<{ displayName?: Record<string, string>; summary?: Record<string, string>; files?: Record<string, string> }> {
   const titles: Record<string, string> = {};
   const summaries: Record<string, string> = {};
+  const readmeFiles: Record<string, string> = {};
   const files = entries
     .filter((entry) => entry.isFile() && LOCALIZED_README.test(entry.name))
     .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  const seenLocales = new Map<string, string>();
   for (const entry of files) {
     const locale = LOCALIZED_README.exec(entry.name)![1]!;
+    const lowerLocale = locale.toLowerCase();
+    const other = seenLocales.get(lowerLocale);
+    if (other && strict) {
+      strict.problems.push(`${folder}/${entry.name}: ${other} has the same locale name but for case; they'd be one file on macOS and Windows`);
+      continue;
+    }
+    seenLocales.set(lowerLocale, entry.name);
+    readmeFiles[locale] = entry.name;
     const page = await readFile(path.join(root, ...folder.split("/"), entry.name), "utf8");
     if (strict) await checkLinks(root, folder, strict.checkLinksWithin, entry.name, page, strict.problems);
     const { title, description } = pageSummary(page);
@@ -357,6 +380,7 @@ export async function readLocalizedReadmes(
   return {
     ...(Object.keys(titles).length ? { displayName: { ...(base.title ? { en: base.title.slice(0, DISPLAY_NAME_MAX_LENGTH) } : {}), ...titles } } : {}),
     ...(Object.keys(summaries).length ? { summary: { ...(base.description ? { en: base.description.slice(0, SUMMARY_MAX_LENGTH) } : {}), ...summaries } } : {}),
+    ...(Object.keys(readmeFiles).length ? { files: readmeFiles } : {}),
   };
 }
 
