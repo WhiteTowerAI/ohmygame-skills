@@ -337,13 +337,16 @@ export async function buildIndexV2(options: BuildOptionsV2): Promise<{ pointer: 
   }
 
   const generatedAt = (options.now ?? new Date()).toISOString();
+  const sortedPublishers = Object.fromEntries(Object.entries(publishers).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
   const index: SkillIndexV2 = {
     schemaVersion: 2,
     generatedAt,
     ...(options.commit ? { commit: options.commit } : {}),
     categories: repository.categories,
-    publishers,
-    collections: collections.filter((collection) => collection.skills.length),
+    publishers: sortedPublishers,
+    collections: collections
+      .filter((collection) => collection.skills.length)
+      .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
     skills: skills.sort((a, b) => a.id.localeCompare(b.id)),
     rejected: rejected.sort((a, b) => a.repository.localeCompare(b.repository)),
   };

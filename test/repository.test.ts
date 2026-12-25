@@ -147,6 +147,21 @@ describe("readRepository", () => {
     // Links to the web and fenced code aren't checked; only a picture from the web is refused.
     assert.ok(!problems.some((problem) => /example\.com(?!\/a\.png)/.test(problem) || problem.includes("nowhere.png")), problems.join("\n"));
   });
+
+  it("allows covers up to COVER_MAX_BYTES and refuses larger ones", async () => {
+    const exactPng = Buffer.concat([PNG, Buffer.alloc(5 * 1024 * 1024 - PNG.length)]);
+    const overPng = Buffer.concat([PNG, Buffer.alloc(5 * 1024 * 1024 - PNG.length + 1)]);
+    const root = await make({
+      "skills/ok-cover/SKILL.md": skillFile("ok-cover"),
+      "skills/ok-cover/cover.png": exactPng,
+      "skills/huge-cover/SKILL.md": skillFile("huge-cover"),
+      "skills/huge-cover/cover.png": overPng,
+      "categories.json": categories({ "ok-cover": ["assets"], "huge-cover": ["assets"] }),
+    });
+    const { problems } = await readRepository(root);
+    assert.ok(!problems.some((p) => p.includes("ok-cover")), problems.join("\n"));
+    assert.ok(problems.some((p) => p.includes("skills/huge-cover/cover.png: cover is 5.1 MB; a cover is at most 5.0 MB")), problems.join("\n"));
+  });
 });
 
 describe("this repository", () => {
