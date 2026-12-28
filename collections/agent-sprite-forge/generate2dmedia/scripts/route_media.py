@@ -71,19 +71,20 @@ import generate_media  # noqa: E402
 import media_config  # noqa: E402
 import media_ledger  # noqa: E402
 import media_providers  # noqa: E402
+import omg_media  # noqa: E402
 
 FAKE_ENV = "FORGE_ROUTE_MEDIA_FAKE"
 NO_ROUTE_EXIT = 3
 FALLBACK = "codeart2d"
 API_ORDER = {kind: tuple(f"api:{name}" for name in media_providers.providers_for(kind)) for kind in media_providers.KINDS}
-ORDER = {"image": (*API_ORDER["image"], "local:codex-cli", "local:antigravity-cli", "local:grok-cli"),
-         "video": (*API_ORDER["video"], "local:grok-acp")}
+ORDER = {"image": (*API_ORDER["image"], "local:omg-cli", "local:codex-cli", "local:antigravity-cli", "local:grok-cli"),
+         "video": (*API_ORDER["video"], "local:omg-cli", "local:grok-acp")}
 ROUTE_CHOICES = {kind: ("auto", "api", "local", *(name.split(":", 1)[1] for name in ORDER[kind]))
                  for kind in media_providers.KINDS}
-LOCAL_REFERENCES = {"local:codex-cli": cli_media.MAX_IMAGE_REFERENCES,
+LOCAL_REFERENCES = {"local:omg-cli": omg_media.MAX_IMAGE_REFERENCES, "local:codex-cli": cli_media.MAX_IMAGE_REFERENCES,
                     "local:antigravity-cli": cli_media.MAX_IMAGE_REFERENCES, "local:grok-cli": 1}
 MAX_IMAGE_REFERENCES = max(16, *LOCAL_REFERENCES.values())
-LOCAL_CLI = {"codex-cli": "codex", "antigravity-cli": "agy", "grok-cli": "grok", "grok-acp": "grok"}
+LOCAL_CLI = {"omg-cli": "omg", "codex-cli": "codex", "antigravity-cli": "agy", "grok-cli": "grok", "grok-acp": "grok"}
 VIDEO_RESOLUTIONS = ("480p", "720p", "1080p")
 TIERS = media_providers.TIERS
 XAI_RATIOS = {"1:1": 1.0, "16:9": 16 / 9, "9:16": 9 / 16, "4:3": 4 / 3, "3:4": 3 / 4, "3:2": 3 / 2, "2:3": 2 / 3}
@@ -323,7 +324,8 @@ def unsupported_local(kind: str, candidate: Candidate, wanted: Wanted) -> str | 
 
 
 def resolve(kind: str, route: str = "auto", *, references: int | None = None, resolution: str = "720p",
-            last_frame: bool = False, settings: dict | None = None, wanted: Wanted | None = None) -> Resolution:
+            last_frame: bool = False, settings: dict | None = None, wanted: Wanted | None = None,
+            project_dir: str | os.PathLike = ".") -> Resolution:
     """The candidates for one request, in order, and why the others were skipped. Spawns nothing:
     a local route counts when its CLI's native executable is installed. ``wanted`` carries the real
     request; without it, ``references`` dummy references, ``resolution`` and ``last_frame`` describe one."""
@@ -335,7 +337,10 @@ def resolve(kind: str, route: str = "auto", *, references: int | None = None, re
         wanted = Wanted(references=[DUMMY_IMAGE] * count, resolution=resolution,
                         last_frame=DUMMY_IMAGE if last_frame else None)
     preferred, problems = media_config.provider_order(kind, settings)
-    order = requested_routes(kind, route, preferred)
+    effective_pref = list(preferred)
+    if not effective_pref and os.environ.get("OMG_CHAT", "").strip():
+        effective_pref = ["omg-cli"]
+    order = requested_routes(kind, route, effective_pref)
     candidates, skipped, clis = [], [], {}
     if problem and any(name.startswith("api:") for name in order):
         skipped.append(f"user config file ignored: {problem}")
@@ -365,13 +370,21 @@ def resolve(kind: str, route: str = "auto", *, references: int | None = None, re
                 continue
             cli = LOCAL_CLI[target]
             if cli not in clis:
-                clis[cli] = cli_media.resolve_route_cli(cli)
+                clis[cli] = omg_media.resolve_omg_cli() if cli == "omg" else cli_media.resolve_route_cli(cli)
             info = clis[cli].info
             if info.path is None or not clis[cli].prefix:
                 skipped.append(f"{name}: {cli_media.CLI_NAME[cli]} is not installed ({info.problem or 'not found'})")
                 continue
+            if target == "omg-cli" and omg_media.find_omg_project(project_dir) is None:
+                skipped.append(f"{name}: folder is not an OhMyGame project (no ohmygame.json; run 'omg init')")
+                continue
             candidate = Candidate(name, duration=wanted.duration)
             reason = unsupported_local(kind, candidate, wanted)
+            if not reason and target == "omg-cli":
+                try:
+                    media_config.omg_model(settings)
+                except ValueError as exc:
+                    reason = str(exc)
             if not reason and target == "antigravity-cli":  # the agent model it would be given must be usable
                 try:
                     media_config.agy_model(settings)
@@ -381,11 +394,12 @@ def resolve(kind: str, route: str = "auto", *, references: int | None = None, re
                 candidate.duration = cli_media.video_duration(wanted.duration)
                 if candidate.duration != wanted.duration:
                     candidate.notes.append(cli_media.duration_note(wanted.duration, candidate.duration))
-            if not reason and kind == "video" and wanted.last_frame is not None:
+            if not reason and kind == "video" and wanted.last_frame is not None and candidate.route == "local:grok-acp":
                 candidate.notes.append("the last frame is not pinned: Grok (local CLI) image_to_video takes the first "
                                        "frame only")
             if not reason and kind == "video" and wanted.keyframes:
-                candidate.notes.append("the keyframes are not sent: Grok (local CLI) takes the first frame only")
+                label = "OhMyGame (local CLI)" if target == "omg-cli" else "Grok (local CLI)"
+                candidate.notes.append(f"the keyframes are not sent: {label} takes the first frame only")
         if reason:
             skipped.append(f"{name}: {reason}")
             continue
@@ -537,6 +551,8 @@ def run_api(candidate: Candidate, args: argparse.Namespace, transport) -> dict:
 
 
 def run_local(candidate: Candidate, args: argparse.Namespace) -> dict:
+    if candidate.target == "omg-cli":
+        return omg_media.run_from_route(args)
     job_args = cli_media.build_parser(cli_media._ArgsParser).parse_args(local_argv(candidate, args))
     request = cli_media.build_request(job_args)
     cli = cli_media.resolve_route_cli(request.capability.cli)
@@ -608,12 +624,12 @@ def generate(args: argparse.Namespace, resolution: Resolution, transport=None) -
             result = {"status": "dry-run" if args.dry_run else "ok", "route": candidate.route}
             result.update({k: outcome[k] for k in ("artifact", "sha256") if k in outcome})
             result["estimateUsd"] = outcome["estimateUsd"]
-            result.update(kind=args.command, label=candidate.label, model=model_of(candidate, args))
+            result.update(kind=args.command, label=candidate.label, model=outcome.get("model") or model_of(candidate, args))
             result.update({k: outcome[k] for k in ("job", "verifiedBefore", "estimate", "command", "crop",
                                                    "conversationId", "agentModel") if k in outcome})
             if args.command == "video":
-                result["lastFrameUsed"] = candidate.pin  # false for Grok (local CLI): it takes the first frame only
-                used = candidate.duration or args.duration
+                result["lastFrameUsed"] = bool(outcome.get("lastFrameUsed", candidate.pin))
+                used = outcome.get("durationUsed") or candidate.duration or args.duration
                 result.update(durationRequested=args.duration, durationUsed=used)
                 if used != args.duration:
                     result["duration"] = used
@@ -705,6 +721,7 @@ def build_parser() -> argparse.ArgumentParser:
     resolve_cmd.add_argument("--resolution", choices=VIDEO_RESOLUTIONS, default="720p", help="video resolution")
     resolve_cmd.add_argument("--model", help="the API model to use")
     resolve_cmd.add_argument("--tier", choices=TIERS, default="standard", help="draft, standard (default) or hero")
+    resolve_cmd.add_argument("--project-dir", default=".", help="project root holding ohmygame.json / .forge/")
     return parser
 
 
@@ -742,6 +759,9 @@ def _known_model(kind: str, args: argparse.Namespace) -> None:
         return
     elif args.route in media_providers.ORDER:
         provider = args.route
+    elif args.route == "omg-cli":
+        raise RouteError(f"--model applies to the API routes; the OhMyGame (local CLI) model is "
+                         f"{media_config.OMG_MODEL_ENV} or models.{media_config.OMG_MODEL_SLOT} in the user config file")
     elif args.route == "antigravity-cli":
         raise RouteError(f"--model applies to the API routes; the Antigravity (local CLI) agent's model is "
                          f"{media_config.AGY_MODEL_ENV} or models.{media_config.AGY_MODEL_SLOT} in the user config file")
@@ -777,7 +797,7 @@ def main(argv: list | None = None, transport=None) -> int:
         if args.command == "resolve":
             count = (0 if kind == "image" else 1) if args.references is None else args.references
             base = dict(references=[DUMMY_IMAGE] * count, resolution=args.resolution, model=args.model, tier=args.tier)
-            found = resolve(kind, args.route, wanted=Wanted(**base))
+            found = resolve(kind, args.route, wanted=Wanted(**base), project_dir=args.project_dir)
             if not found.candidates:
                 emit(no_route(found))
                 return NO_ROUTE_EXIT
@@ -787,12 +807,12 @@ def main(argv: list | None = None, transport=None) -> int:
             if chosen.model:
                 result["model"] = chosen.model
             if kind == "video":
-                pinned = resolve(kind, args.route, wanted=Wanted(**base, last_frame=DUMMY_IMAGE))
+                pinned = resolve(kind, args.route, wanted=Wanted(**base, last_frame=DUMMY_IMAGE), project_dir=args.project_dir)
                 result["pinsLastFrame"] = bool(pinned.candidates) and pinned.candidates[0].pin
             emit(result)
             return 0
         args.wanted = wanted_of(args)
-        found = resolve(args.command, args.route, wanted=args.wanted)
+        found = resolve(args.command, args.route, wanted=args.wanted, project_dir=args.project_dir)
         if not found.candidates:
             emit(no_route(found))
             return NO_ROUTE_EXIT

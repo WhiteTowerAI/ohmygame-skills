@@ -62,12 +62,14 @@ MODEL_DEFAULTS = {
     "fal-image": "fal-ai/nano-banana-2/edit",
     "fal-video": "fal-ai/kling-video/v3/pro/image-to-video",
 }
-LOCAL_ROUTES = ("codex-cli", "antigravity-cli", "grok-cli", "grok-acp")
+LOCAL_ROUTES = ("omg-cli", "codex-cli", "antigravity-cli", "grok-cli", "grok-acp")
 MODEL_ID = re.compile(r"[A-Za-z0-9_.:/-]{1,160}")
 # The Antigravity (local CLI) agent's model, passed to agy as --model: an id from `agy models`, such as
 # gemini-4-neon-low. It must start with a letter or digit, so it can never be read as another option.
 AGY_MODEL_ENV = "FORGE_AGY_MODEL"
 AGY_MODEL_SLOT = "antigravity-cli"
+OMG_MODEL_ENV = "FORGE_OMG_MODEL"
+OMG_MODEL_SLOT = "omg-cli"
 CLI_MODEL_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:/-]{0,159}")
 
 
@@ -175,6 +177,25 @@ def agy_model(config: dict | None = None) -> tuple[str | None, str | None]:
     if not CLI_MODEL_ID.fullmatch(value):
         name = AGY_MODEL_ENV if where == "environment" else f"models.{AGY_MODEL_SLOT} in the user config file"
         raise ValueError(f"{name} must be a model id listed by agy models, such as gemini-4-neon-low")
+    return value, where
+
+
+
+def omg_model(config: dict | None = None) -> tuple[str | None, str | None]:
+    """(model, where) of the OhMyGame (local CLI) route: FORGE_OMG_MODEL ("environment"), else
+    "models": {"omg-cli": ...} in the user config file ("config"), else (None, None): omg gen then
+    uses the project's or computer's default model. Raises ValueError when invalid."""
+    value = _text(os.environ.get(OMG_MODEL_ENV))
+    where = "environment"
+    if not value:
+        models = _settings(config).get("models")
+        value = _text(models.get(OMG_MODEL_SLOT)) if isinstance(models, dict) else None
+        where = "config"
+    if not value:
+        return None, None
+    if not CLI_MODEL_ID.fullmatch(value):
+        name = OMG_MODEL_ENV if where == "environment" else f"models.{OMG_MODEL_SLOT} in the user config file"
+        raise ValueError(f"{name} must be a model id listed by omg models, such as ohmygame/gpt-image-1")
     return value, where
 
 

@@ -34,7 +34,6 @@ import time
 from urllib import error, parse, request
 import uuid
 
-from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
@@ -336,16 +335,75 @@ def _portable(path, base):
         return path.as_posix()
 
 
+
+def _stdlib_image_header(data: bytes) -> tuple[str, list[int], bool] | None:
+    """Pure-stdlib PNG / JPEG / WebP header reader -> (format, [w, h], has_alpha), for bare Python without Pillow."""
+    import struct
+    if len(data) >= 26 and data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR":
+        w, h, _depth, ctype = struct.unpack(">IIBB", data[16:26])
+        if w > 0 and h > 0 and b"IEND" in data[-64:]:
+            return "PNG", [int(w), int(h)], ctype in (4, 6) or b"tRNS" in data
+    if len(data) >= 4 and data[:2] == b"\xff\xd8":
+        i = 2
+        while i + 9 < len(data):
+            if data[i] != 0xFF:
+                i += 1
+                continue
+            while i < len(data) and data[i] == 0xFF:
+                i += 1
+            if i >= len(data):
+                break
+            marker = data[i]
+            i += 1
+            if marker in (0xD8, 0xD9) or 0xD0 <= marker <= 0xD7:
+                continue
+            if i + 2 > len(data):
+                break
+            seg_len = struct.unpack(">H", data[i:i + 2])[0]
+            if seg_len < 2 or i + seg_len > len(data):
+                break
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF) and seg_len >= 7:
+                h, w = struct.unpack(">HH", data[i + 3:i + 7])
+                if w > 0 and h > 0:
+                    return "JPEG", [int(w), int(h)], False
+            i += seg_len
+    if len(data) >= 30 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        chunk = data[12:16]
+        if chunk == b"VP8 " and len(data) >= 30 and data[23:26] == b"\x9d\x01\x2a":
+            w, h = struct.unpack("<HH", data[26:30])
+            return "WEBP", [int(w & 0x3FFF), int(h & 0x3FFF)], False
+        if chunk == b"VP8L" and len(data) >= 25 and data[20] == 0x2F:
+            bits = struct.unpack("<I", data[21:25])[0]
+            w = (bits & 0x3FFF) + 1
+            h = ((bits >> 14) & 0x3FFF) + 1
+            alpha = bool((bits >> 28) & 1)
+            return "WEBP", [int(w), int(h)], alpha
+        if chunk == b"VP8X" and len(data) >= 30:
+            flags = data[20]
+            w = int.from_bytes(data[24:27], "little") + 1
+            h = int.from_bytes(data[27:30], "little") + 1
+            return "WEBP", [int(w), int(h)], bool(flags & 0x10)
+    return None
+
+
 def inspect_image(path):
     path = Path(path)
     if path.stat().st_size > 20 * 1024 * 1024:
         raise MediaError("Reference exceeds this adapter's 20 MiB upload limit")
     data = path.read_bytes()
-    with Image.open(io.BytesIO(data)) as img:
-        fmt, size = img.format, list(img.size)
-        if fmt not in MIME:
-            raise MediaError("References must be PNG, JPEG or WebP")
-        img.verify()
+    try:
+        from PIL import Image  # noqa: PLC0415
+    except ImportError:
+        parsed = _stdlib_image_header(data)
+        if parsed is None or parsed[0] not in MIME:
+            raise MediaError("References must be PNG, JPEG or WebP") from None
+        fmt, size, _ = parsed
+    else:
+        with Image.open(io.BytesIO(data)) as img:
+            fmt, size = img.format, list(img.size)
+            if fmt not in MIME:
+                raise MediaError("References must be PNG, JPEG or WebP")
+            img.verify()
     return {"path": str(path.resolve()), "sha256": digest(data), "size": size,
             "mime": MIME[fmt], "bytes": len(data)}, data
 
@@ -599,6 +657,14 @@ class Transport:
 def _validate_artifact(content, kind):
     """Return (metadata, suffix) for returned media; writes nothing."""
     if kind == "image":
+        try:
+            from PIL import Image  # noqa: PLC0415
+        except ImportError:
+            parsed = _stdlib_image_header(content)
+            if parsed is None or parsed[0] not in EXT:
+                raise MediaError("Returned image failed format validation", code="bad_response") from None
+            fmt, size, has_alpha = parsed
+            return {"size": size, "format": fmt, "hasAlphaChannel": has_alpha}, EXT[fmt]
         try:
             with Image.open(io.BytesIO(content)) as img:
                 fmt = img.format

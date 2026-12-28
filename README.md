@@ -17,7 +17,7 @@ also be added from its folder with **Add** on the Skills page.
 | [Web Game Studio](collections/web-game-studio) | Ten Skills for browser games, from idea to playtest |
 | [Game Studio](collections/game-studio) | Three Skills for games in any engine |
 | [Realtime World & VFX Studio](collections/realtime-world-vfx) | Ten Skills for dynamic 2D/3D game weather, water optics, landscapes, WebGL2 shaders, procedural PBR materials and elemental combat VFX |
-| [Agent Sprite & Map Forge](collections/agent-sprite-forge) | Five Skills for 2D characters, multi-part bosses, image-to-video sprite loops, and walkable layered pixel maps or HD-2D stages exported to Tiled, Godot 4, LDtk, Phaser and Aseprite |
+| [Agent Sprite & Map Forge](collections/agent-sprite-forge) | Five Skills (`v1.1.2`) for 2D characters, image-painted moves, 8-dir walkers, 32-angle breakable props, image-to-video sprite loops, and walkable layered pixel maps or HD-2D stages wired natively to `omg gen` |
 | [Aseprite AI Artist](skills/aseprite-ai-artist) | Refine, shade, re-palette, rig, animate and critique existing or new pixel-art assets in live or headless Aseprite with 62 craft rulebooks |
 | [Pixel Art Style](skills/pixel-art-style) | Lock authentic sprite-sheet pixel-art palettes, snap grids with quantize_pixel_art.py, and enforce Nearest filtering and 9-slice HUDs |
 | [Pixelcore](skills/pixelcore) | Procedurally lit, layered pixel-art games, scenes and seamless loops on a zero-dependency WebGL2 2D deferred lighting engine (`v0.3.0`) |

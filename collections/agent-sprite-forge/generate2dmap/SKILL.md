@@ -3,19 +3,19 @@ name: generate2dmap
 description: Plan and build 2D game maps and scenes - top-down and side-scrolling levels, tilemaps, prop packs, parallax backgrounds, HD-2D plates; living maps from above with wind, water and lamps, side views with real depth and HD-2D battles on a lit stage (pictures, film, a page to play) - with collision and reachability checks, environment motion, a playable HTML preview and export to Tiled, Godot 4 or LDtk. Map art (terrain, tiles, props, plates, parallax layers) is image generation by default, through generate2dmedia route_media.py (the API when a key is configured, else the local Codex, Antigravity or Grok CLI); map data (layout, collision, exits, spawns) is written as data. Use for any map, level, room, scene, background, terrain or prop-kit request. Not for characters, creatures, items or FX (generate2dsprite), character animation (video2dsprite), code-drawn tiles or maps (codeart2d, only on request) or calling an image or video API by itself (generate2dmedia).
 license: MIT
 metadata:
-  version: 1.0.0
+  version: 1.1.2
   ohmygame-categories: assets levels
   ohmygame-title: Forge 2D Walkable Maps & HD-2D Stages
   ohmygame-title-zh-CN: 2D 可行走分层地图与 HD-2D 舞台
-  ohmygame-description: Plan and build walkable 2D layered pixel maps, side-scrolling depth levels, and lit HD-2D battle stages with collision checks and Tiled, Godot 4, or LDtk export.
-  ohmygame-description-zh-CN: 从路线草图构建带前后遮挡、碰撞检测与动态水光的 2D 可行走分层地图、横版景深关卡及 HD-2D 战斗舞台，直出 Tiled/Godot 4/LDtk。
+  ohmygame-description: Plan and build walkable 2D layered pixel maps, WebKit-safe side-scrolling depth levels, and lit HD-2D battle stages with collision checks and Tiled, Godot 4, or LDtk export.
+  ohmygame-description-zh-CN: 从路线草图构建带前后遮挡、8 方向角色挂载、碰撞校验与动态水光的 2D 可行走分层地图、iOS Safari 兼容横版景深关卡及 HD-2D 舞台，直出 Tiled/Godot 4/LDtk。
 ---
 
 # Generate 2D Map
 
-> **OhMyGame Native Host Routing**:
-> - Inside OhMyGame projects, generate terrain, prop packs, depth/light plates, and parallax art directly via **`omg gen image`** (and localized ambient motion via **`omg gen video`**) as your native host tools (`art_source: "host_image"`), then assemble, validate navigation/collision, and export to Tiled/Godot 4/LDtk using `python3` (if `numpy`+`Pillow` are present), `uv run --with numpy --with pillow python3` (if `uv` is on `PATH`), or auto-bootstrapped `/tmp/omg-py-venv` (`python3 -m venv /tmp/omg-py-venv && /tmp/omg-py-venv/bin/pip install -q numpy pillow`).
-> - **No-Blender Fallback for Stages**: Only the optional 3D-baked `hd2d_stage.py` / `side_view_bake.py` paths call Blender; if local Blender is not installed, automatically use the zero-Blender routes ([`hd2d-plates.md`](references/hd2d-plates.md), [`top-down.md`](references/top-down.md), [`side-scroll-scenes.md`](references/side-scroll-scenes.md), and `map_bundle.v2` Tiled/Godot/LDtk exporters) without halting.
+> **OhMyGame Native Host Routing (`v1.1.2`)**:
+> - Inside OhMyGame projects (`ohmygame.json`), `route_media.py` natively invokes **`omg gen image`** and **`omg gen video`** via **`local:omg-cli`** (prioritized automatically in `OMG_CHAT`, or pass `--route omg-cli`), then assembles, validates navigation/collision, and exports to Tiled/Godot 4/LDtk using `python3`, `uv run --with numpy --with pillow --with scipy python3`, or auto-bootstrapped `/tmp/omg-py-venv`.
+> - **No-Blender Fallback for Stages**: Only the optional 3D-baked `hd2d_stage.py` / `side_view_bake.py` paths call Blender; if local Blender is not installed, automatically use the zero-Blender routes ([`top-down.md`](references/top-down.md), [`hd2d-plates.md`](references/hd2d-plates.md), [`side-scroll-scenes.md`](references/side-scroll-scenes.md), and `map_bundle.v2` exporters) without halting.
 
 Build the smallest scene bundle the request needs, in the game's art, camera, renderer and data conventions.
 A background picture needs no game system; a playable map needs explicit geometry and data beyond a painting.

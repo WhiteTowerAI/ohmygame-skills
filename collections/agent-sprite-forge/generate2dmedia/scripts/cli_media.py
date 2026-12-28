@@ -191,7 +191,8 @@ ORDINALS = ("FIRST", "SECOND", "THIRD", "FOURTH", "FIFTH", "SIXTH", "SEVENTH", "
 
 AUTH_RE = re.compile(r"(?i)unauthori[sz]ed|unauthenticated|not (?:logged|signed) in|(?:log|sign) ?in (?:required|again)|"
                      r"please (?:log|sign) ?in|authentication (?:required|failed)|\b401\b|token (?:has )?expired")
-RATE_RE = re.compile(r"(?i)rate.?limit|quota|\b429\b|usage.?limit|insufficient|out of credits")
+RATE_RE = re.compile(r"(?i)rate.?limit|quota|\b429\b|usage.?limit|insufficient|out of credits|resource.?exhausted|"
+                     r"no capacity|at capacity|overloaded|\bHTTP 503\b")
 MODERATION_RE = re.compile(r"(?i)moderation|content.?policy|safety system|flagged")
 # The blob pattern stops at "/": a token or key is one run of these characters, while a long relative
 # path (a job folder in a DUPLICATE message) is several short runs and stays readable.
@@ -306,7 +307,7 @@ def _failure_message(code: str, cli: str, text: str = "") -> str:
     """A user-facing reason. An unclassified failure carries a short scrubbed tail of the CLI's
     own message: after a CLI update changes its flags this is the only clue."""
     known = {"AUTH_REQUIRED": f"the {CLI_NAME[cli]} is not signed in; {SIGN_IN[cli]}",
-             "RATE_LIMIT": f"the {CLI_NAME[cli]} reports a quota or rate limit",
+             "RATE_LIMIT": f"the {CLI_NAME[cli]} reports a quota or rate limit, or that nothing is free right now",
              "MODERATION": "the request was refused by the provider's content policy"}
     if code in known:
         return known[code]
@@ -376,13 +377,66 @@ def magic_format(data: bytes) -> tuple[str, str] | None:
     return None
 
 
+
+def _stdlib_image_header(data: bytes) -> tuple[str, list[int], bool] | None:
+    """Pure-stdlib PNG / JPEG / WebP header reader -> (format, [w, h], has_alpha), for bare Python without Pillow."""
+    import struct
+    if len(data) >= 26 and data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR":
+        w, h, _depth, ctype = struct.unpack(">IIBB", data[16:26])
+        if w > 0 and h > 0 and b"IEND" in data[-64:]:
+            return "PNG", [int(w), int(h)], ctype in (4, 6) or b"tRNS" in data
+    if len(data) >= 4 and data[:2] == b"\xff\xd8":
+        i = 2
+        while i + 9 < len(data):
+            if data[i] != 0xFF:
+                i += 1
+                continue
+            while i < len(data) and data[i] == 0xFF:
+                i += 1
+            if i >= len(data):
+                break
+            marker = data[i]
+            i += 1
+            if marker in (0xD8, 0xD9) or 0xD0 <= marker <= 0xD7:
+                continue
+            if i + 2 > len(data):
+                break
+            seg_len = struct.unpack(">H", data[i:i + 2])[0]
+            if seg_len < 2 or i + seg_len > len(data):
+                break
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF) and seg_len >= 7:
+                h, w = struct.unpack(">HH", data[i + 3:i + 7])
+                if w > 0 and h > 0:
+                    return "JPEG", [int(w), int(h)], False
+            i += seg_len
+    if len(data) >= 30 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        chunk = data[12:16]
+        if chunk == b"VP8 " and len(data) >= 30 and data[23:26] == b"\x9d\x01\x2a":
+            w, h = struct.unpack("<HH", data[26:30])
+            return "WEBP", [int(w & 0x3FFF), int(h & 0x3FFF)], False
+        if chunk == b"VP8L" and len(data) >= 25 and data[20] == 0x2F:
+            bits = struct.unpack("<I", data[21:25])[0]
+            w = (bits & 0x3FFF) + 1
+            h = ((bits >> 14) & 0x3FFF) + 1
+            alpha = bool((bits >> 28) & 1)
+            return "WEBP", [int(w), int(h)], alpha
+        if chunk == b"VP8X" and len(data) >= 30:
+            flags = data[20]
+            w = int.from_bytes(data[24:27], "little") + 1
+            h = int.from_bytes(data[27:30], "little") + 1
+            return "WEBP", [int(w), int(h)], bool(flags & 0x10)
+    return None
+
+
 def decode_image(data: bytes) -> dict:
-    """Decode-check an image with Pillow (a generate2dmedia dependency): format and size."""
+    """Decode-check an image with Pillow when installed, else stdlib header validation: format and size."""
     try:
         from PIL import Image  # noqa: PLC0415  (only image artifacts need it)
     except ImportError:
-        raise CliMediaError("ARTIFACT_INVALID", "Pillow is needed to verify images: python -m pip install "
-                            "\"Pillow>=10.1\"") from None
+        parsed = _stdlib_image_header(data)
+        if parsed is None:
+            raise CliMediaError("ARTIFACT_INVALID", "the image does not decode") from None
+        return {"format": parsed[0], "size": parsed[1]}
     try:
         with Image.open(io.BytesIO(data)) as image:
             fmt, size = image.format, list(image.size)
@@ -1200,6 +1254,7 @@ def drive_agy(cli: RouteCli, req: Request, run_dir: Path, state: RunState, persi
                 and conversation not in state.conversations:
             state.conversations.append(conversation)
             persist(conversations=list(state.conversations))
+            note_agy_conversation(run_dir, conversation)
 
     def on_line(text: str) -> None:
         event = _json_object(text)
@@ -1213,6 +1268,7 @@ def drive_agy(cli: RouteCli, req: Request, run_dir: Path, state: RunState, persi
             if state.cli_id is None:
                 state.cli_id = conversation
                 persist(conversationId=conversation)
+                note_agy_conversation(run_dir, conversation)
             init = event.get("init") if isinstance(event.get("init"), dict) else {}
             if isinstance(init.get("model"), str) and init["model"].strip():
                 state.model = scrub(init["model"], 80)
@@ -1497,21 +1553,51 @@ def _agy_missing(state: RunState, outside: bool) -> CliMediaError:
     return CliMediaError(classify_failure(state.final_text, fallback), message)
 
 
+def _agy_notes() -> Path:
+    return Path(tempfile.gettempdir()) / "forge-agy-runs"
+
+
+def _agy_note(run_dir: Path) -> str:
+    return sha256_bytes(os.path.normcase(os.path.abspath(run_dir)).encode("utf-8"))[:16]
+
+
+def note_agy_conversation(run_dir: Path, conversation: str) -> None:
+    """An empty file named after a conversation and the run that owns it: agy keeps the images of all its runs in one
+    place, and two runs at once must not take each other's. Notes of the day before yesterday go."""
+    folder = _agy_notes()
+    with contextlib.suppress(OSError):
+        folder.mkdir(exist_ok=True)
+        (folder / f"{conversation}.{_agy_note(run_dir)}").touch()
+        for old in folder.iterdir():
+            if time.time() - old.stat().st_mtime > 2 * 86400:
+                old.unlink()
+
+
+def strange_agy_conversations(run_dir: Path) -> set[str]:
+    """The conversations another run on this computer has noted as its own."""
+    with contextlib.suppress(OSError):
+        parts = [path.name.rpartition(".") for path in _agy_notes().iterdir()]
+        return {conversation for conversation, _, run in parts if run != _agy_note(run_dir)}
+    return set()
+
+
 def locate_agy(state: RunState, run_dir: Path, references: list[Path], reference_hashes: set,
                fresh_after: float) -> tuple[bytes, dict, str]:
     """The image of an agy run: the last fresh image file the agent's answer names (in AGY_HOME/brain/<conversation>/
     or the run folder, never a reference copy), else the newest image written after the run started at the top
-    level of the run's own brain/<conversation>/ folders, else of any brain/<conversation>/ folder. Then the scoped
-    checks of read_artifact. Returns (bytes, meta, how): how is answer, run-conversation or brain."""
+    level of the run's own brain/<conversation>/ folders, else of the only other brain/<conversation>/ folder with a
+    fresh image. The conversation of another run is never touched. Then the scoped checks of read_artifact. Returns
+    (bytes, meta, how): how is answer, run-conversation or brain."""
     copies = {os.path.normcase(os.path.abspath(path)) for path in references}
     chosen = how = None
     outside = False
+    strange = strange_agy_conversations(run_dir)
     for text in reversed(_agy_named(state.final_text)):
         path = Path(os.path.normpath(text.strip()))
         if not path.is_absolute() or os.path.normcase(str(path)) in copies:
             continue
         root = _agy_root(path, run_dir)
-        if root is None:
+        if root is None or path.parent.name in strange:
             outside = True
             continue
         try:
@@ -1526,9 +1612,13 @@ def locate_agy(state: RunState, run_dir: Path, references: list[Path], reference
         images = agy_images(fresh_after, own) if own else []
         how = "run-conversation"
         if not images:
-            images, how = agy_images(fresh_after), "brain"
+            images, how = [item for item in agy_images(fresh_after) if item[1].parent.name not in strange], "brain"
         if not images:
             raise _agy_missing(state, outside)
+        if (folders := len({path.parent for _, path in images})) > 1:
+            raise CliMediaError("ARTIFACT_COUNT", f"{folders} other Antigravity conversations saved an image during this run "
+                                "and its answer names none that is there: nobody can tell which one is this run's. Run it "
+                                "again while no other agy paints")
         chosen = (images[-1][1], agy_brain())
     path, root = chosen
     data, meta = read_artifact(path, root, "image", fresh_after)
@@ -1543,7 +1633,29 @@ def png_artifact(data: bytes, meta: dict) -> tuple[bytes, dict, dict | None]:
     kept byte for byte. Returns (bytes, meta, conversion record or None)."""
     if meta["format"] == "PNG":
         return data, meta, None
-    from PIL import Image, ImageOps  # noqa: PLC0415  (only image artifacts need it)
+    try:
+        from PIL import Image, ImageOps  # noqa: PLC0415  (only image artifacts need it)
+    except ImportError:
+        png_bytes = None
+        with tempfile.TemporaryDirectory(prefix="forge-png-") as tmp:
+            src = Path(tmp) / ("in" + meta.get("ext", ".jpg"))
+            dst = Path(tmp) / "out.png"
+            src.write_bytes(data)
+            sips = shutil.which("sips")
+            ffm = shutil.which("ffmpeg")
+            if sips:
+                subprocess.run([sips, "-s", "format", "png", str(src), "--out", str(dst)],
+                               capture_output=True, timeout=30, check=False)
+            if not dst.is_file() and ffm:
+                subprocess.run([ffm, "-y", "-i", str(src), str(dst)],
+                               capture_output=True, timeout=30, check=False)
+            if dst.is_file():
+                png_bytes = dst.read_bytes()
+        if not png_bytes or _stdlib_image_header(png_bytes) is None:
+            raise CliMediaError("ARTIFACT_INVALID", f"Pillow is needed to convert {meta['format']} to PNG") from None
+        converted = {"from": meta["format"], "to": "PNG", "sourceBytes": meta["bytes"], "sourceSize": meta.get("size")}
+        return png_bytes, {**meta, "format": "PNG", "ext": ".png", "bytes": len(png_bytes),
+                           "sha256": sha256_bytes(png_bytes), **decode_image(png_bytes)}, converted
     try:
         with Image.open(io.BytesIO(data)) as opened:
             opened.load()
