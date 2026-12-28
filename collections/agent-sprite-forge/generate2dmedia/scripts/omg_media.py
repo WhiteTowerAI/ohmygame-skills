@@ -15,10 +15,12 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import shutil
 import stat
 import subprocess
 import sys
+import tempfile
 import time
 import uuid
 
@@ -47,23 +49,28 @@ STANDARD_RATIOS = {
     "21:9": 21 / 9,
 }
 LAST_FRAME_KEYS = ("lastFrame", "last_frame", "endImage", "end_image", "tailImage", "tail_image")
+_SAFE_REF_NAME = re.compile(r"[^A-Za-z0-9._-]+")
+_TRANSIENT_STAGE_PART = re.compile(r"^\..*\.stage-[0-9a-f]{6,}$|^\.tmp(?:-|$)", re.IGNORECASE)
 
 
-def find_omg_project(start: str | os.PathLike = ".") -> Path | None:
-    """Walk up from ``start`` looking for ``ohmygame.json`` (regular file). Spawns nothing."""
-    try:
-        current = Path(start).resolve()
-    except OSError:
-        return None
-    if current.is_file():
-        current = current.parent
-    for folder in (current, *current.parents):
-        marker = folder / PROJECT_MARKER
+def find_omg_project(start: str | os.PathLike = ".", fallback: str | os.PathLike | None = None) -> Path | None:
+    """Walk up from ``start`` (then ``fallback`` if given) looking for ``ohmygame.json``. Spawns nothing."""
+    for candidate in (start, fallback):
+        if candidate is None:
+            continue
         try:
-            if marker.is_file() and not marker.is_symlink():
-                return folder
+            current = Path(candidate).resolve()
         except OSError:
             continue
+        if current.is_file():
+            current = current.parent
+        for folder in (current, *current.parents):
+            marker = folder / PROJECT_MARKER
+            try:
+                if marker.is_file() and not marker.is_symlink():
+                    return folder
+            except OSError:
+                continue
     return None
 
 
@@ -171,9 +178,16 @@ def _schema_choices(prop: object) -> list:
     return []
 
 
+def _accepts_images(model_info: dict, count: int) -> bool:
+    if count <= 0:
+        return True
+    limit = model_info.get("maxImages")
+    return not isinstance(limit, int) or limit >= count
+
+
 def probe_omg_model(prefix: list[str], project_root: Path, kind: str, explicit_model: str | None,
-                    timeout: float = 30.0) -> dict:
-    """Query ``omg models <kind> --json`` and return the selected model descriptor."""
+                    *, min_images: int = 0, timeout: float = 30.0) -> tuple[dict, bool, list[str]]:
+    """Query ``omg models <kind> --json`` -> (selected_model, send_model_flag, notes)."""
     code, payload, detail, timed_out = _run_omg([*prefix, "models", kind, "--json"], project_root, min(timeout, 45.0))
     if timed_out:
         raise cli_media.CliMediaError("SPAWN_FAILED", "omg models timed out while connecting to the OhMyGame engine")
@@ -202,8 +216,19 @@ def probe_omg_model(prefix: list[str], project_root: Path, kind: str, explicit_m
                 "TOOL_UNAVAILABLE",
                 f"OhMyGame has no {kind} model {explicit_model!r} (available: {names})",
             )
-        return exact
-    return next((m for m in models if m.get("default")), models[0])
+        return exact, True, []
+    default_model = next((m for m in models if m.get("default")), models[0])
+    if _accepts_images(default_model, min_images):
+        return default_model, False, []
+    capable = next((m for m in models if _accepts_images(m, min_images)), None)
+    if capable is not None:
+        max_default = default_model.get("maxImages", 0)
+        note = (
+            f"OhMyGame default model {default_model['name']} takes at most {max_default} reference "
+            f"image{'s' if max_default != 1 else ''}; switched to {capable['name']}"
+        )
+        return capable, True, [note]
+    return default_model, False, []
 
 
 def fit_aspect_ratio(size: str | None, settings: dict, has_references: bool, model_name: str) -> tuple[str | None, list[str]]:
@@ -234,12 +259,20 @@ def fit_aspect_ratio(size: str | None, settings: dict, has_references: bool, mod
     return best, notes
 
 
-def fit_video_params(duration: int, resolution: str, has_last_frame: bool, model_info: dict) -> tuple[dict, list[str]]:
-    """Fit video duration, resolution and last-frame support against ``model_info['settings']``."""
+def fit_video_params(duration: int, resolution: str, has_last_frame: bool, num_first_refs: int,
+                     model_info: dict) -> tuple[dict, list[str]]:
+    """Fit video duration, resolution, frame-reference mode, and last-frame pinning against ``model_info['settings']``."""
     settings = model_info.get("settings") if isinstance(model_info.get("settings"), dict) else {}
     model_name = model_info["name"]
     notes: list[str] = []
-    fitted: dict = {"durationUsed": duration, "sendSeconds": None, "sendResolution": None, "lastFrameKey": None}
+    fitted: dict = {
+        "durationUsed": duration,
+        "sendSeconds": None,
+        "sendResolution": None,
+        "imagesAs": None,
+        "lastFrameMode": None,
+        "lastFrameKey": None,
+    }
 
     if "seconds" in settings:
         sec_prop = settings.get("seconds")
@@ -274,28 +307,64 @@ def fit_video_params(duration: int, resolution: str, has_last_frame: bool, model
             else:
                 notes.append(f"{model_name} does not list resolution {resolution} ({', '.join(allowed)}); using default")
 
+    images_as_choices = [str(c) for c in _schema_choices(settings.get("imagesAs")) if isinstance(c, str)]
+    supports_frame_mode = "imagesAs" in settings and (not images_as_choices or "frame" in images_as_choices)
+    if supports_frame_mode and num_first_refs >= 1:
+        # OhMyGame custom video providers (Seedance, OpenRouter Video) treat images[] as first_frame/last_frame
+        # when imagesAs="frame", instead of style input_references.
+        fitted["imagesAs"] = "frame"
+
     if has_last_frame:
+        max_images = model_info.get("maxImages")
+        can_take_pair = not isinstance(max_images, int) or max_images >= (num_first_refs + 1)
         key = next((k for k in LAST_FRAME_KEYS if k in settings), None)
-        if key is not None:
+        if supports_frame_mode and can_take_pair:
+            fitted["lastFrameMode"] = "images_pair"
+            fitted["imagesAs"] = "frame"
+        elif key is not None:
+            fitted["lastFrameMode"] = "option_key"
             fitted["lastFrameKey"] = key
         else:
             notes.append(f"the last frame is not pinned: OhMyGame model {model_name} takes the first frame only")
     return fitted, notes
 
 
-def _stage_project_ref(src: Path, project_root: Path, temp_dir: Path, index: int) -> str:
-    """Return a project-relative POSIX path for ``src``, copying it under ``temp_dir`` if outside ``project_root``."""
+def _is_transient_in_project_path(rel: Path) -> bool:
+    """True when ``rel`` sits inside an ephemeral staging directory (e.g. ``.foo.stage-1a2b3c4d/``) that vanishes after the run."""
+    return any(_TRANSIENT_STAGE_PART.match(part) is not None for part in rel.parts[:-1])
+
+
+def _stage_project_ref(src: Path, ref_sha256: str, project_root: Path) -> str:
+    """Return a durable project-relative POSIX path for ``src``.
+
+    OhMyGame's ``omg gen`` registers every ``--images`` path on the project Canvas (``.ohmygame/assets.json``).
+    Files outside ``project_root`` or inside ephemeral ``.stage-*`` folders are stored content-addressed under
+    ``.ohmygame/media/forge-refs/<sha12>-<name>`` so Canvas nodes never hold broken dangling links.
+    """
     resolved_root = project_root.resolve()
     resolved_src = src.resolve()
     try:
         rel = resolved_src.relative_to(resolved_root)
-        return rel.as_posix()
+        if not _is_transient_in_project_path(rel):
+            return rel.as_posix()
     except ValueError:
-        temp_dir.mkdir(parents=True, exist_ok=True)
-        safe_name = f"ref-{index}-{src.name}"
-        staged = temp_dir / safe_name
-        shutil.copyfile(resolved_src, staged)
-        return staged.resolve().relative_to(resolved_root).as_posix()
+        pass
+    refs_dir = resolved_root / ".ohmygame" / "media" / "forge-refs"
+    refs_dir.mkdir(parents=True, exist_ok=True)
+    raw_name = _SAFE_REF_NAME.sub("-", src.name).strip("-.") or "ref.png"
+    if "." not in raw_name and src.suffix:
+        raw_name += src.suffix.lower()
+    staged = refs_dir / f"{ref_sha256[:12]}-{raw_name[:64]}"
+    if not staged.is_file():
+        fd, tmp_name = tempfile.mkstemp(prefix=f".{staged.name}.", suffix=".tmp", dir=str(refs_dir))
+        os.close(fd)
+        tmp_path = Path(tmp_name)
+        try:
+            shutil.copyfile(resolved_src, tmp_path)
+            os.replace(tmp_path, staged)
+        finally:
+            tmp_path.unlink(missing_ok=True)
+    return staged.resolve().relative_to(resolved_root).as_posix()
 
 
 def _inspect_generated_file(path: Path, project_root: Path, kind: str, ref_hashes: set[str]) -> tuple[bytes, dict, dict | None]:
@@ -362,18 +431,18 @@ def dry_run_plan(*, kind: str, cli: cli_media.RouteCli, project_root: Path, prom
                  duration: int, resolution: str, out_dir: Path, explicit_model: str | None,
                  input_warnings: list[str]) -> dict:
     """Return the dry-run plan without spawning ``omg`` or writing any file."""
-    cmd = [*cli.prefix, "gen", kind, f"<prompt:{Path(prompt_file).name}>"]
+    cmd = [*cli.prefix, "gen", kind, f"--prompt=<prompt:{Path(prompt_file).name}>"]
     if explicit_model:
-        cmd += ["--model", explicit_model]
+        cmd.append(f"--model={explicit_model}")
     if kind == "image" and size and size != "auto":
         with contextlib.suppress(Exception):
             w, h = (int(x) for x in size.split("x", 1))
             ratio = min(STANDARD_RATIOS, key=lambda r: abs(math.log((w / h) / STANDARD_RATIOS[r])))
-            cmd += ["--aspect-ratio", ratio]
+            cmd.append(f"--aspect-ratio={ratio}")
     if kind == "video":
-        cmd += ["--seconds", str(duration), "--resolution", resolution]
+        cmd += [f"--seconds={duration}", f"--resolution={resolution}"]
     for ref in references:
-        cmd += ["--images", Path(ref).name]
+        cmd.append(f"--images={Path(ref).name}")
     cmd += ["--yes", "--json"]
     notes = []
     if kind == "video" and last_frame is not None:
@@ -397,7 +466,7 @@ def execute_omg(*, kind: str, prompt_file: Path, references: list[Path], last_fr
     cli = resolve_omg_cli()
     if cli.info.path is None or not cli.prefix:
         raise cli_media.CliMediaError("NOT_INSTALLED", f"the OhMyGame CLI {cli.info.problem or 'is not installed'}")
-    project_root = find_omg_project(project_dir)
+    project_root = find_omg_project(project_dir, out_dir)
     if project_root is None:
         raise cli_media.CliMediaError(
             "TOOL_UNAVAILABLE",
@@ -421,7 +490,14 @@ def execute_omg(*, kind: str, prompt_file: Path, references: list[Path], last_fr
 
     limit_s = float(timeout if timeout is not None else (600.0 if kind == "video" else 300.0))
     version_text, version = forge_doctor.probe_version(cli.prefix, "omg")
-    model_info = probe_omg_model(cli.prefix, project_root, kind, explicit_model, timeout=min(limit_s, 45.0))
+    model_info, send_model_flag, probe_notes = probe_omg_model(
+        cli.prefix,
+        project_root,
+        kind,
+        explicit_model,
+        min_images=len(references),
+        timeout=min(limit_s, 45.0),
+    )
     model_name = model_info["name"]
     model_settings = model_info.get("settings") if isinstance(model_info.get("settings"), dict) else {}
 
@@ -430,23 +506,28 @@ def execute_omg(*, kind: str, prompt_file: Path, references: list[Path], last_fr
         limit_word = "no reference images" if max_images == 0 else f"at most {max_images} reference image{'s' if max_images != 1 else ''}"
         raise cli_media.CliMediaError("TOOL_UNAVAILABLE", f"OhMyGame model {model_name} takes {limit_word}")
 
-    notes: list[str] = []
+    notes: list[str] = list(probe_notes)
     aspect_ratio = None
     duration_used = duration
     send_seconds = None
     send_resolution = None
+    images_as_mode = None
+    last_frame_mode = None
     last_frame_key = None
     if kind == "image":
         aspect_ratio, ratio_notes = fit_aspect_ratio(size, model_settings, bool(references), model_name)
         notes.extend(ratio_notes)
     else:
-        fitted, video_notes = fit_video_params(duration, resolution, last_frame is not None, model_info)
+        fitted, video_notes = fit_video_params(duration, resolution, last_frame is not None, len(references), model_info)
         notes.extend(video_notes)
         duration_used = fitted["durationUsed"]
         send_seconds = fitted["sendSeconds"]
         send_resolution = fitted["sendResolution"]
+        images_as_mode = fitted["imagesAs"]
+        last_frame_mode = fitted["lastFrameMode"]
         last_frame_key = fitted["lastFrameKey"]
 
+    last_frame_pinned = bool(last_frame is not None and last_frame_mode is not None)
     tool_name = "image_to_video" if kind == "video" else "image_gen"
     capability = next(c for c in forge_doctor.CAPABILITIES if c.route == ROUTE and c.tool == tool_name)
     proofs, _ = forge_doctor.load_proofs(project_dir)
@@ -460,7 +541,7 @@ def execute_omg(*, kind: str, prompt_file: Path, references: list[Path], last_fr
         options_fp["duration"] = duration_used
         if send_resolution:
             options_fp["resolution"] = send_resolution
-        if last_frame_key:
+        if last_frame_pinned:
             options_fp["lastFramePinned"] = True
     if verification and version:
         options_fp["verifies"] = version
@@ -475,7 +556,7 @@ def execute_omg(*, kind: str, prompt_file: Path, references: list[Path], last_fr
         "promptSha256": prompt_sha,
     }
     ref_meta_list = [meta for meta, _ in ref_inspected]
-    if last_inspected is not None and last_frame_key:
+    if last_inspected is not None and last_frame_pinned:
         ref_meta_list.append(last_inspected[0])
     fingerprint = media_ledger.fingerprint(plan_for_fp, [m["sha256"] for m in ref_meta_list])
 
@@ -512,27 +593,40 @@ def execute_omg(*, kind: str, prompt_file: Path, references: list[Path], last_fr
     run_id = uuid.uuid4().hex
     started = datetime.now(timezone.utc)
     wall_t0 = time.perf_counter()
-    temp_refs_dir = project_root / ".ohmygame" / "tmp-forge-refs" / run_id
     outcome = "unknown"
     try:
-        staged_refs = [_stage_project_ref(Path(ref), project_root, temp_refs_dir, i) for i, ref in enumerate(references, 1)]
-        argv = [*cli.prefix, "gen", kind, prompt]
-        if explicit_model:
-            argv += ["--model", model_name]
+        staged_refs = [
+            _stage_project_ref(Path(ref), meta["sha256"], project_root)
+            for ref, (meta, _) in zip(references, ref_inspected)
+        ]
+        # Pass all values via inline `--flag=value` so `crates/omg/src/args.rs` never misinterprets
+        # prompts or file paths beginning with `--` as unknown CLI flags.
+        argv = [*cli.prefix, "gen", kind, f"--prompt={prompt}"]
+        if send_model_flag:
+            argv.append(f"--model={model_name}")
         if kind == "image" and aspect_ratio:
-            argv += ["--aspect-ratio", aspect_ratio]
+            argv.append(f"--aspect-ratio={aspect_ratio}")
         if kind == "video":
             if send_seconds is not None:
-                argv += ["--seconds", str(send_seconds)]
+                argv.append(f"--seconds={send_seconds}")
             if send_resolution is not None:
-                argv += ["--resolution", send_resolution]
+                argv.append(f"--resolution={send_resolution}")
         for rel_ref in staged_refs:
-            argv += ["--images", rel_ref]
-        if kind == "video" and last_frame is not None and last_frame_key:
-            staged_last = _stage_project_ref(Path(last_frame), project_root, temp_refs_dir, len(references) + 1)
-            argv += ["--options", json.dumps({last_frame_key: staged_last})]
+            argv.append(f"--images={rel_ref}")
+        extra_options: dict = {}
+        if kind == "video":
+            if images_as_mode:
+                extra_options["imagesAs"] = images_as_mode
+            if last_frame is not None and last_inspected is not None and last_frame_mode == "images_pair":
+                staged_last = _stage_project_ref(Path(last_frame), last_inspected[0]["sha256"], project_root)
+                argv.append(f"--images={staged_last}")
+            elif last_frame is not None and last_inspected is not None and last_frame_mode == "option_key" and last_frame_key:
+                staged_last = _stage_project_ref(Path(last_frame), last_inspected[0]["sha256"], project_root)
+                extra_options[last_frame_key] = staged_last
+        if extra_options:
+            argv.append(f"--options={json.dumps(extra_options, separators=(',', ':'))}")
         first_wait = min(limit_s, 110.0)
-        argv += ["--yes", "--wait", f"{first_wait:g}", "--json"]
+        argv += ["--yes", f"--wait={first_wait:g}", "--json"]
 
         deadline = wall_t0 + limit_s
         code, payload, detail, timed_out = _run_omg(argv, project_root, timeout=first_wait + 30.0)
@@ -545,7 +639,7 @@ def execute_omg(*, kind: str, prompt_file: Path, references: list[Path], last_fr
                 break
             chunk = min(remaining, 110.0)
             code, payload, detail, timed_out = _run_omg(
-                [*cli.prefix, "job", "wait", job_id, "--wait", f"{chunk:g}", "--json"],
+                [*cli.prefix, "job", "wait", job_id, f"--wait={chunk:g}", "--json"],
                 project_root,
                 timeout=chunk + 30.0,
             )
@@ -662,16 +756,13 @@ def execute_omg(*, kind: str, prompt_file: Path, references: list[Path], last_fr
             "verifiedBefore": verified_before,
             "notes": notes,
             "model": returned_model,
-            "lastFrameUsed": bool(last_frame is not None and last_frame_key),
+            "lastFrameUsed": last_frame_pinned,
             "durationUsed": duration_used,
         }
     except Exception:
         with contextlib.suppress(media_ledger.LedgerError, OSError):
             ledger.commit(reservation, status=outcome)
         raise
-    finally:
-        if temp_refs_dir.exists():
-            shutil.rmtree(temp_refs_dir, ignore_errors=True)
 
 
 def run_from_route(args: argparse.Namespace, settings: dict | None = None) -> dict:
@@ -680,7 +771,7 @@ def run_from_route(args: argparse.Namespace, settings: dict | None = None) -> di
     last_frame = Path(args.last_frame) if getattr(args, "last_frame", None) else None
     if args.dry_run:
         cli = resolve_omg_cli()
-        project_root = find_omg_project(args.project_dir) or Path(args.project_dir).resolve()
+        project_root = find_omg_project(args.project_dir, args.out_dir) or Path(args.project_dir).resolve()
         explicit_model = None
         with contextlib.suppress(ValueError):
             explicit_model, _ = media_config.omg_model(settings)
@@ -748,7 +839,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if not args.execute:
             cli = resolve_omg_cli()
-            root = find_omg_project(args.project_dir) or args.project_dir.resolve()
+            root = find_omg_project(args.project_dir, args.output_dir) or args.project_dir.resolve()
             explicit_model, _ = media_config.omg_model()
             plan = dry_run_plan(
                 kind=args.command,

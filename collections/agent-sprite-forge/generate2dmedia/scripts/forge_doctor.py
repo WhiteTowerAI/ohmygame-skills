@@ -433,13 +433,28 @@ def _user_home() -> Path:
     return Path(configured) if configured else Path.home()
 
 
+def _real_os_home() -> Path | None:
+    if os.name == "nt":
+        return None
+    with contextlib.suppress(Exception):
+        import pwd
+        return Path(pwd.getpwuid(os.getuid()).pw_dir)
+    return None
+
+
 def _omg_home_candidates() -> list[tuple[Path, str]]:
     home = _user_home()
     exe = "omg.exe" if os.name == "nt" else "omg"
     items: list[tuple[Path, str]] = [(home / ".local" / "bin" / exe, "home")]
     if sys.platform == "darwin":
-        apps = Path(os.environ.get("OMG_APPS_DIR", "").strip() or (home / "Applications"))
-        items.append((apps / "OhMyGame.app" / "Contents" / "MacOS" / "omg", "app"))
+        apps_env = os.environ.get("OMG_APPS_DIR", "").strip()
+        if apps_env:
+            items.append((Path(apps_env) / "OhMyGame.app" / "Contents" / "MacOS" / "omg", "app"))
+        else:
+            items.append((home / "Applications" / "OhMyGame.app" / "Contents" / "MacOS" / "omg", "app"))
+            real_home = _real_os_home()
+            if real_home is not None and home == real_home:
+                items.append((Path("/Applications/OhMyGame.app/Contents/MacOS/omg"), "app"))
     data_dir = Path(os.environ.get("OMG_INSTALL_DIR", "").strip() or (home / ".local" / "share" / "omg"))
     items.append((data_dir / "bin" / exe, "home"))
     if os.name == "nt":
@@ -472,6 +487,12 @@ def resolve_cli(cli: str) -> CliInfo:
         if path.is_file() and (is_native(path) or (cli == "omg" and (path.suffix.lower() == ".py" or os.access(path, os.X_OK)))):
             return CliInfo(cli, path=path, source="override")
         return CliInfo(cli, source="override", problem=f"{OVERRIDE_ENV[cli]} does not name a native executable")
+    if cli == "omg":
+        omg_cli_env = os.environ.get("OMG_CLI", "").strip()
+        if omg_cli_env:
+            path = Path(omg_cli_env).expanduser()
+            if path.is_file() and (is_native(path) or path.suffix.lower() == ".py" or os.access(path, os.X_OK)):
+                return CliInfo(cli, path=path, source="OMG_CLI")
     if cli == "grok":
         candidate = grok_home() / "bin" / ("grok.exe" if os.name == "nt" else "grok")
         if candidate.is_file() and is_native(candidate):
@@ -935,7 +956,7 @@ def evaluate_ladder(capability: Capability, info: CliInfo, auth: str | None, pro
     steps = []
     if info.path is not None:
         how = {"npm": "native binary behind the npm launcher", "home": "OhMyGame install folder" if info.cli == "omg" else "Grok install folder",
-               "app": "OhMyGame.app bundle", "override": OVERRIDE_ENV[info.cli], "PATH": "PATH"}.get(info.source, info.source)
+               "app": "OhMyGame.app bundle", "OMG_CLI": "OMG_CLI", "override": OVERRIDE_ENV[info.cli], "PATH": "PATH"}.get(info.source, info.source)
         steps.append({"step": "PRESENT", "status": "OK",
                       "detail": f"{info.version_text or 'version not read'} ({how}: {display_path(info.path)})"})
     else:

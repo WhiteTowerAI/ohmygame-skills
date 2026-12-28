@@ -325,7 +325,7 @@ def unsupported_local(kind: str, candidate: Candidate, wanted: Wanted) -> str | 
 
 def resolve(kind: str, route: str = "auto", *, references: int | None = None, resolution: str = "720p",
             last_frame: bool = False, settings: dict | None = None, wanted: Wanted | None = None,
-            project_dir: str | os.PathLike = ".") -> Resolution:
+            project_dir: str | os.PathLike = ".", out_dir: str | os.PathLike | None = None) -> Resolution:
     """The candidates for one request, in order, and why the others were skipped. Spawns nothing:
     a local route counts when its CLI's native executable is installed. ``wanted`` carries the real
     request; without it, ``references`` dummy references, ``resolution`` and ``last_frame`` describe one."""
@@ -375,7 +375,7 @@ def resolve(kind: str, route: str = "auto", *, references: int | None = None, re
             if info.path is None or not clis[cli].prefix:
                 skipped.append(f"{name}: {cli_media.CLI_NAME[cli]} is not installed ({info.problem or 'not found'})")
                 continue
-            if target == "omg-cli" and omg_media.find_omg_project(project_dir) is None:
+            if target == "omg-cli" and omg_media.find_omg_project(project_dir, out_dir) is None:
                 skipped.append(f"{name}: folder is not an OhMyGame project (no ohmygame.json; run 'omg init')")
                 continue
             candidate = Candidate(name, duration=wanted.duration)
@@ -812,7 +812,7 @@ def main(argv: list | None = None, transport=None) -> int:
             emit(result)
             return 0
         args.wanted = wanted_of(args)
-        found = resolve(args.command, args.route, wanted=args.wanted, project_dir=args.project_dir)
+        found = resolve(args.command, args.route, wanted=args.wanted, project_dir=args.project_dir, out_dir=args.out_dir)
         if not found.candidates:
             emit(no_route(found))
             return NO_ROUTE_EXIT
