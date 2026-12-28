@@ -68,7 +68,7 @@ import zlib
 TOOL_NAME = "forge_doctor"
 # The package release (D29). The doctor imports no sibling at start-up (it must report a damaged
 # install), so it carries the constant itself; a test keeps it equal to media_ledger's and forge_core's.
-FORGE_PACKAGE_VERSION = "1.0.0"
+FORGE_PACKAGE_VERSION = "1.1.2"
 TOOL_VERSION = FORGE_PACKAGE_VERSION
 DOCTOR_SCHEMA = "generate2dmedia.doctor.v1"
 PROOFS_SCHEMA = "generate2dmedia.route_proofs.v1"
@@ -122,12 +122,12 @@ GROK_ISOLATION = {
 # grok child. Every grok child therefore runs with HOME and USERPROFILE on an empty folder the Forge owns, GROK_HOME
 # on the real ~/.grok (its sign-in, sessions and skills) and git's global config kept (GIT_CONFIG_GLOBAL).
 ISOLATED_HOME_ENV = "FORGE_GROK_ISOLATED_HOME"   # override of the isolated home folder (tests, hosts)
-OVERRIDE_ENV = {"codex": "FORGE_CODEX_EXE", "grok": "FORGE_GROK_EXE", "agy": "FORGE_AGY_EXE"}
+OVERRIDE_ENV = {"omg": "FORGE_OMG_EXE", "codex": "FORGE_CODEX_EXE", "grok": "FORGE_GROK_EXE", "agy": "FORGE_AGY_EXE"}
 # The Antigravity CLI keeps its sign-in and settings in ~/.gemini; the Forge reads nothing there but the
 # image files in <agy home>/brain/<conversation>/ (cli_media.py), and this doctor reads nothing there at all.
 AGY_HOME_ENV = "FORGE_AGY_HOME"   # override of the agy home folder (tests, hosts)
-CLI_NAMES = {"codex": "Codex CLI", "agy": "Antigravity CLI", "grok": "Grok Build CLI"}
-SIGN_IN = {"codex": "sign in", "agy": "open agy once in your own terminal to sign in", "grok": "sign in"}
+CLI_NAMES = {"omg": "OhMyGame CLI", "codex": "Codex CLI", "agy": "Antigravity CLI", "grok": "Grok Build CLI"}
+SIGN_IN = {"omg": "sign in with 'omg account login' or configure a provider in OhMyGame", "codex": "sign in", "agy": "open agy once in your own terminal to sign in", "grok": "sign in"}
 NATIVE_MAGIC = (b"MZ", b"\x7fELF", b"\xfe\xed\xfa\xce", b"\xfe\xed\xfa\xcf", b"\xce\xfa\xed\xfe",
                 b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe")
 NPM_TARGETS = {
@@ -147,10 +147,10 @@ SKIP_FILES = frozenset({"Thumbs.db", "desktop.ini"})
 SKIP_SUFFIXES = frozenset({".pyc", ".pyo"})
 # User-facing route names (D22): one "Grok (local CLI)" route, one-shot mode for images and ACP mode for
 # video; the internal ids stay codex-cli, antigravity-cli, grok-cli and grok-acp.
-ROUTE_LABEL = {"codex-cli": "Codex (local CLI)", "antigravity-cli": "Antigravity (local CLI)",
+ROUTE_LABEL = {"omg-cli": "OhMyGame (local CLI)", "codex-cli": "Codex (local CLI)", "antigravity-cli": "Antigravity (local CLI)",
                "grok-cli": "Grok (local CLI, one-shot image mode)", "grok-acp": "Grok (local CLI, ACP video mode)"}
 # How the user signs a local route in, where it is not its CLI's login command (shown in ROUTES).
-ROUTE_SIGN_IN = {"antigravity-cli": "to sign in, open agy once in your own terminal"}
+ROUTE_SIGN_IN = {"omg-cli": "runs inside an OhMyGame project (ohmygame.json)", "antigravity-cli": "to sign in, open agy once in your own terminal"}
 API_LABEL = {"openai": "OpenAI API", "gemini": "Google Gemini API", "xai": "xAI API", "byteplus": "BytePlus ModelArk API",
              "fal": "fal.ai API"}
 API_KINDS = {"openai": ("image",), "gemini": ("image",), "xai": ("image", "video"), "byteplus": ("image", "video"),
@@ -164,10 +164,10 @@ API_ROLE = {"openai": "an image route (GPT Image)", "gemini": "an image route (G
 # reference edits only.
 ROUTE_NEEDS = (
     ("image", "image_gen", ("openai", "gemini", "xai", "byteplus"),
-     ("codex-cli:image_gen", "antigravity-cli:image_gen", "grok-cli:image_gen")),
+     ("omg-cli:image_gen", "codex-cli:image_gen", "antigravity-cli:image_gen", "grok-cli:image_gen")),
     ("image_edit", "image_edit", ("openai", "gemini", "xai", "byteplus", "fal"),
-     ("codex-cli:image_gen", "antigravity-cli:image_gen", "grok-cli:image_edit")),
-    ("video", "image_to_video", ("xai", "byteplus", "fal"), ("grok-acp:image_to_video",)),
+     ("omg-cli:image_gen", "codex-cli:image_gen", "antigravity-cli:image_gen", "grok-cli:image_edit")),
+    ("video", "image_to_video", ("xai", "byteplus", "fal"), ("omg-cli:image_to_video", "grok-acp:image_to_video")),
 )
 MODEL_SLOT = {(need, provider): f"{provider}-{'video' if need == 'video' else 'image'}"
               for need, _tool, providers, _local in ROUTE_NEEDS for provider in providers}
@@ -195,6 +195,8 @@ class Capability:
 # A proof is valid only for the recipe that produced it: cli_media.py bumps a recipe
 # id whenever its flags, prompts or verification rules change.
 CAPABILITIES = (
+    Capability("omg-cli", "omg", "image_gen", "image", "omg-gen-image/1"),
+    Capability("omg-cli", "omg", "image_to_video", "video", "omg-gen-video/1"),
     Capability("codex-cli", "codex", "image_gen", "image", "codex-exec-imagegen/1"),
     Capability("antigravity-cli", "agy", "image_gen", "image", "agy-stream-image/1"),
     Capability("grok-cli", "grok", "image_gen", "image", "grok-headless-image/1"),
@@ -425,6 +427,52 @@ def _npm_codex_native(shim: Path) -> Path | None:
     return None
 
 
+
+def _user_home() -> Path:
+    configured = os.environ.get("USERPROFILE" if os.name == "nt" else "HOME", "").strip()
+    return Path(configured) if configured else Path.home()
+
+
+def _real_os_home() -> Path | None:
+    if os.name == "nt":
+        return None
+    with contextlib.suppress(Exception):
+        import pwd
+        return Path(pwd.getpwuid(os.getuid()).pw_dir)
+    return None
+
+
+def _omg_home_candidates() -> list[tuple[Path, str]]:
+    home = _user_home()
+    exe = "omg.exe" if os.name == "nt" else "omg"
+    items: list[tuple[Path, str]] = [(home / ".local" / "bin" / exe, "home")]
+    if sys.platform == "darwin":
+        apps_env = os.environ.get("OMG_APPS_DIR", "").strip()
+        if apps_env:
+            items.append((Path(apps_env) / "OhMyGame.app" / "Contents" / "MacOS" / "omg", "app"))
+        else:
+            items.append((home / "Applications" / "OhMyGame.app" / "Contents" / "MacOS" / "omg", "app"))
+            real_home = _real_os_home()
+            if real_home is not None and home == real_home:
+                items.append((Path("/Applications/OhMyGame.app/Contents/MacOS/omg"), "app"))
+    data_dir = Path(os.environ.get("OMG_INSTALL_DIR", "").strip() or (home / ".local" / "share" / "omg"))
+    items.append((data_dir / "bin" / exe, "home"))
+    if os.name == "nt":
+        local_app = Path(os.environ.get("LOCALAPPDATA", "").strip() or (home / "AppData" / "Local"))
+        items.append((local_app / "OhMyGame" / "bin" / "omg.exe", "home"))
+    return items
+
+
+def has_omg_project(start: str | os.PathLike = ".") -> bool:
+    try:
+        cur = Path(start).resolve()
+    except OSError:
+        return False
+    if cur.is_file():
+        cur = cur.parent
+    return any((folder / "ohmygame.json").is_file() for folder in (cur, *cur.parents))
+
+
 def resolve_cli(cli: str) -> CliInfo:
     """Find the native executable of ``codex``, ``agy`` or ``grok`` without running anything.
 
@@ -436,9 +484,15 @@ def resolve_cli(cli: str) -> CliInfo:
     override = os.environ.get(OVERRIDE_ENV[cli], "").strip()
     if override:
         path = Path(override).expanduser()
-        if path.is_file() and is_native(path):
+        if path.is_file() and (is_native(path) or (cli == "omg" and (path.suffix.lower() == ".py" or os.access(path, os.X_OK)))):
             return CliInfo(cli, path=path, source="override")
         return CliInfo(cli, source="override", problem=f"{OVERRIDE_ENV[cli]} does not name a native executable")
+    if cli == "omg":
+        omg_cli_env = os.environ.get("OMG_CLI", "").strip()
+        if omg_cli_env:
+            path = Path(omg_cli_env).expanduser()
+            if path.is_file() and (is_native(path) or path.suffix.lower() == ".py" or os.access(path, os.X_OK)):
+                return CliInfo(cli, path=path, source="OMG_CLI")
     if cli == "grok":
         candidate = grok_home() / "bin" / ("grok.exe" if os.name == "nt" else "grok")
         if candidate.is_file() and is_native(candidate):
@@ -452,10 +506,15 @@ def resolve_cli(cli: str) -> CliInfo:
             native = _npm_codex_native(candidate)
             if native is not None:
                 return CliInfo(cli, path=native, shim=candidate, source="npm")
+    if cli == "omg":
+        for candidate, source in _omg_home_candidates():
+            if candidate.is_file() and is_native(candidate):
+                return CliInfo(cli, path=candidate, source=source)
     if shim is not None:
         return CliInfo(cli, shim=shim, source="PATH",
                        problem="only a script launcher was found on PATH; its native binary is missing")
-    return CliInfo(cli, problem="not found on PATH" + (" or in $GROK_HOME/bin" if cli == "grok" else ""))
+    suffix = " or in $GROK_HOME/bin" if cli == "grok" else (" or ~/.local/bin" if cli == "omg" else "")
+    return CliInfo(cli, problem="not found on PATH" + suffix)
 
 
 def package_version(info: CliInfo) -> str | None:
@@ -477,7 +536,8 @@ def package_version(info: CliInfo) -> str | None:
 
 def probe_version(argv: list[str], cli: str, *, timeout: float = VERSION_TIMEOUT) -> tuple[str | None, str | None]:
     """Run ``<cli> --version`` (local; never a network call) -> (first line, bare version)."""
-    result = run_quiet([*argv, "--version"], timeout=timeout, env=isolated_env(cli, create_home=False))
+    cmd = [sys.executable, *argv] if (len(argv) == 1 and argv[0].lower().endswith(".py")) else list(argv)
+    result = run_quiet([*cmd, "--version"], timeout=timeout, env=isolated_env(cli, create_home=False))
     if result is None or result.returncode != 0:
         return None, None
     lines = [line.strip() for line in (result.stdout or result.stderr or "").splitlines() if line.strip()]
@@ -836,6 +896,10 @@ def api_key_state() -> tuple[dict, dict, Check, dict]:
             models["antigravity-cli"], agy_problem = media_config.agy_model(settings)[0], None
         except ValueError as exc:
             agy_problem = str(exc)
+        try:
+            models["omg-cli"], omg_problem = media_config.omg_model(settings)[0], None
+        except ValueError as exc:
+            omg_problem = str(exc)
         preference = {kind: media_config.provider_order(kind, settings) for kind in ("image", "video")}
         loose = media_config.loose_permissions(path)
     except Exception as exc:  # noqa: BLE001  (a diagnostic must not crash on a damaged sibling)
@@ -848,7 +912,7 @@ def api_key_state() -> tuple[dict, dict, Check, dict]:
                                                                                     "preference": {}}
     extra = {"variables": variables, "preference": {kind: names for kind, (names, _) in preference.items() if names},
              "problems": sorted({p for _, problems in preference.values() for p in problems}),
-             "agyModelProblem": agy_problem}
+             "agyModelProblem": agy_problem, "omgModelProblem": omg_problem}
     where = display_path(path)
     if problem:
         check = Check("media.config", "WARN", f"{where}: {problem}; keys in it are ignored",
@@ -860,7 +924,7 @@ def api_key_state() -> tuple[dict, dict, Check, dict]:
         check = Check("media.config", "WARN", f"{where} can be read by other users", f"chmod 600 {where}")
     elif extra["problems"]:
         check = Check("media.config", "WARN", f"{where}: " + "; ".join(extra["problems"]),
-                      "use provider names (openai, gemini, xai, byteplus, fal) or local routes (codex-cli, "
+                      "use provider names (openai, gemini, xai, byteplus, fal) or local routes (omg-cli, codex-cli, "
                       "antigravity-cli, grok-cli, grok-acp) in providers.order")
     else:
         check = Check("media.config", "OK", f"user config file {where} (key values are never shown)")
@@ -891,8 +955,8 @@ def evaluate_ladder(capability: Capability, info: CliInfo, auth: str | None, pro
     best, newest = find_proof(proofs, capability, info.version)
     steps = []
     if info.path is not None:
-        how = {"npm": "native binary behind the npm launcher", "home": "Grok install folder",
-               "override": OVERRIDE_ENV[info.cli], "PATH": "PATH"}.get(info.source, info.source)
+        how = {"npm": "native binary behind the npm launcher", "home": "OhMyGame install folder" if info.cli == "omg" else "Grok install folder",
+               "app": "OhMyGame.app bundle", "OMG_CLI": "OMG_CLI", "override": OVERRIDE_ENV[info.cli], "PATH": "PATH"}.get(info.source, info.source)
         steps.append({"step": "PRESENT", "status": "OK",
                       "detail": f"{info.version_text or 'version not read'} ({how}: {display_path(info.path)})"})
     else:
@@ -902,7 +966,7 @@ def evaluate_ladder(capability: Capability, info: CliInfo, auth: str | None, pro
                       else f"reinstall the {info.cli} CLI so its native binary is present"})
     present = info.path is not None
     implied = best is not None
-    unchecked = {"codex": " (--probe-auth reads it)", "grok": "; Grok has no read-only status command",
+    unchecked = {"omg": "; OhMyGame checks models per project via omg models", "codex": " (--probe-auth reads it)", "grok": "; Grok has no read-only status command",
                  "agy": "; the Antigravity CLI has no local status command (open agy once to sign in)"}
     if auth in (None, "unknown"):
         steps.append({"step": "AUTH_MODE", "status": "OK" if implied else "UNKNOWN",
@@ -958,7 +1022,8 @@ def _option(route: str, status: str, detail: str, **extra) -> dict:
 
 
 def plan_routes(host: list[str], declared: bool, keys: dict, ladders: dict, ffmpeg: dict, deps: dict,
-                skills_root: Path, models: dict | None = None, preference: dict | None = None) -> tuple[dict, dict]:
+                skills_root: Path, models: dict | None = None, preference: dict | None = None,
+                *, omg_project: bool = True) -> tuple[dict, dict]:
     """(routes, routeOrder) in the owner's order (2026-10-06), the order route_media.py uses: the API when a
     key is configured (the key is the owner's consent), then local: the calling agent's own media tool, then
     the user's signed-in Codex, Antigravity and Grok CLIs (installed natively; the first successful run records
@@ -991,6 +1056,11 @@ def plan_routes(host: list[str], declared: bool, keys: dict, ladders: dict, ffmp
             if ladder is None or ladder["level"] is None:
                 continue
             route, label = ladder["route"], ROUTE_LABEL[ladder["route"]]
+            if route == "omg-cli" and not omg_project:
+                options.append(_option(f"local:{route}", "blocked", f"{label}: folder is not an OhMyGame project "
+                                       "(run 'omg init' to create ohmygame.json)",
+                                       consent="quota", level=ladder["level"], label=label, verified=False))
+                continue
             if ladder["blocked"]:
                 options.append(_option(f"local:{route}", "blocked", f"{label}: its sign-in mode cannot run it "
                                        "(run its login command and choose the subscription sign-in)",
@@ -1006,7 +1076,9 @@ def plan_routes(host: list[str], declared: bool, keys: dict, ladders: dict, ffmp
                 detail += f"; {ROUTE_SIGN_IN[route]}"
             options.append(_option(f"local:{route}", "ready", detail, consent="quota", level=ladder["level"],
                                    label=label, verified=verified, **extra))
-        wanted = preference.get("video" if need == "video" else "image") or []
+        wanted = list(preference.get("video" if need == "video" else "image") or [])
+        if not wanted and os.environ.get("OMG_CHAT", "").strip():
+            wanted = ["omg-cli"]
         first = [o for name in wanted for o in options if o["route"].split(":", 1)[-1] == name]
         options = first + [o for o in options if o not in first]
         ready = [o for o in options if o["status"] == "ready"]
@@ -1051,7 +1123,7 @@ def diagnose(*, host_tools: str | None = None, project_dir: str | os.PathLike = 
     project = Path(project_dir)
     root = (skills_root or Path(__file__).resolve().parents[2]).resolve()
     declared, host, unrecognised = parse_host_tools(host_tools)
-    infos = {cli: resolve_cli(cli) for cli in ("codex", "agy", "grok")}
+    infos = {cli: resolve_cli(cli) for cli in ("omg", "codex", "agy", "grok")}
     with ThreadPoolExecutor(max_workers=5) as pool:
         ffmpeg_future = pool.submit(ffmpeg_probe) if run_versions else None
         version_futures = {cli: pool.submit(probe_version, [str(info.path)], cli)
@@ -1094,6 +1166,10 @@ def diagnose(*, host_tools: str | None = None, project_dir: str | os.PathLike = 
         checks.append(Check("media.agy-model", "WARN", key_extra["agyModelProblem"],
                             "set FORGE_AGY_MODEL (or models.antigravity-cli in the user config file) to a model id "
                             "from agy models, or remove it to use agy's own default"))
+    if key_extra.get("omgModelProblem"):
+        checks.append(Check("media.omg-model", "WARN", key_extra["omgModelProblem"],
+                            "set FORGE_OMG_MODEL (or models.omg-cli in the user config file) to a model id "
+                            "from omg models, or remove it to use OhMyGame's default"))
     keys, providers = {}, {}
     for variable, provider in API_KEYS:
         source = sources.get(provider)
@@ -1113,7 +1189,7 @@ def diagnose(*, host_tools: str | None = None, project_dir: str | os.PathLike = 
         checks.append(ledger)
     if proof_problem:
         checks.append(Check("media.proofs", "WARN", proof_problem, f"delete or repair {PROOFS_FILE.as_posix()}"))
-    auth = {"codex": login, "agy": None, "grok": None}
+    auth = {"omg": None, "codex": login, "agy": None, "grok": None}
     for cli, info in infos.items():
         name = CLI_NAMES[cli]
         if info.path is not None:
@@ -1128,7 +1204,9 @@ def diagnose(*, host_tools: str | None = None, project_dir: str | os.PathLike = 
             checks.append(Check(f"cli.{cli}", "MISSING", f"{name} {info.problem}",
                                 f"optional: install the {name} and {SIGN_IN[cli]}, then verify a route"))
         if probe_auth and info.path is not None:
-            if cli == "grok":
+            if cli == "omg":
+                checks.append(Check("cli.omg.auth", "UNKNOWN", "OhMyGame sign-in and provider models are checked per project via omg models"))
+            elif cli == "grok":
                 checks.append(Check("cli.grok.auth", "UNKNOWN", "Grok Build has no read-only sign-in status command"))
             elif cli == "agy":  # agy models needs the sign-in, but it asks the server: the doctor sends no request
                 checks.append(Check("cli.agy.auth", "UNKNOWN", "the Antigravity CLI has no local sign-in status "
@@ -1152,7 +1230,7 @@ def diagnose(*, host_tools: str | None = None, project_dir: str | os.PathLike = 
                                 top.get("remedy") if status != "OK" else None))
     dep_ok = {c.id.removeprefix("deps."): c.status in ("OK", "WARN") for c in checks if c.id.startswith("deps.")}
     routes, order = plan_routes(host, declared, keys, ladders, ffmpeg, dep_ok, root, models,
-                                key_extra.get("preference"))
+                                key_extra.get("preference"), omg_project=has_omg_project(project))
     proof_view = {}
     for key, ladder in ladders.items():
         capability = next(c for c in CAPABILITIES if c.key == key)
@@ -1286,6 +1364,28 @@ def verification_argv(route: str, project: Path, work: Path) -> list[str]:
 
 def verify_route(route: str, project: Path, execute: bool) -> int:
     """Dry-run (default) or run the one quota call that records a route proof."""
+    if route == "omg-cli":
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + os.urandom(3).hex()
+        output = project / ".forge" / "route-checks" / f"{route}-{stamp}"
+        argv = ["image", "--prompt-file", str(Path("<temp>") / "verify-prompt.txt"), "--output-dir", str(output),
+                "--project-dir", str(project), "--purpose", "route verification", "--verification", "--allow-duplicate"]
+        if not execute:
+            print(json.dumps({"verifyRoute": route, "execution": "dry-run", "calls": 1, "consent": "quota",
+                              "note": "optional: add --execute to spend one call on OhMyGame now; "
+                                      "route_media.py records the same proof on the route's first successful run",
+                              "command": ["python", "<skill-dir>/scripts/omg_media.py", *argv, "--execute"]},
+                             ensure_ascii=True))
+            return 0
+        here = str(Path(__file__).resolve().parent)
+        if here not in sys.path:
+            sys.path.insert(0, here)
+        import omg_media  # noqa: PLC0415
+        with tempfile.TemporaryDirectory(prefix="forge-verify-") as folder:
+            work = Path(folder)
+            prompt_path = work / "verify-prompt.txt"
+            prompt_path.write_text(VERIFY_PROMPT, encoding="utf-8")
+            argv[2] = str(prompt_path)
+            return omg_media.main([*argv, "--execute"])
     if not execute:
         argv = verification_argv(route, project, Path("<temp>"))
         print(json.dumps({"verifyRoute": route, "execution": "dry-run", "calls": 1, "consent": "quota",
@@ -1310,9 +1410,9 @@ def verify_route(route: str, project: Path, execute: bool) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--host-tools", metavar="LIST",
-                        help="comma list of the media tools in YOUR tool list (image_gen, image_edit, image_to_video) "
-                             "or none; scripts cannot see them")
+    parser.add_argument("--host-tools", metavar="TOOL", nargs="+",
+                        help="the media tools in YOUR tool list, with commas or spaces between them (image_gen, image_edit, "
+                             "image_to_video), or none; scripts cannot see them")
     parser.add_argument("--json", action="store_true", help="print the report as one line of ASCII JSON")
     parser.add_argument("--save", type=Path, metavar="FILE", help="also write the report to this new JSON file "
                         "(refuses an existing file), for example beside your outputs")
@@ -1346,7 +1446,7 @@ def main(argv: list[str] | None = None) -> int:
             return verify_route(args.verify_route, args.project_dir, args.execute)
         if args.execute:
             raise DoctorError("--execute only applies to --verify-route")
-        report = diagnose(host_tools=args.host_tools, project_dir=args.project_dir, skills_root=args.skills_root,
+        report = diagnose(host_tools=",".join(args.host_tools) if args.host_tools else None, project_dir=args.project_dir, skills_root=args.skills_root,
                           run_versions=not args.no_exec, probe_auth=args.probe_auth and not args.no_exec,
                           console_encoding=console, started=started)
         validate_report(report)

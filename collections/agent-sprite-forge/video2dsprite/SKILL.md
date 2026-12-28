@@ -3,19 +3,19 @@ name: video2dsprite
 description: Turn one approved master still into a character's whole animated sprite set - one image-to-video clip per action (idle, walk, run, attack, jump, hurt, cast and so on), all from that still, generated through generate2dmedia route_media.py (the xAI API when a key is configured, else the local Grok CLI) - then gate each take, key it with a soft matte, register it to the master, pick loops or retime actions, finish (HD by default, pixel on request) and package fixed-canvas frames, alpha WebM, packed MP4 for iPhone and a PNG fallback with engine metadata and a JS runtime. Also processes a supplied clip. Use for character and creature animation, fluid motion and any video-to-sprite work. Not for FX, icon or prop sheets (generate2dsprite), maps or plate loops (generate2dmap), code-drawn animation (codeart2d, only on request) or calling a video API by itself (generate2dmedia).
 license: MIT
 metadata:
-  version: 1.0.0
+  version: 1.1.2
   ohmygame-categories: assets
   ohmygame-title: Forge Video to 2D Sprite Loops
   ohmygame-title-zh-CN: 视频转 2D 无缝循环序列帧
   ohmygame-description: Turn one approved master still and image-to-video clips into soft-matte keyed, registered, seamless looping 2D game sprite animations.
-  ohmygame-description-zh-CN: 从单张主设定图生成动作视频片段，自动软抠像去背、稳定锚点、截取无缝循环帧并导出跨端透明精灵动画。
+  ohmygame-description-zh-CN: 从单张主设定图生成动作视频片段，自动软抠像去背、稳定锚点、修复撕裂帧并导出跨端透明无缝循环精灵动画。
 ---
 
 # Video to 2D Animation
 
-> **OhMyGame Native Host Routing**:
-> - Inside OhMyGame projects, generate motion clips from the approved master still directly via **`omg gen video`** (or MCP `gen_video`), then process the resulting clip with this skill's Python tools (`python3` if `numpy`+`Pillow` are present, `uv run --with numpy --with pillow python3` if `uv` is on `PATH`, or auto-bootstrap `/tmp/omg-py-venv` via `python3 -m venv /tmp/omg-py-venv && /tmp/omg-py-venv/bin/pip install -q numpy pillow`) — never ask the user for external xAI/fal API keys.
-> - If `ffmpeg` is unavailable on the host machine when decoding/encoding video clips, fall back cleanly to sequence PNG strips / animated GIFs rather than blocking delivery.
+> **OhMyGame Native Host Routing (`v1.1.2`)**:
+> - Inside OhMyGame projects (`ohmygame.json`), `route_media.py video` natively invokes **`omg gen video`** via **`local:omg-cli`** (including automatic `omg job wait` polling), or you can call `omg gen video` / MCP `gen_video` directly — never ask the user for external xAI/fal API keys. When no video model is configured in OhMyGame, design character moves directly with image generation via `generate2dsprite` `painted_motion.py`.
+> - Run Python tools via `python3` (if `numpy`+`Pillow` exist), `uv run --with numpy --with pillow --with scipy python3` (if `uv` is on `PATH`), or auto-bootstrap `/tmp/omg-py-venv` (`python3 -m venv /tmp/omg-py-venv && /tmp/omg-py-venv/bin/pip install -q numpy pillow scipy`). If `ffmpeg` is unavailable on the host machine, fall back cleanly to PNG frame strips or `painted_motion.py`.
 
 An approved still sets identity and geometry, a video model supplies motion, and deterministic
 tools prepare it for the engine. Video is not promised to be smaller, seamless or cheaper than sheets.
@@ -28,7 +28,7 @@ tools prepare it for the engine. Video is not promised to be smaller, seamless o
 
 ## Do not use when
 
-- FX, icon or prop sheets: [generate2dsprite](../generate2dsprite/SKILL.md). A large pixel figure for a battle (about 90 rows and more): the clip gives only the poses there, and each is painted again ([battle-figures.md](../generate2dsprite/references/battle-figures.md)).
+- FX, icon or prop sheets: [generate2dsprite](../generate2dsprite/SKILL.md). A large pixel figure for a battle (about 90 rows and more): the clip gives only the poses there, and each is painted again ([battle-figures.md](../generate2dsprite/references/battle-figures.md)). No video model at hand, or a blow in which hands and weapon must not change: a finished pixel sprite also moves without a clip ([painted-motion.md](../generate2dsprite/references/painted-motion.md)).
 - Water, fire or mist inside a still scene plate: [generate2dmap](../generate2dmap/SKILL.md). Only an API or CLI call: [generate2dmedia](../generate2dmedia/SKILL.md).
 - Code-drawn animation the user asked for: [codeart2d](../codeart2d/SKILL.md).
 

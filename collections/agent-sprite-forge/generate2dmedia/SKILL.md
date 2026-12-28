@@ -3,19 +3,19 @@ name: generate2dmedia
 description: The art-route layer of the Forge skills. route_media.py is the one command that generates an image or an image-to-video clip - through the paid API of any provider whose key is configured (OpenAI, Google Gemini, xAI, BytePlus ModelArk, fal.ai; the configured key is the owner's consent), else through the user's own signed-in Codex, Antigravity or Grok CLI - and prints one JSON line with the route, artifact, sha256 and cost estimate; with no route it answers no-route (codeart2d is then the last resort). Also the capability check (forge_doctor), API key configuration, the spend ledger, resume and Codex image adoption. Use when a Forge skill sends a generation here, for the capability check, or when the user asks about keys, routes or spend. Not for planning, processing or QA of sprites, video frames or maps (generate2dsprite, video2dsprite, generate2dmap) or for code-drawn art (codeart2d).
 license: MIT
 metadata:
-  version: 1.0.0
+  version: 1.1.2
   ohmygame-categories: assets
   ohmygame-title: Forge 2D Media Router
   ohmygame-title-zh-CN: Forge 生图与视频统一路由层
-  ohmygame-description: Unified image and image-to-video routing, capability doctor, and ledger layer backing the Agent Sprite & Map Forge skills.
-  ohmygame-description-zh-CN: 为精灵与地图工坊提供统一的生图/图生视频路由（原生对接 omg gen）、环境自检与调用台账管理。
+  ohmygame-description: Unified image and image-to-video routing (`local:omg-cli` native OhMyGame CLI bridge + external providers), capability doctor, and ledger backing the Forge skills.
+  ohmygame-description-zh-CN: 为精灵与地图工坊提供统一生图/图生视频路由（代码层原生内置 local:omg-cli 直连 omg gen）、环境自检与调用台账管理。
 ---
 
 # Generate 2D Media
 
-> **OhMyGame Native Host Routing**:
-> - When running inside OhMyGame, **`omg gen image`** and **`omg gen video`** (MCP `gen_image` / `gen_video`) act as the built-in host media tools (`--host-tools image_gen,image_edit,image_to_video`). Prefer native `omg gen` directly over external provider API keys unless the user explicitly requests a specific external provider.
-> - **Python Environment Bootstrap (No `uv` or PEP 668 Friction)**: Resolve Python once across all Forge skills — use `python3` if `python3 -c "import numpy, PIL"` succeeds, `uv run --with numpy --with pillow python3` if `uv` is on `PATH`, or auto-bootstrap `/tmp/omg-py-venv` (`[ -x /tmp/omg-py-venv/bin/python ] || (python3 -m venv /tmp/omg-py-venv && /tmp/omg-py-venv/bin/pip install -q numpy pillow)`, then `/tmp/omg-py-venv/bin/python`) without halting or asking the user to install packages manually.
+> **OhMyGame Native Host Routing (`v1.1.2`)**:
+> - **`local:omg-cli` is built directly into `route_media.py` (`omg_media.py`) and `forge_doctor.py`**: inside any OhMyGame project (`ohmygame.json`), `route_media.py image` and `route_media.py video` invoke `omg gen image` / `omg gen video` natively (discovering model capabilities via `omg models --json`, staging external reference images, polling `omg job wait` on exit code `5`, and publishing `generated.png` / `generated.mp4`). Inside an active `OMG_CHAT` session, `local:omg-cli` runs first automatically; you can also force it anytime with `--route omg-cli` or override its model with `FORGE_OMG_MODEL=<owner>/<model>`.
+> - **Python Environment Bootstrap**: Resolve Python once across all Forge skills — use `python3` if `python3 -c "import numpy, PIL"` succeeds, `uv run --with numpy --with pillow --with scipy python3` if `uv` is on `PATH`, or auto-bootstrap `/tmp/omg-py-venv` (`[ -x /tmp/omg-py-venv/bin/python ] || (python3 -m venv /tmp/omg-py-venv && /tmp/omg-py-venv/bin/pip install -q numpy pillow scipy)`).
 
 The route layer. It makes raw media; the owning skill plans the asset before and checks it after.
 

@@ -15,7 +15,7 @@ lower-level tools stay available: [`generate_media.py`](api-usage.md) for the pa
      `dreamina-seedance-2-0-260128`), fal.ai (`fal-ai/kling-video/v3/pro/image-to-video`).
 
    A configured key is the owner's consent: the request is sent at once, with no per-call question.
-2. **Local**: the user's own signed-in CLI (subscription quota, never an API key). Images: Codex
+2. **Local**: inside an OhMyGame project (`ohmygame.json`), **OhMyGame (`local:omg-cli`)** runs `omg gen image` / `omg gen video` on the user's signed-in OhMyGame account or configured OhMyGame providers (and moves to #1 ahead of ambient keys inside an active `OMG_CHAT` session); followed by the user's own signed-in CLIs (subscription quota, never an API key). Images: OhMyGame (`omg gen image`, up to 8 reference images), Codex
    (`codex exec` with its native `image_gen`, reference images attached), then Antigravity
    (Google's `agy` and its image generator, reference images named by path; sign in by opening
    `agy` once), then Grok one-shot (`image_gen`, or `image_edit` of one reference). Video: Grok in
@@ -30,7 +30,7 @@ The user's preference comes first: `"providers": {"order": [...]}` in the user c
 lists providers (and, if wanted, local routes) to try before the rest, which keep this order.
 
 `--route auto` (default) walks the order. `--route api` or `--route local` keeps one group;
-`openai`, `gemini`, `xai`, `byteplus`, `fal`, `codex-cli`, `antigravity-cli`, `grok-cli` or `grok-acp`
+`openai`, `gemini`, `xai`, `byteplus`, `fal`, `omg-cli`, `codex-cli`, `antigravity-cli`, `grok-cli` or `grok-acp`
 names one route, and `fal:<endpoint-id>` one fal.ai model. Every API route is checked against its model's record in
 [capabilities.json](capabilities.json) before anything runs. A route that cannot take the request
 is skipped with the reason: too many references, a resolution it does not render, a first frame it
