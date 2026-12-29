@@ -4,6 +4,8 @@
 
 涵盖 2D 角色与多阶段 Boss 图集、无需视频模型的纯生图关键帧动作、8 方向行走小人、32 角度受光可破碎立体物件、视频转无缝循环精灵，以及可行走分层像素地图与 HD-2D 光影战斗舞台（直出 Tiled、Godot 4、LDtk、Phaser、Aseprite）的 5 个联动技能合集（`v1.1.2`）。
 
+> **上游开源仓库与作者**：基于 [0x0funky/agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge)（`v1.1.2`，MIT），原作者 [@0x0funky](https://x.com/0x0funky)（[GitHub](https://github.com/0x0funky)） · OhMyGame 原生 `omg gen` 路由集成维护于 [WhiteTowerAI/ohmygame-skills](https://github.com/WhiteTowerAI/ohmygame-skills)。
+
 | 技能 | 用途 |
 | --- | --- |
 | [generate2dsprite](generate2dsprite/SKILL.md) | 生成 2D 角色、纯生图关键帧动作（`painted_motion.py`）、俯视角 8 方向行走小人（`eight_ways.py`）、32 方向旋转破碎物件（`solid_forms.py`）与可断肢多阶段 Boss，直出多引擎图集 |

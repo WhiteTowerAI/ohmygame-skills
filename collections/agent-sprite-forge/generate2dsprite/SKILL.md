@@ -4,6 +4,7 @@ description: Make game-ready 2D characters, creatures, bosses with parts that br
 license: MIT AND Apache-2.0
 metadata:
   version: 1.1.2
+  ohmygame-repository: 0x0funky/agent-sprite-forge
   ohmygame-categories: assets
   ohmygame-title: Forge 2D Sprites, Bosses & Painted Motion
   ohmygame-title-zh-CN: 2D 角色、Boss 与纯生图动作工坊

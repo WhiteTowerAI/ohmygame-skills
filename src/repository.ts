@@ -20,6 +20,7 @@ import {
   DISPLAY_NAME_MAX_LENGTH,
   DROPPED_FOLDERS,
   fileNameProblem,
+  GITHUB_REPO_SLUG,
   IGNORED_FILES,
   isPicture,
   LOCALE_TAG,
@@ -62,6 +63,8 @@ export interface Skill {
   links: string[];
   /** `metadata.ohmygame-categories`: the categories a Skill from another repository names for itself. */
   declaredCategories?: string[];
+  /** `metadata.ohmygame-repository`: optional upstream `owner/repo` source attribution for curated Skills. */
+  repository?: string;
 }
 
 /** How a Skill outside skills/ and collections/ is read: another repository's. */
@@ -85,6 +88,8 @@ export interface Collection {
   readme?: string;
   readmes?: Record<string, string>;
   skills: string[];
+  /** Shared upstream `owner/repo` when every Skill in the collection declares the same `ohmygame-repository`. */
+  repository?: string;
 }
 
 export interface Category {
@@ -137,14 +142,18 @@ export async function readRepository(root: string, limits: Limits = DEFAULT_LIMI
         problems.push(`${folder}/${entry.name}: a collection holds its README.md, localized README.<locale>.md files, its cover and its Skills' folders`);
     }
     const inside: string[] = [];
+    const insideSkills: Skill[] = [];
     for (const name of await folders(path.join(root, folder))) {
       const skill = await readSkill(root, `${folder}/${name}`, id, limits, problems);
       if (skill) {
         skills.push(skill);
         inside.push(skill.name);
+        insideSkills.push(skill);
       }
     }
     if (!inside.length) problems.push(`${folder}: a collection holds at least one Skill`);
+    const declaredRepos = new Set(insideSkills.map((skill) => skill.repository));
+    const collectionRepo = insideSkills.length > 0 && declaredRepos.size === 1 ? [...declaredRepos][0] : undefined;
     collections.push({
       id,
       title: title ?? id,
@@ -156,6 +165,7 @@ export async function readRepository(root: string, limits: Limits = DEFAULT_LIMI
       ...(readme ? { readme: readme.name } : {}),
       ...(localized.files ? { readmes: localized.files } : {}),
       skills: inside,
+      ...(collectionRepo ? { repository: collectionRepo } : {}),
     });
   }
 
@@ -197,6 +207,7 @@ export async function readSkill(root: string, folder: string, collection: string
   const projectTypes = readProjectTypes(metadata.metadata, `${folder}/SKILL.md`, problems);
   const displayName = readLocalizedMetadata(metadata.metadata, "ohmygame-title", DISPLAY_NAME_MAX_LENGTH, `${folder}/SKILL.md`, problems);
   const summary = readLocalizedMetadata(metadata.metadata, "ohmygame-description", SUMMARY_MAX_LENGTH, `${folder}/SKILL.md`, problems);
+  const repository = readDeclaredRepository(metadata.metadata, `${folder}/SKILL.md`, problems);
   const declared = metadata.metadata && typeof metadata.metadata === "object" ? (metadata.metadata as Record<string, unknown>)["ohmygame-categories"] : undefined;
   const declaredCategories = typeof declared === "string" ? declared.split(/\s+/).filter(Boolean) : [];
 
@@ -249,6 +260,7 @@ export async function readSkill(root: string, folder: string, collection: string
     ...(cover ? { cover } : {}),
     links: [...links].sort(),
     ...(declaredCategories.length ? { declaredCategories } : {}),
+    ...(repository ? { repository } : {}),
   };
 }
 
@@ -402,6 +414,18 @@ function readProjectTypes(metadata: unknown, file: string, problems: string[]): 
   if (unknown.length) problems.push(`${file}: metadata.ohmygame-project-types names ${unknown.join(", ")}; it takes ${PROJECT_TYPES.join(", ")}, separated by spaces`);
   if (!types.length) problems.push(`${file}: metadata.ohmygame-project-types is empty; leave it out to suit every project`);
   return types.length ? types : undefined;
+}
+
+function readDeclaredRepository(metadata: unknown, file: string, problems: string[]): string | undefined {
+  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) return undefined;
+  const raw = (metadata as Record<string, unknown>)["ohmygame-repository"];
+  if (typeof raw !== "string") return undefined;
+  const value = raw.trim();
+  if (!GITHUB_REPO_SLUG.test(value)) {
+    problems.push(`${file}: metadata.ohmygame-repository must be a GitHub owner/repo slug`);
+    return undefined;
+  }
+  return value;
 }
 
 /**

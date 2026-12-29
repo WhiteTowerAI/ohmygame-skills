@@ -4,6 +4,7 @@ description: Plan and build 2D game maps and scenes - top-down and side-scrollin
 license: MIT
 metadata:
   version: 1.1.2
+  ohmygame-repository: 0x0funky/agent-sprite-forge
   ohmygame-categories: assets levels
   ohmygame-title: Forge 2D Walkable Maps & HD-2D Stages
   ohmygame-title-zh-CN: 2D 可行走分层地图与 HD-2D 舞台

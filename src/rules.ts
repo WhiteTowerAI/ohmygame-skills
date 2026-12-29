@@ -15,6 +15,9 @@ export const DISPLAY_NAME_MAX_LENGTH = 120;
 export const SUMMARY_MAX_LENGTH = 500;
 export const LOCALIZED_README = /^README\.([A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*)\.md$/;
 
+/** `apps/web/src/pages/skill-discover.tsx` `GITHUB_REPO_SLUG`: `owner/repo` on GitHub. */
+export const GITHUB_REPO_SLUG = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
+
 /** A Skill's files, together: the market keeps them small enough to download quickly. */
 export const SKILL_MAX_BYTES = 20 * 1024 * 1024;
 /** `src/shared/skills.ts` `SKILL_ARCHIVE_MAX_ENTRIES`. */

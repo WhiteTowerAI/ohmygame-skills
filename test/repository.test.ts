@@ -162,6 +162,28 @@ describe("readRepository", () => {
     assert.ok(!problems.some((p) => p.includes("ok-cover")), problems.join("\n"));
     assert.ok(problems.some((p) => p.includes("skills/huge-cover/cover.png: cover is 5.1 MB; a cover is at most 5.0 MB")), problems.join("\n"));
   });
+
+  it("reads optional metadata.ohmygame-repository slugs, propagates shared collection repos, and rejects invalid slugs", async () => {
+    const root = await make({
+      "skills/curated/SKILL.md": skillFile("curated", "metadata:\n  ohmygame-repository: 0x0funky/agent-sprite-forge\n"),
+      "skills/bad-repo/SKILL.md": skillFile("bad-repo", "metadata:\n  ohmygame-repository: \"0x0funky/agent-sprite-forge, WhiteTowerAI/ohmygame-skills\"\n"),
+      "collections/forge/README.md": "# Forge\n\nTwo upstream Skills.\n",
+      "collections/forge/cover.png": PNG,
+      "collections/forge/s1/SKILL.md": skillFile("s1", "metadata:\n  ohmygame-repository: 0x0funky/agent-sprite-forge\n"),
+      "collections/forge/s2/SKILL.md": skillFile("s2", "metadata:\n  ohmygame-repository: 0x0funky/agent-sprite-forge\n"),
+      "collections/mixed/README.md": "# Mixed\n\nMixed sources.\n",
+      "collections/mixed/cover.png": PNG,
+      "collections/mixed/m1/SKILL.md": skillFile("m1", "metadata:\n  ohmygame-repository: 0x0funky/agent-sprite-forge\n"),
+      "collections/mixed/m2/SKILL.md": skillFile("m2"),
+      "categories.json": categories({ curated: ["assets"], "bad-repo": ["assets"], s1: ["assets"], s2: ["assets"], m1: ["assets"], m2: ["assets"] }),
+    });
+    const { skills, collections, problems } = await readRepository(root);
+    assert.deepEqual(problems, ["skills/bad-repo/SKILL.md: metadata.ohmygame-repository must be a GitHub owner/repo slug"]);
+    assert.equal(skills.find(({ name }) => name === "curated")?.repository, "0x0funky/agent-sprite-forge");
+    assert.equal(skills.find(({ name }) => name === "bad-repo")?.repository, undefined);
+    assert.equal(collections.find(({ id }) => id === "forge")?.repository, "0x0funky/agent-sprite-forge");
+    assert.equal(collections.find(({ id }) => id === "mixed")?.repository, undefined);
+  });
 });
 
 describe("this repository", () => {

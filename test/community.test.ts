@@ -252,6 +252,50 @@ describe("buildIndexV2", () => {
     assert.equal(guide.readmes?.fr, undefined);
     assert.equal(await readFile(path.join(work, "out", guide.readme!), "utf8"), "# Guide\n\nCommunity single-skill guide.\n");
   });
+
+  it("emits metadata.ohmygame-repository on official curated Skills and collections while keeping community repositories bound to their GitHub release source", async () => {
+    const root = await folder({
+      "skills/own-skill/SKILL.md": skillFile("own-skill"),
+      "collections/forge/README.md": "# Forge\n\nUpstream collection.\n",
+      "collections/forge/cover.png": PNG,
+      "collections/forge/forge-a/SKILL.md": skillFile("forge-a", "metadata:\n  ohmygame-repository: 0x0funky/agent-sprite-forge\n"),
+      "collections/forge/forge-b/SKILL.md": skillFile("forge-b", "metadata:\n  ohmygame-repository: 0x0funky/agent-sprite-forge\n"),
+      "categories.json": JSON.stringify({
+        categories: [{ id: "assets", name: { en: "Assets", "zh-CN": "资产制作" } }],
+        skills: { "own-skill": ["assets"], "forge-a": ["assets"], "forge-b": ["assets"] },
+      }),
+    });
+    const fake = fakeGitHub([
+      {
+        owner: "mallory",
+        repo: "real-repo",
+        releases: [release(11, "2026-12-05T00:00:00Z")],
+        files: { "SKILL.md": skillFile("spoof", "metadata:\n  ohmygame-repository: someone/else\n") },
+      },
+    ]);
+    const work = await folder({});
+    const { index } = await buildIndexV2({
+      root,
+      out: path.join(work, "out"),
+      archives: path.join(work, "archives"),
+      mirror: "https://mirror.example/skills",
+      key,
+      community: { github: fake.github, download: fake.download, unpack, cache: {}, assets: path.join(work, "keep"), blocked: [] },
+    });
+    assert.deepEqual(
+      index.skills.map(({ id, publisher, repository }) => ({ id, publisher, repository })),
+      [
+        { id: "mallory/spoof", publisher: "mallory", repository: "mallory/real-repo" },
+        { id: "ohmygame/forge-a", publisher: "ohmygame", repository: "0x0funky/agent-sprite-forge" },
+        { id: "ohmygame/forge-b", publisher: "ohmygame", repository: "0x0funky/agent-sprite-forge" },
+        { id: "ohmygame/own-skill", publisher: "ohmygame", repository: "WhiteTowerAI/ohmygame-skills" },
+      ],
+    );
+    assert.deepEqual(
+      index.collections.map(({ id, publisher, repository }) => ({ id, publisher, repository })),
+      [{ id: "ohmygame/forge", publisher: "ohmygame", repository: "0x0funky/agent-sprite-forge" }],
+    );
+  });
 });
 
 describe("parseBlocked", () => {
