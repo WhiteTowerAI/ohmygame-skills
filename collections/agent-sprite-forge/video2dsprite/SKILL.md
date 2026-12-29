@@ -4,7 +4,6 @@ description: Turn one approved master still into a character's whole animated sp
 license: MIT
 metadata:
   version: 1.1.2
-  ohmygame-repository: 0x0funky/agent-sprite-forge
   ohmygame-categories: assets
   ohmygame-title: Forge Video to 2D Sprite Loops
   ohmygame-title-zh-CN: 视频转 2D 无缝循环序列帧

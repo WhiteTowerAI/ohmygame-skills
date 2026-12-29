@@ -4,7 +4,6 @@ description: Explicit-only last resort. Draws game art from code, with no image 
 license: MIT
 metadata:
   version: 1.1.2
-  ohmygame-repository: 0x0funky/agent-sprite-forge
   ohmygame-categories: assets
   ohmygame-title: Forge Code-Drawn 2D & Autotiles
   ohmygame-title-zh-CN: 纯代码绘 2D 图标与自动拼接瓦片

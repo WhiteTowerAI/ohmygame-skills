@@ -4,7 +4,6 @@ description: The art-route layer of the Forge skills. route_media.py is the one 
 license: MIT
 metadata:
   version: 1.1.2
-  ohmygame-repository: 0x0funky/agent-sprite-forge
   ohmygame-categories: assets
   ohmygame-title: Forge 2D Media Router
   ohmygame-title-zh-CN: Forge 生图与视频统一路由层

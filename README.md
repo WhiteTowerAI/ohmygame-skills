@@ -125,12 +125,7 @@ metadata:
   ohmygame-title: Pixel Art Style
   ohmygame-title-zh-CN: 像素美术风格
   ohmygame-description-zh-CN: 锁定纯正精灵图像素美学与最近邻采样。
-  ohmygame-repository: owner/repo
 ```
-
-`ohmygame-repository` is optional: set it on a curated upstream Skill (or on
-every Skill in a curated upstream collection) so the Discover page's **Source**
-link points to the upstream GitHub repository (`owner/repo`).
 
 ## Publish from your repository
 

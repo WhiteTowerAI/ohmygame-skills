@@ -26,7 +26,7 @@ import type { IndexPointer } from "./index-builder.ts";
 import { DownloadError, TooLarge } from "./network.ts";
 import { packSkill } from "./pack.ts";
 import { readRepository, type Category, type Skill } from "./repository.ts";
-import { GITHUB_REPO_SLUG, MOTION_MAX_BYTES, README_MAX_BYTES, mediaType } from "./rules.ts";
+import { MOTION_MAX_BYTES, README_MAX_BYTES, mediaType } from "./rules.ts";
 import { mirrorPathV2, signSkillReleaseV2, type SignedSkillReleaseV2, type SigningKey, type SkillReleaseV2 } from "./signing.ts";
 
 /** OhMyGame's own Skills: this repository's. No one else publishes as `ohmygame`. */
@@ -162,7 +162,7 @@ export interface BuildOptionsV2 {
   log?: (line: string) => void;
 }
 
-const REPOSITORY = GITHUB_REPO_SLUG;
+const REPOSITORY = /^[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+$/;
 const SKILL_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function parseBlocked(text: string): Block[] {
@@ -257,7 +257,7 @@ export async function buildIndexV2(options: BuildOptionsV2): Promise<{ pointer: 
       name: skill.name,
       ...(skill.displayName ? { displayName: skill.displayName } : {}),
       publisher: OFFICIAL_PUBLISHER,
-      repository: skill.repository ?? OFFICIAL_REPOSITORY,
+      repository: OFFICIAL_REPOSITORY,
       description: skill.description,
       ...(skill.summary ? { summary: skill.summary } : {}),
       categories: skill.categories,
@@ -279,7 +279,7 @@ export async function buildIndexV2(options: BuildOptionsV2): Promise<{ pointer: 
     collections.push({
       id: official(collection.id),
       publisher: OFFICIAL_PUBLISHER,
-      repository: collection.repository ?? OFFICIAL_REPOSITORY,
+      repository: OFFICIAL_REPOSITORY,
       title: collection.title,
       ...(collection.displayName ? { displayName: collection.displayName } : {}),
       description: collection.description,
