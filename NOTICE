@@ -54,3 +54,8 @@ workflows and zero-dependency runtimes under permissive open-source licenses:
      `sculta-3d` over subprocess CLI or stdio MCP (`sculta-mcp`); no GPL source code or binaries are included.
    - Blender (GPL-2.0-or-later) — `skills/model-cleanup-3d` invokes the user's external Blender binary in `--background`
      mode; no Blender source code or binaries are included.
+
+4. Upstream Community Skill Attribution:
+   - `d8dzmf5mfn/afterbloom-paper-diorama` (`v1.1.0`, `https://github.com/d8dzmf5mfn/afterbloom-paper-diorama`) —
+     Classic 2:1 isometric 96-colour Aseprite Lua + Godot 4 paper-diorama skill, reference images, prebuilt textures,
+     and 2D terrain engine bundled in `skills/afterbloom-paper-diorama`.

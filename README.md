@@ -61,6 +61,7 @@ also be added from its folder with **Add** on the Skills page.
 | [Image & Video to Pixel Art](skills/image-to-pixel) | Convert photos, 3D renders, animated GIFs and video frame folders into retro pixel art with 16 dithering algorithms (Bayer, Floyd-Steinberg, Atkinson, Blue Noise) and 24 classic/Lospec palettes |
 | [Pixel Art Code Studio](skills/pixel-art-studio) | Author deterministic pixel-art sprites, 4-direction LPC character sheets, tilesets and frame animations directly via Python/Pillow scripts without Aseprite or diffusion models |
 | [Codixel](skills/codixel) | Reference-driven pixelate-to-rig-to-animate toolkit (`core/pixel.js`) for turning concept images into articulated pixel parts, layered VFX and looping frame strips |
+| [Afterbloom Paper Diorama](skills/afterbloom-paper-diorama) | 2:1 isometric 96-colour paper-diorama pixel worlds built with Aseprite Lua and a Godot 4 renderer featuring swaying foliage, water reflections, cast shadows, vehicles, residents and 2D terrain (`v1.1.0`) |
 
 The Aseprite, Blender, Tiled, WeChat Mini Game and Douyin Mini Game Skills come
 with their plugins in [ohmygame-plugins](https://github.com/WhiteTowerAI/ohmygame-plugins),

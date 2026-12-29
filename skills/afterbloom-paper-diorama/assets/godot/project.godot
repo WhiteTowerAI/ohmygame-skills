@@ -1,0 +1,24 @@
+; Portable rendering study. Edit a working copy.
+config_version=5
+
+[application]
+config/name="Paper Diorama Study"
+run/main_scene="res://bank.tscn"
+config/features=PackedStringArray("4.7", "Forward Plus")
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[importer_defaults]
+texture={
+"compress/mode": 0,
+"mipmaps/generate": false,
+"process/fix_alpha_border": false
+}
+
+[rendering]
+textures/canvas_textures/default_texture_filter=0
+environment/defaults/default_clear_color=Color(0.984314, 0.968627, 0.917647, 1)
