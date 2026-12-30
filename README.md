@@ -1,23 +1,79 @@
-# OhMyGame Skills
+<div align="center">
 
-Skills for making games with [OhMyGame](https://github.com/WhiteTowerAI/ohmygame):
-how to build a browser game with Phaser or Three.js, tune its feel, playtest it,
-and more. Each one is a standard [Agent Skills](https://agentskills.io) folder,
-so it works in OhMyGame, Claude Code, Codex and other agents alike.
+<h1>OhMyGame Skills</h1>
 
-The app's **Skills** page lists the Skills here on its **Discover** tab and
-installs one, or a whole collection, for every project or for one project.
-A Skill merged here shows there within half an hour. Any Skill on GitHub can
-also be added from its folder with **Add** on the Skills page.
+<p><b>Official game-making <a href="https://agentskills.io">Agent Skills</a> and the v2 Skills marketplace index for <a href="https://github.com/WhiteTowerAI/ohmygame">OhMyGame</a>.</b></p>
+
+<p>
+  <a href="https://github.com/WhiteTowerAI/ohmygame"><img alt="OhMyGame" src="https://img.shields.io/badge/OhMyGame-skills%20index%20v2-111827?style=flat-square" /></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache%202.0-blue?style=flat-square" /></a>
+  <a href="https://discord.gg/TkrgvGQ2Zc"><img alt="Discord" src="https://img.shields.io/badge/discord-join-5865F2?style=flat-square&logo=discord&logoColor=white" /></a>
+</p>
+
+<p>
+  <a href="https://github.com/WhiteTowerAI/ohmygame">OhMyGame</a> ·
+  <a href="https://ohmygame.ai/docs/skills/">Skills Guide</a> ·
+  <a href="https://ohmygame.ai/docs/skills/publish/">Publish a Skill</a> ·
+  <a href="https://github.com/WhiteTowerAI/ohmygame/blob/main/docs/skills.md">Skills Contract</a> ·
+  <a href="https://agentskills.io">Agent Skills</a>
+</p>
+
+</div>
+
+72 game-making Skills across 4 collections and 44 standalone folders—covering
+browser engines, pixel art, 3D pipelines, game feel, audio, genres, QA, and
+publishing. Each Skill is a standard [Agent Skills](https://agentskills.io)
+folder (`SKILL.md`), working in OhMyGame, Claude Code, Codex, Pi, and other
+compatible agents.
+
+`index.yml` packages each Skill into a deterministic ZIP, signs valid releases
+with Ed25519, and mirrors archives, covers, hover previews, and README pages to
+`skills.ohmygame.ai` for **Skills › Discover** (every marketplace install is
+verified against its signature and SHA-256 digest).
+
+> [!TIP]
+> Publishing your own Skill? No PR here is needed—use **Publish to Discover**
+> in OhMyGame (`omg skill publish <name>`) or tag your own public, non-fork
+> GitHub repository with `ohmygame-skill`.
+
+```mermaid
+flowchart LR
+  Official["WhiteTowerAI/ohmygame-skills (skills/ & collections/)"] -->|"push to main"| Indexer["index.yml (static checks + ZIP + Ed25519)"]
+  Community["Community repos (topic: ohmygame-skill)"] -->|"GitHub Release"| Indexer
+  Indexer -->|"signed ZIPs + assets"| Mirror["skills.ohmygame.ai (v2 index + mirror)"]
+  Mirror -->|"SHA-256 + signature verified"| App["OhMyGame (Skills › Discover & omg CLI)"]
+```
+
+## Install Skills
+
+Browse and install from **Skills › Discover** in OhMyGame, or from the command
+line (commands preview what will be installed first; pass `--yes` to apply):
+
+```sh
+omg skill add ohmygame/pixel-art-style --yes             # install globally
+omg skill add ohmygame/web-game-studio --project --yes   # install a collection into one project
+omg skill add owner/repo --yes                           # install from Discover or GitHub
+omg skill update --yes                                   # update marketplace-installed Skills
+```
+
+You can also add any GitHub repository, local folder, or `.zip` from **Skills › Add**
+in OhMyGame.
 
 ## What's here
 
-| | |
+### Collections (4)
+
+| Collection | What it covers |
 | --- | --- |
 | [Web Game Studio](collections/web-game-studio) | Ten Skills for browser games, from idea to playtest |
 | [Game Studio](collections/game-studio) | Three Skills for games in any engine |
 | [Realtime World & VFX Studio](collections/realtime-world-vfx) | Ten Skills for dynamic 2D/3D game weather, water optics, landscapes, WebGL2 shaders, procedural PBR materials and elemental combat VFX |
 | [Agent Sprite & Map Forge](collections/agent-sprite-forge) | Five Skills ([`0x0funky/agent-sprite-forge`](https://github.com/0x0funky/agent-sprite-forge) `v1.2.1` by [@0x0funky](https://x.com/0x0funky), MIT) for 2D characters, image-painted moves, living idles, 8-dir walkers, 32-angle breakable props, image-to-video sprite loops, and walkable layered pixel maps or HD-2D stages wired natively to `omg gen` |
+
+### Standalone Skills (44)
+
+| Skill | What it covers |
+| --- | --- |
 | [Aseprite AI Artist](skills/aseprite-ai-artist) | Refine, shade, re-palette, rig, animate and critique existing or new pixel-art assets in live or headless Aseprite with 62 craft rulebooks |
 | [Pixel Art Style](skills/pixel-art-style) | Lock authentic sprite-sheet pixel-art palettes, snap grids with quantize_pixel_art.py, and enforce Nearest filtering and 9-slice HUDs |
 | [Pixelcore](skills/pixelcore) | Procedurally lit, layered pixel-art games, scenes and seamless loops on a zero-dependency WebGL2 2D deferred lighting engine (`v0.4.0`) |
@@ -63,62 +119,73 @@ also be added from its folder with **Add** on the Skills page.
 | [Codixel](skills/codixel) | Reference-driven pixelate-to-rig-to-animate toolkit (`core/pixel.js`) for turning concept images into articulated pixel parts, layered VFX and looping frame strips |
 | [Afterbloom Paper Diorama](skills/afterbloom-paper-diorama) | 2:1 isometric 96-colour paper-diorama pixel worlds built with Aseprite Lua and a Godot 4 renderer featuring swaying foliage, water reflections, cast shadows, vehicles, residents and 2D terrain (`v1.3.0`) |
 
-The Aseprite, Blender, Tiled, WeChat Mini Game and Douyin Mini Game Skills come
-with their plugins in [ohmygame-plugins](https://github.com/WhiteTowerAI/ohmygame-plugins),
-where they go with the plugins' tools, so they aren't listed here as well.
+> [!NOTE]
+> Plugin-paired Skills for `aseprite`, `blender`, `tiled`, `bilibili-toy`,
+> `galgame`, `taptap`, and `taptap-maker` live alongside their plugins in
+> [`WhiteTowerAI/ohmygame/plugins/`](https://github.com/WhiteTowerAI/ohmygame/tree/main/plugins)
+> (published through [`ohmygame-plugins`](https://github.com/WhiteTowerAI/ohmygame-plugins)),
+> so they aren't duplicated here.
 
-## Add a Skill
+## Publish from your repository
 
-Open a pull request. Merging it is the review, and Skills merged here are
-OhMyGame's own on Discover. To publish from your own repository instead, see
-[Publish from your repository](#publish-from-your-repository).
+### Option 1: From OhMyGame or the CLI (recommended)
+
+1. Author a Skill in **Skills › Mine › Make with AI** (`omg new --kind skill`)
+   or save one from a chat (`/Save as Skill`), then validate it with
+   `omg skill check <folder>`.
+2. Choose **Publish to Discover** on the Skills page, or sign in with
+   `omg github login` and run `omg skill publish <name>` (add `--folder skills`
+   inside a Skill Studio; previews first, pass `--yes` to publish).
+
+A single Skill publishes to `<you>/<name>` with its files at the root. Multiple
+Skills publish to a repository you name as a collection (`skills/<name>/`) under
+a generated `README.md`. The release tag is a content hash, so re-publishing
+unchanged files is a no-op.
+
+### Option 2: Manually on GitHub
+
+1. Lay out your repository:
+   - **Single Skill**: `SKILL.md` at the repository root (named by its
+     frontmatter).
+   - **Collection (2+ Skills)**: each subfolder holding a `SKILL.md` (searched
+     up to 6 levels deep, not inside another Skill) is a Skill named by its
+     folder. Add a root `README.md` (`# Title` and first paragraph), optional
+     localized `README.<locale>.md`, and an optional `cover.*`.
+2. Add the topic `ohmygame-skill` to your public, non-fork repository.
+3. Publish a non-draft, non-prerelease GitHub Release (any tag). To update,
+   publish a new Release; Skills whose files didn't change keep their version.
+
+### Validation rules
+
+| Check | Requirement |
+| --- | --- |
+| **Frontmatter** | `SKILL.md` with `name` (lowercase hyphenated, ≤ 64 chars, matching folder name) and `description` (≤ 1,024 chars). Community repos declare categories via `metadata.ohmygame-categories` (space-separated IDs from [`categories.json`](categories.json)). |
+| **Size & media** | ≤ 20 MB and ≤ 5,000 files per Skill; `cover.*` (`.webp`/`.png`/`.jpg`/`.jpeg`/`.gif`/`.avif`/`.svg`, matching its file header) ≤ 5 MB. Hover previews (`preview/` GIF/video) pick the first file ≤ 4 MB, and mirrored top-level `README*.md` pages skip files > 256 KB. |
+| **Paths & links** | Cross-OS safe filenames (no `\ / : * ? " < > \|`), no symlinks, no nested `SKILL.md`. README images must stay inside the Skill folder (never web URLs). Relative links to sibling Skills (`../other/…`) install those siblings together. Hidden files and `node_modules` are ignored in community repos (refused in this repository). |
+| **Identity** | Listed as `<you>/<name>` (`ohmygame` is reserved for this repository). If two repositories owned by one account publish the same Skill name, the repository released first holds it. Failing Skills are omitted with reasons in the index's `rejected` list; [`blocked.json`](blocked.json) can delist a repository, Skill, or version with a reason. |
+
+## Contribute an official Skill
+
+Open a pull request to add an official `ohmygame/*` Skill to Discover:
 
 1. Put the Skill in `skills/<name>/`, or in `collections/<collection>/<name>/`
    when it belongs to a set whose Skills link to each other.
-2. Give it, besides `SKILL.md`:
-   - `README.md`: its page, for people. What it does, what it needs, and a
-     line to try it with.
-   - `cover.webp` (or `.png`, `.jpg`, `.gif`, `.avif`, `.svg`): its picture
-     on the Skills page, about 3:2. Without one, the first picture the README
-     shows from the Skill's folder is its cover.
-   - `preview/`, optionally: more pictures, a short video or sound, or a
-     `.glb` model, which the README can show. The first GIF or video here of
-     at most 4 MB plays on the Discover page when its card is hovered.
-3. Add its categories to [`categories.json`](categories.json).
-4. Run `npm ci`, then `npm run check` and `npm test`.
+2. Include alongside `SKILL.md`:
+   - `README.md` (and optional `README.<locale>.md`, e.g. `README.zh-CN.md`):
+     what it does, what it needs, and a prompt to try it.
+   - `cover.webp` (or `.png`, `.jpg`, `.gif`, `.avif`, `.svg`, about 3:2).
+     Without one, the first local image in `README.md` becomes the cover.
+   - `preview/` (optional): extra images, short audio/video, or `.glb` models.
+     The first GIF or video ≤ 4 MB plays on hover in Discover.
+3. Register its categories in [`categories.json`](categories.json) (and add
+   upstream attribution to [`NOTICE`](NOTICE) and [`upstream.json`](upstream.json)
+   when adapting an open-source Skill).
+4. Run the local checks under [Development](#development) before opening your PR.
 
-The checks ask for:
-
-- `SKILL.md` frontmatter with `name`, the folder's name in lower-case words
-  joined by hyphens, and a `description` of at most 1024 characters;
-- at most 20 MB and 5,000 files per Skill;
-- only pictures, video, sound and `.glb` models the Skill page can show in
-  `preview/` and in the README's pictures;
-- local links that exist and stay in the Skill's folder, or, in a collection,
-  go to a file in another of its Skills; pictures the README shows come from
-  the Skill's own folder, never the web;
-- covers that are the format their name says;
-- file names every system opens (no `: * ? " < > |`), no hidden files, no
-  symbolic links, no `node_modules` or `__MACOSX`, and no `SKILL.md` deeper in
-  the folder, which would install as a Skill of its own;
-- categories for every Skill.
-
-A Skill for only some kinds of project names them in its frontmatter, separated
-by spaces:
-
-```yaml
-metadata:
-  ohmygame-project-types: web-game
-```
-
-It takes `general`, `web-game`, `asset-canvas` and `godot-game`. Most Skills
-leave it out: they suit any project they're installed in.
-
-A collection is `collections/<id>/` with a `README.md` that starts with a
-`# Title` and a `cover.*`, beside its Skills' folders. Add optional localized
-collection pages as `README.<locale>.md` (for example `README.zh-CN.md`), and
-optional localized Skill titles and short UI summaries in `SKILL.md` frontmatter
-(keeping `name` and `description` canonical for agents):
+A collection lives at `collections/<id>/` with a `README.md` starting with
+`# Title` and a `cover.*` beside its Skill folders. To show localized UI titles
+and short summaries while keeping `name` and `description` canonical for agents,
+add optional keys under `metadata:` in `SKILL.md`:
 
 ```yaml
 metadata:
@@ -127,96 +194,88 @@ metadata:
   ohmygame-description-zh-CN: 锁定纯正精灵图像素美学与最近邻采样。
 ```
 
-## Publish from your repository
+## How the v2 index works
 
-Any public GitHub repository can publish Skills, without a pull request here:
+[`index.yml`](.github/workflows/index.yml) runs on every push to `main`, on a
+recurring schedule (triggered via `workflow_dispatch`, with a daily cron
+fallback), and on demand. It packs each Skill into a deterministic ZIP (its
+version is derived from its file contents), signs each valid release with
+Ed25519 over `ohmygame-skill-release:2\n<id>\n<version>\n<sha256>`, and uploads
+changed snapshots to R2:
 
-1. Give the repository the topic `ohmygame-skill`.
-2. Publish a release. Any tag works; drafts and pre-releases don't count.
+| Path on the mirror | Purpose |
+| --- | --- |
+| `skills/v2/index.json` | Pointer to the current index v2 (`max-age=60`) |
+| `skills/v2/index.<sha256>.json` | Content-addressed index v2: categories, publishers, collections, Skills, and `rejected` reasons |
+| `skills/v2/assets/<sha256>.<ext>` | Covers, hover previews, and published `README*.md` pages |
+| `skills/packages/<publisher>/<name>/<version>-<sha256>.zip` | Signed Skill archives for v2 |
+| `skills/v1/…`, `skills/packages/<name>/…` | Legacy index v1 for older apps (kept until beta.7 and 2027-03-01) |
 
-Within half an hour, the index reads the newest release and lists its Skills
-under your GitHub name: `<you>/<name>`. Another publisher's Skill of the same
-name is listed too; when both would go in one place, the app asks whether to
-replace the one there or install yours as `<name>-<you>`. To update, publish a
-new release. Skills whose files didn't change keep their version.
+[`gc.yml`](.github/workflows/gc.yml) runs weekly R2 retention cleanup (14-day
+grace period and latest 3 versions per active Skill for archives/assets; 30-day
+retention with at least the newest 20 index snapshots), and
+[`upstream-check.yml`](.github/workflows/upstream-check.yml) checks
+[`upstream.json`](upstream.json) daily for upstream Skill releases and branch
+commits.
 
-OhMyGame shows these Skills on Discover from the release that reads index v2
-([WhiteTowerAI/ohmygame#1397](https://github.com/WhiteTowerAI/ohmygame/issues/1397)).
-That release also publishes from inside the app: **Publish to Discover** on a
-Skill's page signs in with GitHub and does both steps for you. One Skill goes
-to `<you>/<name>` with its files at the top. Several go to a repository you
-name as a collection, each in `skills/<name>/`, under a README the app writes.
-The release tag is a hash of the files, so publishing unchanged does nothing.
+## Development
 
-**One Skill or several.** A repository with `SKILL.md` at its top is one
-Skill, named by its frontmatter. Otherwise, each folder below the top that
-holds a `SKILL.md` is a Skill named as its folder (searched six levels down,
-not inside another Skill), and two or more are a collection: the top
-`README.md`'s `# Title` and first paragraph, and a `cover.*` beside it if you
-like. A Skill can link to files in the Skills next to it (`../other/…`),
-which install beside it; nothing else in the repository is installed.
+Requires Node.js 22.12+.
 
-The checks are the ones above, except that hidden files and `node_modules`
-are left out rather than refused. A Skill that fails them is left out, with
-the Skills that link to it; the rest are listed. The index's `rejected` list
-says why, by repository and tag. Name your categories in the frontmatter, from
-[`categories.json`](categories.json), separated by spaces:
-
-```yaml
-metadata:
-  ohmygame-categories: assets art-style
+```sh
+npm ci
+npm run typecheck
+npm run check     # validates every Skill, collection, cover, link, and category
+npm test
 ```
 
-When two of your repositories publish a Skill of the same name, the one
-released first lists it. `ohmygame` is OhMyGame's own publisher.
-[`blocked.json`](blocked.json) takes a repository, or a Skill in it
-(`publisher/name`), or one version of that, off the market, each with its
-reason.
+<details>
+<summary><b>Local index build &amp; maintenance scripts</b></summary>
 
-## The index
+```sh
+# Build index v1 locally into out/ and archives/ (`--unsigned` allows running without signing keys):
+npm run build -- --unsigned
 
-On every push to `main`, and every half hour, the
-[Index workflow](.github/workflows/index.yml) packs each Skill into a ZIP,
-signs it, and writes the indexes the app reads:
+# Add v2 for this repository only:
+npm run build -- --unsigned --v2-out out-v2 --official-only
 
-| Path on the mirror | |
-| --- | --- |
-| `skills/v2/index.json` | Names the current index v2; cached for a minute |
-| `skills/v2/index.<sha256>.json` | Index v2: categories, publishers, collections and Skills, from here and from other repositories, by `publisher/name`, and the releases or Skills that aren't listed, with why |
-| `skills/v2/assets/<sha256>.<ext>` | Covers and moving previews |
-| `skills/packages/<publisher>/<name>/<version>-<sha256>.zip` | Each Skill's archive, for v2 |
-| `skills/v1/…`, `skills/packages/<name>/…` | Index v1: this repository's Skills by name, as before, for apps that read it (until beta.7 and 2027-03-01) |
+# Include community repositories (optional GITHUB_TOKEN raises rate limits; pass --only owner/repo for one):
+npm run build -- --unsigned --v2-out out-v2 --cache cache.json --keep keep
 
-A Skill's version is a hash of its files, so it changes exactly when a file
-does. Each Skill's entry is signed with the Skills market's own Ed25519 key over
-`ohmygame-skill-release:2\n<id>\n<version>\n<sha256>` (v1:
-`ohmygame-skill-release:1\n<name>\n<version>\n<sha256>`); the app checks the
-signature, then the archive's digest, before it installs anything. A release
-is read once: the workflow's cache keeps what was found in it, with its
-archives and pictures.
+# Check upstream tracked Skills without touching GitHub Issues:
+npm run check:upstream
 
-`npm run build -- --unsigned` builds index v1 locally, to look at, in `out/`
-and `archives/`. Add `--v2-out out-v2 --official-only` for v2 of this
-repository alone, or `--v2-out out-v2 --cache cache.json --keep keep` (with
-`GITHUB_TOKEN`, and `--only owner/repo` to read one) for the published ones too.
+# Preview R2 garbage collection (requires AWS CLI + R2 credentials/variables):
+npm run gc -- --dry-run
+```
 
-### Setting up publishing
+</details>
 
-Without the two signing settings, the workflow builds the index unsigned;
-without all the R2 settings, it doesn't upload it. Either way it keeps the
-index as a workflow artifact. A signing key whose public half the app doesn't
-hold under that id fails the build, so nothing the app would reject is
-published. Set them in the repository's Actions settings:
+<details>
+<summary><b>Actions configuration (maintainers)</b></summary>
+
+Without the signing settings, `index.yml` builds unsigned; without all R2
+settings, it keeps the index as a workflow artifact without uploading. A signing
+key whose public half the app doesn't trust under that ID fails the build.
 
 | Name | Kind | Value |
 | --- | --- | --- |
-| `MARKET_RELEASE_KEY` | secret | The Skills market's Ed25519 private key (PKCS#8 PEM) |
+| `MARKET_RELEASE_KEY` | secret | Ed25519 private key (PKCS#8 PEM) |
 | `MARKET_RELEASE_KEY_ID` | variable | `ohmygame-skills-1` |
-| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | secrets | An R2 token that can write the bucket |
-| `R2_ACCOUNT_ID`, `R2_BUCKET` | variables | The account, and the bucket served at `skills.ohmygame.ai` (`ohmygame-skills`) |
+| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | secrets | R2 token with bucket write permissions |
+| `R2_ACCOUNT_ID`, `R2_BUCKET` | variables | Account ID and bucket served at `skills.ohmygame.ai` (`ohmygame-skills`) |
 | `R2_SKILL_INDEX_PREFIX` | variable | `skills` |
-| `SKILL_MIRROR_URL` | variable, optional | Where that prefix is served; `https://skills.ohmygame.ai/skills` by default |
+| `SKILL_MIRROR_URL` | variable (optional) | Public mirror base URL (`https://skills.ohmygame.ai/skills` by default) |
+
+</details>
+
+## Community
+
+[Discord](https://discord.gg/TkrgvGQ2Zc) ·
+[Issues](https://github.com/WhiteTowerAI/ohmygame-skills/issues) ·
+[OhMyGame](https://github.com/WhiteTowerAI/ohmygame)
 
 ## License
 
-[Apache-2.0](LICENSE).
+[Apache-2.0](LICENSE). Third-party Skill attributions and upstream licenses are
+documented in [NOTICE](NOTICE).
