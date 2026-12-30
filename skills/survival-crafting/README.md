@@ -11,3 +11,7 @@ Node.js for [`scripts/verify_recipe_graph.mjs`](scripts/verify_recipe_graph.mjs)
 ## Try it
 
 > Design a 3-tier top-down survival crafting loop with day/night campfire defense, nearby-chest workbench crafting, ingredient-triggered recipe discovery, and verify tech-tree reachability with verify_recipe_graph.mjs.
+
+## Upstream & Author
+
+- [gamedev-skills/awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (`v3.1.0`, Apache-2.0) — Abhishek Barali & contributors

@@ -11,3 +11,7 @@ Three.js (for 3D pop-up dioramas) or HTML Canvas / SVG (for 2D cut-paper scenes)
 ## Try it
 
 > Create an interactive 3D pop-up cardstock village diorama with folded cottages, slotted cross-plane autumn trees, a paper footbridge and warm contact shadows.
+
+## Upstream & Author
+
+- [xikhar/papercraft](https://github.com/xikhar/papercraft) (MIT) — Shikhar ([xikhar](https://github.com/xikhar))

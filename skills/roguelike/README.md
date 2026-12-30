@@ -11,3 +11,7 @@ Node.js for [`scripts/verify_roguelike_seeds.mjs`](scripts/verify_roguelike_seed
 ## Try it
 
 > Build a seeded dungeon roguelite with 3 acts, isolated map/loot/combat sub-seeds, 3-choice relic drafts after each room, and verify 500 seeds for start-to-exit reachability.
+
+## Upstream & Author
+
+- [gamedev-skills/awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (`v3.1.0`, Apache-2.0) — Abhishek Barali & contributors

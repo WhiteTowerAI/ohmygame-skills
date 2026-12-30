@@ -11,3 +11,7 @@ A browser with WebGL2 support. No image generator, sprite sheets or external npm
 ## Try it
 
 > Build a playable side-scrolling subterranean clockwork ruin in Pixelcore with four parallax depth planes, warm swinging lanterns, shaped sun shafts, crisp multi-layer cast shadows and water reflections.
+
+## Upstream & Author
+
+- [xikhar/pixelcore](https://github.com/xikhar/pixelcore) (`v0.4.0`, MIT) — Shikhar ([xikhar](https://github.com/xikhar))

@@ -4,8 +4,6 @@
 
 涵盖 2D 角色与多阶段 Boss 图集、无需视频模型的纯生图关键帧动作、8 方向行走小人、32 角度受光可破碎立体物件、视频转无缝循环精灵，以及可行走分层像素地图与 HD-2D 光影战斗舞台（直出 Tiled、Godot 4、LDtk、Phaser、Aseprite）的 5 个联动技能合集（`v1.2.1`）。
 
-> **上游开源仓库与作者**：基于 [0x0funky/agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge)（`v1.2.1`，MIT），原作者 [@0x0funky](https://x.com/0x0funky)（[GitHub](https://github.com/0x0funky)） · OhMyGame 原生 `omg gen` 路由集成维护于 [WhiteTowerAI/ohmygame-skills](https://github.com/WhiteTowerAI/ohmygame-skills)。
-
 | 技能 | 用途 |
 | --- | --- |
 | [generate2dsprite](generate2dsprite/SKILL.md) | 生成 2D 角色、纯生图关键帧动作（`painted_motion.py`）、俯视角 8 方向行走小人（`eight_ways.py`）、32 方向旋转破碎物件（`solid_forms.py`）与可断肢多阶段 Boss，直出多引擎图集 |
@@ -25,3 +23,8 @@ OhMyGame 内置 `omg gen image` / `omg gen video`（在含 `ohmygame.json` 的�
 > $generate2dsprite 设计一名穿深蓝长裤与护靴的像素女剑士主设定图，直接用 painted_motion.py 纯生图绘制她的跃起劈砍全套关键帧与补间动作（无需视频模型），并导出 Phaser 与 Godot 4 图集。
 
 > $generate2dmap 从平面路线草图开始，做一张可以在浏览器里走进去的俯视角像素瀑布小村地图：挂载 8 方向行走主角，包含木桥、走过去会分开的长草、按 Y 轴前后遮挡的树木小屋与碰撞可达性检查，并导出 Tiled 地图文件。
+
+## 原仓库与开发者
+
+- [0x0funky/agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge)（`v1.2.1`，MIT）— [@0x0funky](https://x.com/0x0funky)（[GitHub](https://github.com/0x0funky)）
+- [aldegad/sprite-gen](https://github.com/aldegad/sprite-gen)（`v4.8.1`，Apache-2.0）— [aldegad](https://github.com/aldegad) 及贡献者（`generate2dsprite` 去背与图集导出适配）

@@ -12,3 +12,7 @@ Build, extend, or critique 2:1 isometric 96-colour paper-diorama pixel scenes wi
 ## Try it
 
 > Use `$afterbloom-paper-diorama` to design one Era II riverside bakery. Show how a player can recognize the oven and delivery entrance at town zoom.
+
+## Upstream & Author
+
+- [d8dzmf5mfn/afterbloom-paper-diorama](https://github.com/d8dzmf5mfn/afterbloom-paper-diorama) (`v1.3.0`) — [d8dzmf5mfn](https://github.com/d8dzmf5mfn)

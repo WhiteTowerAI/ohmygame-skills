@@ -11,3 +11,7 @@ An image model that accepts reference images (`omg gen image --images`, such as 
 ## Try it
 
 > Use nb3-pixel-character-craft to create a 64x64 MapleStory-style 2D side-scroller pixel adventurer with left and right idle, walk and jump sprite sheets.
+
+## Upstream & Author
+
+- [cayden970207/nb3-pixel-character-craft](https://github.com/cayden970207/nb3-pixel-character-craft) (MIT & CC0-1.0) — [cayden970207](https://github.com/cayden970207) & contributors

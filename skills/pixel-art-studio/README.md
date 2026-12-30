@@ -12,3 +12,7 @@ Python 3.10+ with `Pillow`.
 ## Try it
 
 > Use `pixel-art-studio` to write a Python build script that draws a 4-direction 32x32 capybara courier with walk and idle cycles, inspect the rendered sheet, and export the PNG spritesheet + JSON metadata.
+
+## Upstream & Author
+
+- [Gamezxz/pixel-art-studio](https://github.com/Gamezxz/pixel-art-studio) (MIT) — [Gamezxz](https://github.com/Gamezxz)

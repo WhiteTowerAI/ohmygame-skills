@@ -11,3 +11,7 @@ Node.js for [`scripts/check_wave_curve.mjs`](scripts/check_wave_curve.mjs).
 ## Try it
 
 > Build a 12-wave fantasy tower defense with 4 counter-role towers, next-wave trait previews, 1x/2x speed toggle, and validate the gold-to-HP curve with check_wave_curve.mjs.
+
+## Upstream & Author
+
+- [gamedev-skills/awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (`v3.1.0`, Apache-2.0) — Abhishek Barali & contributors

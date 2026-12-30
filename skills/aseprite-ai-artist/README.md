@@ -12,3 +12,7 @@ Aseprite 1.3+ and Node.js 22.6+ (`npx @pebbly/aseprite-ai-artist install-extensi
 ## Try it
 
 > Inspect `assets/sprites/knight.aseprite`, clean up any stray off-palette pixels and pillow shading with proper hue-shifted steel ramps, split the limbs onto rigged layers, and export a 4-frame breathing idle spritesheet with JSON tags.
+
+## Upstream & Author
+
+- [with-pebbly/aseprite-ai-artist](https://github.com/with-pebbly/aseprite-ai-artist) (`v0.9.1`, MIT) — [with-pebbly](https://github.com/with-pebbly)

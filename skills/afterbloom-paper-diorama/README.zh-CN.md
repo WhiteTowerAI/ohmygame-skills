@@ -12,3 +12,7 @@
 ## 试试看
 
 > 用 `$afterbloom-paper-diorama` 设计一间第二时代的河畔面包店，让烤炉和卸货口在小镇视角下也能一眼认出来。
+
+## 原仓库与开发者
+
+- [d8dzmf5mfn/afterbloom-paper-diorama](https://github.com/d8dzmf5mfn/afterbloom-paper-diorama)（`v1.3.0`）— [d8dzmf5mfn](https://github.com/d8dzmf5mfn)

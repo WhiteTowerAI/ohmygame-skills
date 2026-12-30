@@ -24,3 +24,7 @@ The Skills link to each other, so install them together.
 ## Try it
 
 > $realtime-world-vfx Turn our static coastal fortress arena into a living storm scene with dynamic rain, ocean swells, volumetric lightning flashes and ray-marched fire/frost spell impacts.
+
+## Upstream & Author
+
+- [MengTo/Skills](https://github.com/MengTo/Skills) (MIT) — Meng To ([MengTo](https://github.com/MengTo))
