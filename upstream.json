@@ -1,0 +1,396 @@
+{
+  "schemaVersion": 1,
+  "notify": [
+    "xinyang6879"
+  ],
+  "issueTitle": "[Upstream] 第三方 Skill 上游更新追踪",
+  "issueLabel": "upstream-sync",
+  "entries": [
+    {
+      "target": "skills/pixelcore",
+      "mode": "vendored",
+      "localOverrides": [
+        "README.md",
+        "cover.*",
+        "preview/*"
+      ],
+      "upstreams": [
+        {
+          "repo": "xikhar/pixelcore",
+          "track": "release",
+          "syncedRef": "v0.3.0",
+          "syncedAt": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "target": "skills/papercraft",
+      "mode": "vendored",
+      "localOverrides": [
+        "README.md",
+        "cover.*",
+        "preview/*"
+      ],
+      "upstreams": [
+        {
+          "repo": "xikhar/papercraft",
+          "track": "branch",
+          "branch": "main",
+          "syncedRef": "d47993ebd53cb26e9ea9ad8af4a145ef8bfe033b",
+          "syncedAt": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "target": "skills/aseprite-ai-artist",
+      "mode": "vendored",
+      "localOverrides": [
+        "README.md",
+        "cover.*",
+        "preview/*"
+      ],
+      "upstreams": [
+        {
+          "repo": "with-pebbly/aseprite-ai-artist",
+          "track": "release",
+          "syncedRef": "v0.9.0",
+          "syncedAt": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "target": "skills/pixel-art-studio",
+      "mode": "vendored",
+      "localOverrides": [
+        "README.md",
+        "cover.*",
+        "preview/*"
+      ],
+      "upstreams": [
+        {
+          "repo": "Gamezxz/pixel-art-studio",
+          "track": "branch",
+          "branch": "main",
+          "syncedRef": "f8c246635c4621a6c2b427833149afdc3dc3c719",
+          "syncedAt": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "target": "skills/codixel",
+      "mode": "vendored",
+      "localOverrides": [
+        "README.md",
+        "cover.*",
+        "preview/*"
+      ],
+      "upstreams": [
+        {
+          "repo": "mankidev/codixel",
+          "track": "branch",
+          "branch": "main",
+          "syncedRef": "604a9dcbcc4e386bc48188b5f7f49099f5d04db7",
+          "syncedAt": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "target": "skills/nb3-pixel-character-craft",
+      "mode": "vendored",
+      "localOverrides": [
+        "README.md",
+        "cover.*",
+        "preview/*"
+      ],
+      "upstreams": [
+        {
+          "repo": "cayden970207/nb3-pixel-character-craft",
+          "track": "branch",
+          "branch": "main",
+          "syncedRef": "4735224b41d8a8e888bca3c7c32e063b5e872add",
+          "syncedAt": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "target": "skills/google-fonts",
+      "mode": "vendored",
+      "localOverrides": [
+        "README.md",
+        "cover.*",
+        "preview/*"
+      ],
+      "upstreams": [
+        {
+          "repo": "sliday/google-fonts-skill",
+          "track": "release",
+          "syncedRef": "v1.3.1",
+          "syncedAt": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "target": "skills/ark-pixel-font",
+      "mode": "vendored",
+      "localOverrides": [
+        "README.md",
+        "cover.*",
+        "preview/*",
+        "SKILL.md"
+      ],
+      "upstreams": [
+        {
+          "repo": "TakWolf/ark-pixel-font",
+          "track": "release",
+          "syncedRef": "2026.11.10",
+          "syncedAt": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "target": "skills/afterbloom-paper-diorama",
+      "mode": "vendored",
+      "localOverrides": [
+        "README.md",
+        "cover.*",
+        "preview/*"
+      ],
+      "upstreams": [
+        {
+          "repo": "d8dzmf5mfn/afterbloom-paper-diorama",
+          "track": "release",
+          "syncedRef": "v1.1.0",
+          "syncedAt": "2026-12-29"
+        }
+      ]
+    },
+    {
+      "target": "collections/agent-sprite-forge",
+      "mode": "adapted",
+      "localOverrides": [
+        "README.md",
+        "README.zh-CN.md",
+        "cover.*",
+        "generate2dmedia/scripts/*",
+        "generate2dsprite/scripts/sprite_forge.py"
+      ],
+      "notes": "Wired natively to OhMyGame local:omg-cli media bridge and merged with aldegad/sprite-gen extraction patterns.",
+      "upstreams": [
+        {
+          "repo": "0x0funky/agent-sprite-forge",
+          "track": "release",
+          "syncedRef": "v1.1.2",
+          "syncedAt": "2026-12-28"
+        },
+        {
+          "repo": "aldegad/sprite-gen",
+          "track": "release",
+          "syncedRef": "v4.7.0",
+          "syncedAt": "2026-12-28"
+        }
+      ]
+    },
+    {
+      "target": "collections/realtime-world-vfx",
+      "mode": "adapted",
+      "localOverrides": [
+        "README.md",
+        "README.zh-CN.md",
+        "cover.*"
+      ],
+      "upstreams": [
+        {
+          "repo": "MengTo/Skills",
+          "track": "branch",
+          "branch": "main",
+          "syncedRef": "e822e1e038c94172ed35ecf986c81249795bb7a8",
+          "syncedAt": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "target": "skills/game-gdd",
+      "mode": "adapted",
+      "localOverrides": [
+        "README.md",
+        "cover.*",
+        "SKILL.md"
+      ],
+      "notes": "Also informs the 8 genre skills (roguelike, tower-defense, card-game, platformer, puzzle, rpg, survival-crafting, fps-shooter).",
+      "upstreams": [
+        {
+          "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+          "track": "release",
+          "syncedRef": "v3.1.0",
+          "syncedAt": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "target": "skills/pixelbolt",
+      "mode": "adapted",
+      "localOverrides": [
+        "README.md",
+        "cover.*",
+        "preview/*",
+        "references/vfx-choreography-and-cameras.md"
+      ],
+      "upstreams": [
+        {
+          "repo": "skulitom/pixelbolt",
+          "track": "release",
+          "syncedRef": "v0.26.0",
+          "syncedAt": "2026-12-24"
+        },
+        {
+          "repo": "888wing/pixel-vfx-codex",
+          "track": "release",
+          "syncedRef": "v1.0.0",
+          "syncedAt": "2026-12-24"
+        },
+        {
+          "repo": "selimagirel/OpenFX",
+          "track": "branch",
+          "branch": "main",
+          "syncedRef": "79164db5d6ea56dadcb305ad8a7e21b95388cf97",
+          "syncedAt": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "target": "skills/proper-pixel-art",
+      "mode": "adapted",
+      "localOverrides": [
+        "README.md",
+        "cover.*",
+        "preview/*"
+      ],
+      "upstreams": [
+        {
+          "repo": "KennethJAllen/proper-pixel-art",
+          "track": "release",
+          "syncedRef": "v2.0.0",
+          "syncedAt": "2026-12-24"
+        },
+        {
+          "repo": "Astropulse/pixeldetector",
+          "track": "branch",
+          "branch": "main",
+          "syncedRef": "6267db449241135515a6252f46db119f446683b0",
+          "syncedAt": "2026-12-24"
+        },
+        {
+          "repo": "pkid9212/pixelbanana-skills",
+          "track": "branch",
+          "branch": "main",
+          "syncedRef": "ee772464eb9613e5959b90319d8e694ddd91b6a6",
+          "syncedAt": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "target": "skills/image-to-pixel",
+      "mode": "adapted",
+      "localOverrides": [
+        "README.md",
+        "cover.*",
+        "preview/*",
+        "scripts/*"
+      ],
+      "upstreams": [
+        {
+          "repo": "Tezumie/Image-to-Pixel",
+          "track": "release",
+          "syncedRef": "v3.2.0",
+          "syncedAt": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "target": "skills/sprite-stacking",
+      "mode": "adapted",
+      "localOverrides": [
+        "README.md",
+        "cover.*",
+        "preview/*"
+      ],
+      "upstreams": [
+        {
+          "repo": "danielwh2/sprite-stacking",
+          "track": "release",
+          "syncedRef": "v0.1.1",
+          "syncedAt": "2026-12-24"
+        },
+        {
+          "repo": "nativejie/pixel-stack-skill",
+          "track": "branch",
+          "branch": "main",
+          "syncedRef": "43e034f3a21b30f801d11c25f641ae61795a0a54",
+          "syncedAt": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "target": "skills/threejs-game",
+      "mode": "adapted",
+      "localOverrides": [
+        "README.md",
+        "cover.*",
+        "SKILL.md"
+      ],
+      "upstreams": [
+        {
+          "repo": "StarKnightt/world-taste",
+          "track": "branch",
+          "branch": "main",
+          "syncedRef": "d135c01a4473f4c97d7e41be03204b9cba41eed0",
+          "syncedAt": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "target": "skills/sculta",
+      "mode": "adapted",
+      "localOverrides": [
+        "README.md",
+        "cover.*",
+        "scripts/run_sculta.mjs"
+      ],
+      "notes": "External CLI/MCP wrapper (no GPL source bundled); track CLI flags and breaking releases.",
+      "upstreams": [
+        {
+          "repo": "wrong-nebula/sculta",
+          "track": "release",
+          "syncedRef": "v0.6.0",
+          "syncedAt": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "target": "reference/workflow-patterns",
+      "mode": "reference",
+      "notes": "Workflow pattern references (no third-party code bundled).",
+      "upstreams": [
+        {
+          "repo": "Donchitos/Claude-Code-Game-Studios",
+          "track": "release",
+          "syncedRef": "v1.3.0",
+          "syncedAt": "2026-12-17"
+        },
+        {
+          "repo": "majidmanzarpour/threejs-game-skills",
+          "track": "branch",
+          "branch": "main",
+          "syncedRef": "def2d5b2525bde4cfc1a4f4be33049f7a09c60c9",
+          "syncedAt": "2026-12-17"
+        },
+        {
+          "repo": "zenstory-ai/novel-to-game",
+          "track": "release",
+          "syncedRef": "v0.10.0",
+          "syncedAt": "2026-12-17"
+        }
+      ]
+    }
+  ]
+}
