@@ -1,0 +1,41 @@
+name: Upstream Skill Check
+
+on:
+  schedule:
+    # Daily at 02:17 UTC (10:17 Asia/Shanghai), off the top of the hour to avoid cron congestion.
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Print the upstream report to logs without updating the tracking Issue"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: upstream-check
+  cancel-in-progress: false
+
+jobs:
+  check-upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Check upstream Skill repositories
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry_run == true }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            npm run check:upstream
+          else
+            npm run check:upstream -- --sync-issue
+          fi
