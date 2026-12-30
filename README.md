@@ -17,10 +17,10 @@ also be added from its folder with **Add** on the Skills page.
 | [Web Game Studio](collections/web-game-studio) | Ten Skills for browser games, from idea to playtest |
 | [Game Studio](collections/game-studio) | Three Skills for games in any engine |
 | [Realtime World & VFX Studio](collections/realtime-world-vfx) | Ten Skills for dynamic 2D/3D game weather, water optics, landscapes, WebGL2 shaders, procedural PBR materials and elemental combat VFX |
-| [Agent Sprite & Map Forge](collections/agent-sprite-forge) | Five Skills ([`0x0funky/agent-sprite-forge`](https://github.com/0x0funky/agent-sprite-forge) `v1.1.2` by [@0x0funky](https://x.com/0x0funky), MIT) for 2D characters, image-painted moves, 8-dir walkers, 32-angle breakable props, image-to-video sprite loops, and walkable layered pixel maps or HD-2D stages wired natively to `omg gen` |
+| [Agent Sprite & Map Forge](collections/agent-sprite-forge) | Five Skills ([`0x0funky/agent-sprite-forge`](https://github.com/0x0funky/agent-sprite-forge) `v1.2.1` by [@0x0funky](https://x.com/0x0funky), MIT) for 2D characters, image-painted moves, living idles, 8-dir walkers, 32-angle breakable props, image-to-video sprite loops, and walkable layered pixel maps or HD-2D stages wired natively to `omg gen` |
 | [Aseprite AI Artist](skills/aseprite-ai-artist) | Refine, shade, re-palette, rig, animate and critique existing or new pixel-art assets in live or headless Aseprite with 62 craft rulebooks |
 | [Pixel Art Style](skills/pixel-art-style) | Lock authentic sprite-sheet pixel-art palettes, snap grids with quantize_pixel_art.py, and enforce Nearest filtering and 9-slice HUDs |
-| [Pixelcore](skills/pixelcore) | Procedurally lit, layered pixel-art games, scenes and seamless loops on a zero-dependency WebGL2 2D deferred lighting engine (`v0.3.0`) |
+| [Pixelcore](skills/pixelcore) | Procedurally lit, layered pixel-art games, scenes and seamless loops on a zero-dependency WebGL2 2D deferred lighting engine (`v0.4.0`) |
 | [Papercraft](skills/papercraft) | Handcrafted pop-up book papercraft games and interactive 3D/2D cardstock dioramas with springy hinges, slotted crosses and tilt-shift shadows |
 | [Isometric 2.5D Style](skills/isometric-25d-style) | 2.5D isometric worlds with exact 2:1 diamond grid math, screen-to-tile picking, viewport culling and topological multi-tile depth sorting |
 | [Anime 2D Character Style](skills/anime-2d-character-style) | Consistent 2D anime character turnarounds, dynamic Canvas rim-relighting and breathing portraits, and locomotion foot-slide gating |
@@ -56,12 +56,12 @@ also be added from its folder with **Add** on the Skills page.
 | [Ark Pixel Font](skills/ark-pixel-font) | Bundle offline 10px and 12px Pan-CJK and Latin pixel fonts (`TakWolf/ark-pixel-font`, OFL-1.1) into web games with crisp integer-multiple sizing, extruded arcade titles and subpixel CSS auditing |
 | [Pixel Liquid GIF](skills/pixel-liquid-gif) | Procedurally generate 100+ crisp 64x64 cel-shaded pixel-art liquid animations (potions, boba, coffee, lava, lab reagents) as GIFs or transparent PNG sprite strips |
 | [Pixel Style Presets](skills/pixel-style-presets) | Generate and grid-snap 10 curated true-pixel art presets (320x180 landscapes, jewel prop sheets, 16x16 micro icons, chibi vignettes, animal stickers and 2-color prints) |
-| [Pixelbolt](skills/pixelbolt) | Simulate and bake deterministic 2D pixel-art VFX (fire, explosions, water splashes, smoke, lightning, crystals, 6-phase ultimates) and sprites from JSON recipes via zero-dependency Node CLI (`v0.26.0`) |
+| [Pixelbolt](skills/pixelbolt) | Simulate and bake deterministic 2D pixel-art VFX (fire, explosions, water splashes, smoke, lightning, crystals, 6-phase ultimates) sprites, and packed PNG frame sheets via zero-dependency Node CLI (`v0.27.0`) |
 | [Proper Pixel Art](skills/proper-pixel-art) | Restore noisy or blurry AI pseudo-pixel outputs to crisp 1x pixel grids with majority-vote cell snapping, or lock exact `N×N` target dimensions via checkerboard reference canvases |
 | [Image & Video to Pixel Art](skills/image-to-pixel) | Convert photos, 3D renders, animated GIFs and video frame folders into retro pixel art with 16 dithering algorithms (Bayer, Floyd-Steinberg, Atkinson, Blue Noise) and 24 classic/Lospec palettes |
 | [Pixel Art Code Studio](skills/pixel-art-studio) | Author deterministic pixel-art sprites, 4-direction LPC character sheets, tilesets and frame animations directly via Python/Pillow scripts without Aseprite or diffusion models |
 | [Codixel](skills/codixel) | Reference-driven pixelate-to-rig-to-animate toolkit (`core/pixel.js`) for turning concept images into articulated pixel parts, layered VFX and looping frame strips |
-| [Afterbloom Paper Diorama](skills/afterbloom-paper-diorama) | 2:1 isometric 96-colour paper-diorama pixel worlds built with Aseprite Lua and a Godot 4 renderer featuring swaying foliage, water reflections, cast shadows, vehicles, residents and 2D terrain (`v1.1.0`) |
+| [Afterbloom Paper Diorama](skills/afterbloom-paper-diorama) | 2:1 isometric 96-colour paper-diorama pixel worlds built with Aseprite Lua and a Godot 4 renderer featuring swaying foliage, water reflections, cast shadows, vehicles, residents and 2D terrain (`v1.3.0`) |
 
 The Aseprite, Blender, Tiled, WeChat Mini Game and Douyin Mini Game Skills come
 with their plugins in [ohmygame-plugins](https://github.com/WhiteTowerAI/ohmygame-plugins),

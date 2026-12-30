@@ -3,7 +3,7 @@ name: codeart2d
 description: Explicit-only last resort. Draws game art from code, with no image model - pixel sprites from a PixelSpec, flat vector props, UI and icons from portable SVG, rigged characters with planted feet, FX with a JS runtime, seam-proven autotiles, playable top-down layouts with collision, stylized parallax and ambient plate motion - palette-exact, with QA and review sheets. Use only when the user explicitly asks for code-drawn art, or when generate2dmedia route_media.py finds no image or video route (no-route, exit 3). Never the default - image generation (generate2dsprite, generate2dmap, video2dsprite) comes first for characters, props, maps and FX. Not for painterly, detailed or likeness art, HD-2D plates or realistic fire, smoke or water. Always disclose the result as code-drawn.
 license: MIT
 metadata:
-  version: 1.1.2
+  version: 1.2.1
   ohmygame-categories: assets
   ohmygame-title: Forge Code-Drawn 2D & Autotiles
   ohmygame-title-zh-CN: 纯代码绘 2D 图标与自动拼接瓦片
@@ -13,7 +13,7 @@ metadata:
 
 # Code Art 2D
 
-> **OhMyGame Note (`v1.1.2`)**: Keep this skill explicit-only (use when the user asks for code-drawn autotiles/layouts/icons or when `route_media.py` returns `no-route`). Run Python tools via `python3` (if `numpy`+`Pillow` exist), `uv run --with numpy --with pillow python3` (if `uv` is on `PATH`), or auto-bootstrapped `/tmp/omg-py-venv`; for SVG rasterization without `resvg-py`, fall back to local Chrome/Edge (`CHROME_PATH`) or `PixelSpec` JSON.
+> **OhMyGame Note (`v1.2.1`)**: Keep this skill explicit-only (use when the user asks for code-drawn autotiles/layouts/icons or when `route_media.py` returns `no-route`). Run Python tools via `python3` (if `numpy`+`Pillow` exist), `uv run --with numpy --with pillow python3` (if `uv` is on `PATH`), or auto-bootstrapped `/tmp/omg-py-venv`; for SVG rasterization without `resvg-py`, fall back to local Chrome/Edge (`CHROME_PATH`) or `PixelSpec` JSON.
 
 You write the art as text (PixelSpec JSON, portable SVG, rig, FX, material, layout or parallax
 specs); the scripts render, check and package it. No image model is involved. It is a declared art

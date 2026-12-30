@@ -12,21 +12,21 @@ workflows and zero-dependency runtimes under permissive open-source licenses:
      wiring and standalone Node.js verification scripts. Engine/discipline boundary patterns also informed
      `create-game-assets`, `pixijs-game`, `phaser-game`, `threejs-game`, `camera-and-controls`,
      `procedural-game-audio`, and `game-prototyping`.
-   - `aldegad/sprite-gen` (`v4.7.0`) — Copyright 2026 aldegad and contributors (Apache-2.0).
+   - `aldegad/sprite-gen` (`v4.8.1`) — Copyright 2026 aldegad and contributors (Apache-2.0).
      Chroma-clean outline-safe background extraction, bottom-center foot registration, and multi-engine atlas export patterns adapted into `collections/agent-sprite-forge/generate2dsprite` (`scripts/sprite_forge.py`) alongside `0x0funky/agent-sprite-forge` (MIT), with both `LICENSE-APACHE` and `LICENSE` preserved.
 
 2. MIT & CC0-1.0 License Attribution:
-   - `xikhar/pixelcore` (`v0.3.0`) & `xikhar/papercraft` — Copyright (c) 2026 Shikhar (MIT).
+   - `xikhar/pixelcore` (`v0.4.0`) & `xikhar/papercraft` — Copyright (c) 2026 Shikhar (MIT).
      Included in `skills/pixelcore` and `skills/papercraft` with their MIT LICENSE files preserved.
-   - `with-pebbly/aseprite-ai-artist` (`v0.9.0`) — Copyright (c) 2026 with-pebbly (MIT).
+   - `with-pebbly/aseprite-ai-artist` (`v0.9.1`) — Copyright (c) 2026 with-pebbly (MIT).
      Pixel-art craft rulebooks (`references/rules/`), workflows (`references/workflows/`), specialist briefs, and palette/font knowledge base included in `skills/aseprite-ai-artist` with its MIT LICENSE file preserved.
    - `MengTo/Skills` — Copyright (c) 2026 Meng To (MIT).
      Dynamic 2D/3D environment, WebGL2 post-processing, normal-mapped relighting, weather, landscape, water optics, elemental combat VFX, procedural PBR material, and line-of-sight fog-of-war modules adapted into `collections/realtime-world-vfx` with MIT LICENSE files preserved across every member Skill.
-   - `skulitom/pixelbolt` (`v0.26.0`), `888wing/pixel-vfx-codex`, & `selimagirel/OpenFX` — Copyright (c) 2026 skulitom, 888wing, and Selim Agirel (MIT).
+   - `skulitom/pixelbolt` (`v0.27.0`), `888wing/pixel-vfx-codex`, & `selimagirel/OpenFX` — Copyright (c) 2026 skulitom, 888wing, and Selim Agirel (MIT).
      Zero-dependency deterministic 2D pixel VFX & sprite baker (`bin/pixelbolt.js`) combined with 6-phase spell choreography and 2.5D camera projection guides (`references/vfx-choreography-and-cameras.md`) in `skills/pixelbolt` with MIT LICENSE attribution preserved.
    - `KennethJAllen/proper-pixel-art` (`v2.0.0`), `Astropulse/pixeldetector`, & `pkid9212/pixelbanana-skills` — Copyright (c) Kenneth J. Allen, Astropulse, and pkid9212 (MIT).
      Hough/autocorrelation pixel-grid recovery, majority-vote cell snapping, and checkerboard `N×N` reference canvas tools unified in `skills/proper-pixel-art` with MIT LICENSE attribution preserved.
-   - `0x0funky/agent-sprite-forge` (`v1.1.2`) — Copyright (c) 2026 0x0funky (MIT).
+   - `0x0funky/agent-sprite-forge` (`v1.2.1`) — Copyright (c) 2026 0x0funky (MIT).
      2D sprite, painted keyframe motion, 8-direction character, 32-angle destructible solid prop, multi-part boss, image-to-video sprite animation, walkable layered pixel map / HD-2D stage (Tiled, Godot 4, LDtk), unified media router (extended with native `local:omg-cli` OhMyGame media bridge), and deterministic code-drawn 2D art modules adapted into the 5-skill collection `collections/agent-sprite-forge` (`generate2dsprite`, `video2dsprite`, `generate2dmap`, `generate2dmedia`, `codeart2d`) with MIT `LICENSE` files preserved across every member Skill.
    - `Tezumie/Image-to-Pixel` — Copyright (c) Tezumie (MIT).
      16 dithering algorithms and 24 retro/Lospec palette quantizer adapted for headless CLI image, batch, and GIF/frame-folder conversion in `skills/image-to-pixel` with its MIT LICENSE file preserved.
@@ -56,6 +56,6 @@ workflows and zero-dependency runtimes under permissive open-source licenses:
      mode; no Blender source code or binaries are included.
 
 4. Upstream Community Skill Attribution:
-   - `d8dzmf5mfn/afterbloom-paper-diorama` (`v1.1.0`, `https://github.com/d8dzmf5mfn/afterbloom-paper-diorama`) —
+   - `d8dzmf5mfn/afterbloom-paper-diorama` (`v1.3.0`, `https://github.com/d8dzmf5mfn/afterbloom-paper-diorama`) —
      Classic 2:1 isometric 96-colour Aseprite Lua + Godot 4 paper-diorama skill, reference images, prebuilt textures,
      and 2D terrain engine bundled in `skills/afterbloom-paper-diorama`.

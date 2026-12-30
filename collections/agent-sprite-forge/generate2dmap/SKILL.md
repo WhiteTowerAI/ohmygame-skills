@@ -3,7 +3,7 @@ name: generate2dmap
 description: Plan and build 2D game maps and scenes - top-down and side-scrolling levels, tilemaps, prop packs, parallax backgrounds, HD-2D plates; living maps from above with wind, water and lamps, side views with real depth and HD-2D battles on a lit stage (pictures, film, a page to play) - with collision and reachability checks, environment motion, a playable HTML preview and export to Tiled, Godot 4 or LDtk. Map art (terrain, tiles, props, plates, parallax layers) is image generation by default, through generate2dmedia route_media.py (the API when a key is configured, else the local Codex, Antigravity or Grok CLI); map data (layout, collision, exits, spawns) is written as data. Use for any map, level, room, scene, background, terrain or prop-kit request. Not for characters, creatures, items or FX (generate2dsprite), character animation (video2dsprite), code-drawn tiles or maps (codeart2d, only on request) or calling an image or video API by itself (generate2dmedia).
 license: MIT
 metadata:
-  version: 1.1.2
+  version: 1.2.1
   ohmygame-categories: assets levels
   ohmygame-title: Forge 2D Walkable Maps & HD-2D Stages
   ohmygame-title-zh-CN: 2D 可行走分层地图与 HD-2D 舞台
@@ -13,7 +13,7 @@ metadata:
 
 # Generate 2D Map
 
-> **OhMyGame Native Host Routing (`v1.1.2`)**:
+> **OhMyGame Native Host Routing (`v1.2.1`)**:
 > - Inside OhMyGame projects (`ohmygame.json`), `route_media.py` natively invokes **`omg gen image`** and **`omg gen video`** via **`local:omg-cli`** (prioritized automatically in `OMG_CHAT`, or pass `--route omg-cli`), then assembles, validates navigation/collision, and exports to Tiled/Godot 4/LDtk using `python3`, `uv run --with numpy --with pillow --with scipy python3`, or auto-bootstrapped `/tmp/omg-py-venv`.
 > - **No-Blender Fallback for Stages**: Only the optional 3D-baked `hd2d_stage.py` / `side_view_bake.py` paths call Blender; if local Blender is not installed, automatically use the zero-Blender routes ([`top-down.md`](references/top-down.md), [`hd2d-plates.md`](references/hd2d-plates.md), [`side-scroll-scenes.md`](references/side-scroll-scenes.md), and `map_bundle.v2` exporters) without halting.
 

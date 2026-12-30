@@ -18,8 +18,8 @@
         {
           "repo": "xikhar/pixelcore",
           "track": "release",
-          "syncedRef": "v0.3.0",
-          "syncedAt": "2026-12-24"
+          "syncedRef": "v0.4.0",
+          "syncedAt": "2026-12-30"
         }
       ]
     },
@@ -53,8 +53,8 @@
         {
           "repo": "with-pebbly/aseprite-ai-artist",
           "track": "release",
-          "syncedRef": "v0.9.0",
-          "syncedAt": "2026-12-24"
+          "syncedRef": "v0.9.1",
+          "syncedAt": "2026-12-30"
         }
       ]
     },
@@ -159,8 +159,8 @@
         {
           "repo": "d8dzmf5mfn/afterbloom-paper-diorama",
           "track": "release",
-          "syncedRef": "v1.1.0",
-          "syncedAt": "2026-12-29"
+          "syncedRef": "v1.3.0",
+          "syncedAt": "2026-12-30"
         }
       ]
     },
@@ -179,14 +179,14 @@
         {
           "repo": "0x0funky/agent-sprite-forge",
           "track": "release",
-          "syncedRef": "v1.1.2",
-          "syncedAt": "2026-12-28"
+          "syncedRef": "v1.2.1",
+          "syncedAt": "2026-12-30"
         },
         {
           "repo": "aldegad/sprite-gen",
           "track": "release",
-          "syncedRef": "v4.7.0",
-          "syncedAt": "2026-12-28"
+          "syncedRef": "v4.8.1",
+          "syncedAt": "2026-12-30"
         }
       ]
     },
@@ -239,8 +239,8 @@
         {
           "repo": "skulitom/pixelbolt",
           "track": "release",
-          "syncedRef": "v0.26.0",
-          "syncedAt": "2026-12-24"
+          "syncedRef": "v0.27.0",
+          "syncedAt": "2026-12-30"
         },
         {
           "repo": "888wing/pixel-vfx-codex",
