@@ -24,3 +24,7 @@
 ## 试一试
 
 > $realtime-world-vfx 把当前静态的海崖要塞战场升级为动态暴风雨场景：加入随风倾泻的雨幕、海浪浮沫、照亮全场景的闪电，以及火焰与冰霜技能的实时落地特效。
+
+## 原仓库与开发者
+
+- [MengTo/Skills](https://github.com/MengTo/Skills)（MIT）— Meng To（[MengTo](https://github.com/MengTo)）

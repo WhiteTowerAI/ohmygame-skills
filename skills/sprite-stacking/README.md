@@ -16,3 +16,8 @@ Build `360°` rotatable fake-3D stacked-slice pixel sprites, articulated multi-p
 > Bake an existing `airship.glb` 3D model (or a `.stack.json` voxel cottage recipe with brick walls and roof tiles) into a 360-degree rotatable sprite stack and a 16-direction pixel sprite sheet with ground shadows.
 
 > Generate a 4-view orthographic pixel sheet of a retro red rally car, carve it into 36 stacked slices, and render it driving and drifting in 360 degrees on Canvas.
+
+## Upstream & Author
+
+- [danielwh2/sprite-stacking](https://github.com/danielwh2/sprite-stacking) (`v0.1.1`, MIT) — Daniel White ([danielwh2](https://github.com/danielwh2))
+- [nativejie/pixel-stack-skill](https://github.com/nativejie/pixel-stack-skill) (MIT) — [nativejie](https://github.com/nativejie)

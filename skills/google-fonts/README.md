@@ -11,3 +11,7 @@ Python 3 (zero third-party packages) for `scripts/search.py` and `scripts/genera
 ## Try it
 
 > Replace our game's default system fonts with a warm letterpress storybook serif pairing covering both English and Simplified Chinese, and pre-warm the fonts before Three.js Canvas textures print.
+
+## Upstream & Author
+
+- [sliday/google-fonts-skill](https://github.com/sliday/google-fonts-skill) (`v1.3.1`, MIT) — Stas Kulesh ([sliday](https://github.com/sliday))

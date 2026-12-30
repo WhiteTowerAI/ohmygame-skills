@@ -4,8 +4,6 @@
 
 Five linked Skills (`v1.2.1`) for turning ideas or master stills into playable 2D pixel and HD-2D game worlds: characters, image-painted keyframe moves without video clips, 8-direction walkers, 32-angle breakable props, multi-part bosses, image-to-video sprite loops, and walkable layered maps exported to Tiled, Godot 4, LDtk, Phaser, PixiJS or Aseprite.
 
-> **Upstream & Author**: Built on [0x0funky/agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge) (`v1.2.1`, MIT) by [@0x0funky](https://x.com/0x0funky) ([GitHub](https://github.com/0x0funky)) · OhMyGame native `omg gen` integration maintained in [WhiteTowerAI/ohmygame-skills](https://github.com/WhiteTowerAI/ohmygame-skills).
-
 | Skill | For |
 | --- | --- |
 | [generate2dsprite](generate2dsprite/SKILL.md) | 2D characters, image-painted moves (`painted_motion.py`), 8-direction walkers (`eight_ways.py`), 32-angle breakable props (`solid_forms.py`), bosses and engine atlases |
@@ -25,3 +23,8 @@ OhMyGame's built-in `omg gen image` / `omg gen video` (wired natively into `rout
 > $generate2dsprite Paint a true-pixel swordswoman in dark-blue trousers and design her 13-frame leaping slash move directly with painted_motion.py (no video clip needed), then export for Phaser and Godot 4.
 
 > $generate2dmap Plan and build a walkable top-down pixel waterfall village with an 8-direction hero figure, wooden bridge, parting tall grass, Y-sorted trees and cottage props, collision checks, and Tiled export.
+
+## Upstream & Author
+
+- [0x0funky/agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge) (`v1.2.1`, MIT) — [@0x0funky](https://x.com/0x0funky) ([GitHub](https://github.com/0x0funky))
+- [aldegad/sprite-gen](https://github.com/aldegad/sprite-gen) (`v4.8.1`, Apache-2.0) — [aldegad](https://github.com/aldegad) & contributors (sprite extraction & atlas patterns in `generate2dsprite`)

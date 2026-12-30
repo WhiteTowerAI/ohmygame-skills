@@ -11,3 +11,7 @@ Python 3.10+ with `Pillow` and `numpy` (plus `ffmpeg` only when extracting frame
 ## Try it
 
 > Convert our high-res title illustration into three retro pixel-art editions (`endesga-32` with `bayer4`, `gameboy` 4-color handheld, and `1bit-monitor-glow` with `atkinson` dithering) at `320px` logical width.
+
+## Upstream & Author
+
+- [Tezumie/Image-to-Pixel](https://github.com/Tezumie/Image-to-Pixel) (`v3.2.0`, MIT) — [Tezumie](https://github.com/Tezumie)
