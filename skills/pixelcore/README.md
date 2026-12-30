@@ -2,7 +2,7 @@
 
 ![Pixelcore](cover.webp)
 
-Procedurally lit, layered pixel-art games, scenes and seamless loops on a zero-dependency WebGL2 2D deferred lighting engine (`v0.3.0`), featuring time-varying environment spread (`setEnvironmentSpread` / `spreadStops`), multi-layer play-plane shadows, shaped sun shafts, reflections, and procedural biped/quadruped rigs.
+Procedurally lit, layered pixel-art games, scenes and seamless loops on a zero-dependency WebGL2 2D deferred lighting engine (`v0.4.0`), featuring composable kits for weather, water, fire, crowds, creatures, breakage and combat, browserless preview (`preview.mjs`), multi-layer play-plane shadows, shaped sun shafts, and reflections.
 
 ## What it needs
 

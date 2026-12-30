@@ -2,7 +2,7 @@
 name: afterbloom-paper-diorama
 description: Reproduce, extend or critique the classic Afterbloom 2D isometric paper diorama when the brief calls for the old 96-colour Aseprite style, its car and NPC animations, its Godot renderer or the included study. Exclude current 3D, Blender and general game development work. Classic 2D terrain, waterfalls and four camera directions.
 metadata:
-  version: "1.1.0"
+  version: "1.3.0"
   ohmygame-title: "Afterbloom Paper Diorama"
   ohmygame-title-zh-CN: "Afterbloom 纸上微缩世界"
   ohmygame-description: "Build 2:1 isometric 96-colour paper-diorama pixel scenes in Aseprite Lua and Godot with moving foliage, water reflections, cast shadows, vehicles, residents and 2D terrain."

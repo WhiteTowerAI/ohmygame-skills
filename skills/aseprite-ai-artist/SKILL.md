@@ -3,7 +3,7 @@ name: aseprite-ai-artist
 description: "Refine, fix, recolor, shade, rig, animate, critique, and export existing or new pixel-art assets in Aseprite (live open window or headless batch mode via @pebbly/aseprite-ai-artist MCP) backed by 62 pixel-craft rulebooks, 2,006 palettes, ASCII palette-index grid diffs, and cold-read pixel critique."
 license: MIT
 metadata:
-  version: "0.9.0"
+  version: "0.9.1"
   ohmygame-title: "Aseprite AI Artist"
   ohmygame-title-zh-CN: "Aseprite 像素精修师"
   ohmygame-description: "Refine, shade, re-palette, rig, and animate existing pixel-art assets in live or headless Aseprite with 62 pixel-craft rulebooks and ASCII grid diffs."

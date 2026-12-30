@@ -3,7 +3,7 @@ name: generate2dmedia
 description: The art-route layer of the Forge skills. route_media.py is the one command that generates an image or an image-to-video clip - through the paid API of any provider whose key is configured (OpenAI, Google Gemini, xAI, BytePlus ModelArk, fal.ai; the configured key is the owner's consent), else through the user's own signed-in Codex, Antigravity or Grok CLI - and prints one JSON line with the route, artifact, sha256 and cost estimate; with no route it answers no-route (codeart2d is then the last resort). Also the capability check (forge_doctor), API key configuration, the spend ledger, resume and Codex image adoption. Use when a Forge skill sends a generation here, for the capability check, or when the user asks about keys, routes or spend. Not for planning, processing or QA of sprites, video frames or maps (generate2dsprite, video2dsprite, generate2dmap) or for code-drawn art (codeart2d).
 license: MIT
 metadata:
-  version: 1.1.2
+  version: 1.2.1
   ohmygame-categories: assets
   ohmygame-title: Forge 2D Media Router
   ohmygame-title-zh-CN: Forge 生图与视频统一路由层
@@ -13,7 +13,7 @@ metadata:
 
 # Generate 2D Media
 
-> **OhMyGame Native Host Routing (`v1.1.2`)**:
+> **OhMyGame Native Host Routing (`v1.2.1`)**:
 > - **`local:omg-cli` is built directly into `route_media.py` (`omg_media.py`) and `forge_doctor.py`**: inside any OhMyGame project (`ohmygame.json`), `route_media.py image` and `route_media.py video` invoke `omg gen image` / `omg gen video` natively (discovering model capabilities via `omg models --json`, staging external reference images, polling `omg job wait` on exit code `5`, and publishing `generated.png` / `generated.mp4`). Inside an active `OMG_CHAT` session, `local:omg-cli` runs first automatically; you can also force it anytime with `--route omg-cli` or override its model with `FORGE_OMG_MODEL=<owner>/<model>`.
 > - **Python Environment Bootstrap**: Resolve Python once across all Forge skills — use `python3` if `python3 -c "import numpy, PIL"` succeeds, `uv run --with numpy --with pillow --with scipy python3` if `uv` is on `PATH`, or auto-bootstrap `/tmp/omg-py-venv` (`[ -x /tmp/omg-py-venv/bin/python ] || (python3 -m venv /tmp/omg-py-venv && /tmp/omg-py-venv/bin/pip install -q numpy pillow scipy)`).
 

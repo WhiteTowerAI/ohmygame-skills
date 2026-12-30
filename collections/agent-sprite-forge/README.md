@@ -2,9 +2,9 @@
 
 ![Agent Sprite & Map Forge](cover.webp)
 
-Five linked Skills (`v1.1.2`) for turning ideas or master stills into playable 2D pixel and HD-2D game worlds: characters, image-painted keyframe moves without video clips, 8-direction walkers, 32-angle breakable props, multi-part bosses, image-to-video sprite loops, and walkable layered maps exported to Tiled, Godot 4, LDtk, Phaser, PixiJS or Aseprite.
+Five linked Skills (`v1.2.1`) for turning ideas or master stills into playable 2D pixel and HD-2D game worlds: characters, image-painted keyframe moves without video clips, 8-direction walkers, 32-angle breakable props, multi-part bosses, image-to-video sprite loops, and walkable layered maps exported to Tiled, Godot 4, LDtk, Phaser, PixiJS or Aseprite.
 
-> **Upstream & Author**: Built on [0x0funky/agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge) (`v1.1.2`, MIT) by [@0x0funky](https://x.com/0x0funky) ([GitHub](https://github.com/0x0funky)) · OhMyGame native `omg gen` integration maintained in [WhiteTowerAI/ohmygame-skills](https://github.com/WhiteTowerAI/ohmygame-skills).
+> **Upstream & Author**: Built on [0x0funky/agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge) (`v1.2.1`, MIT) by [@0x0funky](https://x.com/0x0funky) ([GitHub](https://github.com/0x0funky)) · OhMyGame native `omg gen` integration maintained in [WhiteTowerAI/ohmygame-skills](https://github.com/WhiteTowerAI/ohmygame-skills).
 
 | Skill | For |
 | --- | --- |

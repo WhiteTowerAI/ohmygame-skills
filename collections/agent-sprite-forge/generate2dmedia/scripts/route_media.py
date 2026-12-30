@@ -443,6 +443,11 @@ def check_inputs(args: argparse.Namespace) -> list:
             raise RouteError("--duration must be 1..15 seconds")
         if len(keyframes) > 4:
             raise RouteError("at most 4 keyframes")
+        if args.upload_url:
+            try:
+                generate_media.upload_target(args.upload_url)
+            except generate_media.MediaError as exc:
+                raise RouteError(str(exc)) from None
     return warnings
 
 
@@ -507,6 +512,11 @@ def api_argv(candidate: Candidate, args: argparse.Namespace) -> list:
         if candidate.keyframes:
             for item in args.keyframe:
                 argv += ["--keyframe", item]
+        if args.upload_url and provider != "xai":
+            raise RouteError("--upload-url is an xAI option (output.upload_url for zero-data-retention teams); "
+                             "it cannot be sent to " + candidate.route)
+        if args.upload_url:
+            argv += ["--upload-url", args.upload_url]
     for key, value in options_for(args.wanted, provider).items():  # JSON keeps "5" a string and 5 a number
         argv += ["--provider-option", f"{key}={json.dumps(value)}"]
     if not args.dry_run:
@@ -526,6 +536,9 @@ def local_argv(candidate: Candidate, args: argparse.Namespace) -> list:
             str(args.out_dir), *_common(args), "--allow-duplicate"]
     for reference in references:
         argv += ["--reference", str(reference)]
+    if args.command == "video" and args.upload_url:
+        raise RouteError("--upload-url is an xAI option (output.upload_url for zero-data-retention teams); "
+                         "it cannot be sent to " + candidate.route)
     if verb == "video":
         argv += ["--duration", str(args.duration), "--resolution", args.resolution]
     if not args.dry_run:
@@ -551,6 +564,9 @@ def run_api(candidate: Candidate, args: argparse.Namespace, transport) -> dict:
 
 
 def run_local(candidate: Candidate, args: argparse.Namespace) -> dict:
+    if args.command == "video" and args.upload_url:
+        raise RouteError("--upload-url is an xAI option (output.upload_url for zero-data-retention teams); "
+                         "it cannot be sent to " + candidate.route)
     if candidate.target == "omg-cli":
         return omg_media.run_from_route(args)
     job_args = cli_media.build_parser(cli_media._ArgsParser).parse_args(local_argv(candidate, args))
@@ -691,6 +707,8 @@ def build_parser() -> argparse.ArgumentParser:
             command.add_argument("--keyframe", action="append", default=[], metavar="PATH@SECONDS",
                                  help="an intermediate frame at a time, up to 4 (xAI grok-imagine-video-1.5 at 480p "
                                       "or 720p; other routes drop them with a note)")
+            command.add_argument("--upload-url", help="xAI zero-data-retention teams: an https upload URL sent as "
+                                                      "output.upload_url (only --route xai; stored as host + hash)")
             command.add_argument("--duration", type=int, default=6, help="seconds, 1..15 (default 6); snapped to the "
                                                                          "nearest length the model renders")
             command.add_argument("--resolution", choices=VIDEO_RESOLUTIONS, default="720p")
